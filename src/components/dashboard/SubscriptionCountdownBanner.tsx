@@ -1,16 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Sparkles, Check, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useShopContext } from '../../context/ShopContext';
+import { subscriptionClient } from '../../services/subscriptionClient';
 
 export const SubscriptionCountdownBanner: React.FC = () => {
   const navigate = useNavigate();
   const { subscription } = useAuth();
   const { shop } = useShopContext();
   const [dismissed, setDismissed] = useState(false);
+  const [isLifetime, setIsLifetime] = useState(shop?.founding_member === true);
 
+  useEffect(() => {
+    let active = true;
+    if (!shop?.id) return;
+    if (shop.founding_member === true) { setIsLifetime(true); return; }
+    subscriptionClient.getStatus(shop.id)
+      .then(status => { if (active && status.lifetime) setIsLifetime(true); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [shop?.id, shop?.founding_member]);
+
+  const periodEnd = shop?.subscription_ends_at ? new Date(shop.subscription_ends_at) : null;
   const isPaidLifetime = shop?.payment_status === 'paid' && shop?.payment_required === false;
+  const hasLifetimeEnd = Boolean(periodEnd && Number.isFinite(periodEnd.getTime()) && periodEnd.getUTCFullYear() >= 2090);
+
+  if (isLifetime || shop?.founding_member === true || isPaidLifetime || hasLifetimeEnd) return null;
 
   if (dismissed) {
     return null;
