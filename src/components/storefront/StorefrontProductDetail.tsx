@@ -118,7 +118,8 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
   const addressParts = [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.suburb, shop?.area].filter(Boolean);
   const address = addressParts.length ? [...addressParts, shop?.city].filter(Boolean).join(', ') : '';
   const mapLink = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
-  const dispatchNote = shop?.delivery_info || (shop?.city ? `Delivery and collection in ${shop.city}. Order is confirmed on WhatsApp.` : '');
+  const hasWhatsApp = Boolean(shop?.whatsapp_number || shop?.whatsapp || shop?.phone);
+  const dispatchNote = shop?.delivery_info || (shop?.city ? `Delivery and collection in ${shop.city}.${hasWhatsApp ? ' Order is confirmed on WhatsApp.' : ''}` : '');
   const accordion = (id: string, label: string, content: React.ReactNode) => <section className="tw-accordion">
     <button type="button" onClick={() => setOpenAccordion(openAccordion === id ? null : id)} aria-expanded={openAccordion === id}><span>▸ {label}</span><ChevronDown size={16}/></button>
     {openAccordion === id && <div className="tw-accordion-content">{content}</div>}
