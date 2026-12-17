@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, MapPin, MessageCircle, Minus, Plus, Shirt } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Heart, MapPin, MessageCircle, Minus, Plus, Shirt } from 'lucide-react';
 import { getProductImage } from '../ui/ShopImage';
 import { OrderBuilderModal, OrderSelection } from './OrderBuilderModal';
 import { toast } from 'sonner';
@@ -10,13 +10,17 @@ interface StorefrontProductDetailProps {
   product: any;
   shop: any;
   allProducts: any[];
+  wishlist: string[];
+  onToggleWishlist: (productId: string) => void;
+  onBack: () => void;
   onAddToCart: (product: any, size: string, color: string) => void;
   onNavigateToPage: (page: any, params?: any) => void;
 }
 
 const money = (value: any) => Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = ({ product, shop, allProducts, onAddToCart, onNavigateToPage }) => {
+export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = ({ product, shop, allProducts, wishlist, onToggleWishlist, onBack, onAddToCart, onNavigateToPage }) => {
+  const isFavorited = wishlist.includes(product.id);
   const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
@@ -126,6 +130,10 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
   </section>;
 
   return <div className="tw-product-detail-page">
+    <div className="tw-product-back-row">
+      <button type="button" onClick={onBack}><ArrowLeft size={16}/> BACK TO SHOP</button>
+      <button type="button" onClick={() => onToggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from saved items' : 'Save product'}><Heart size={18} fill={isFavorited ? 'currentColor' : 'none'}/></button>
+    </div>
     <div className="tw-gallery-shell">
       {images.length > 0 ? <div ref={galleryRef} className={`tw-product-gallery ${images.length === 1 ? 'is-single' : ''}`} onScroll={event => {
         const element = event.currentTarget;
