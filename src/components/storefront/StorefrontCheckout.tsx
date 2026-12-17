@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, MessageCircle, MapPin } from 'lucide-react';
 import { CartItem } from './types';
 import { DirectionsModal } from './DirectionsModal';
+import { buildCartWhatsAppUrl } from '../../utils/storefrontOrders';
 
 interface StorefrontCheckoutProps {
   shop: any;
@@ -25,40 +26,12 @@ export const StorefrontCheckout: React.FC<StorefrontCheckoutProps> = ({
   // Calculate total price
   const total = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
 
-  // Clean WhatsApp number
-  const rawNum = shop?.whatsapp_number || shop?.whatsapp || shop?.phone || '';
-  let cleanPhone = rawNum.replace(/\D/g, '');
-  if (cleanPhone.startsWith('0')) {
-    cleanPhone = `263${cleanPhone.substring(1)}`;
-  } else if (!cleanPhone.startsWith('263') && cleanPhone.length > 0) {
-    cleanPhone = `263${cleanPhone}`;
-  }
-  if (!cleanPhone) cleanPhone = '263771234567';
-
   const handleOrderCartOnWhatsApp = () => {
     if (cart.length === 0) {
       onNavigateToPage('shop');
       return;
     }
-
-    const shopName = shop?.name || 'Store';
-    let msg = `Hello *${shopName}*! 👋\nI'd like to place an order from your shop:\n\n`;
-
-    cart.forEach((item, idx) => {
-      const sizeStr = item.size ? `Size: ${item.size}` : '';
-      const colorStr = item.color ? `Color: ${item.color}` : '';
-      const opts = [sizeStr, colorStr].filter(Boolean).join(' | ');
-
-      msg += `${idx + 1}. *${item.product.name}*\n`;
-      if (opts) msg += `   ${opts}\n`;
-      msg += `   Qty: ${item.quantity} × $${item.product.price} = $${item.product.price * item.quantity} USD\n\n`;
-    });
-
-    msg += `*Total Order Value: $${total} USD*\n\n`;
-    msg += `Please confirm item availability and store collection/delivery details. Thank you!`;
-
-    const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    window.open(buildCartWhatsAppUrl(shop, cart), '_blank', 'noopener,noreferrer');
   };
 
   return (
