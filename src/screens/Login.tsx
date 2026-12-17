@@ -49,7 +49,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="seller-login-page fixed inset-0 z-[45] overflow-y-auto text-[#111] selection:bg-[#DDEED5]" style={{ background: "radial-gradient(ellipse 120% 42% at 50% 0%, rgba(194, 224, 181, 0.62), transparent 78%), #F8FAF7" }}>
+    <div className="seller-login-page fixed inset-0 z-[45] overflow-y-auto font-sans text-[#111] selection:bg-[#DDEED5]" style={{ background: "radial-gradient(ellipse 120% 42% at 50% 0%, rgba(194, 224, 181, 0.62), transparent 78%), #F8FAF7" }}>
       <div className="mx-auto flex h-full w-full max-w-md flex-col">
         <header className="flex h-20 shrink-0 items-center justify-between px-5">
           <button onClick={() => navigate('/')} aria-label="Back to home" className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[#111]"><ArrowLeft size={18} /></button>
