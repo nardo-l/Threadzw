@@ -44,12 +44,13 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
     const value = product?.colours || product?.colors;
     return Array.isArray(value) ? value.map((item: any) => typeof item === 'string' ? item.trim() : '').filter(Boolean) : [];
   }, [product]);
-  const soldOut = product?.status === 'sold_out' || Number(product?.total_stock ?? product?.stock ?? 0) <= 0;
+  const baseSoldOut = product?.status === 'sold_out' || Number(product?.total_stock ?? product?.stock ?? 0) <= 0;
   const sizeAvailable = (size: string) => {
     const variants = Array.isArray(product?.size_stock) && product.size_stock.length ? product.size_stock : product?.sizes;
     const entry = Array.isArray(variants) ? variants.find((item: any) => (typeof item === 'string' ? item : item?.size || item?.size_label) === size) : null;
-    return !soldOut && (!entry || typeof entry !== 'object' || Number(entry.quantity ?? 0) > 0);
+    return !baseSoldOut && (!entry || typeof entry !== 'object' || Number(entry.quantity ?? 0) > 0);
   };
+  const soldOut = baseSoldOut || (sizes.length > 0 && !sizes.some((size: string) => sizeAvailable(size)));
 
   useEffect(() => {
     const first = sizes.find((size: string) => sizeAvailable(size)) || sizes[0] || '';
@@ -78,7 +79,7 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
   }, [allProducts, product]);
 
   const addToBag = () => {
-    if (soldOut) return;
+    if (soldOut || (selectedSize && !sizeAvailable(selectedSize))) return;
     for (let index = 0; index < quantity; index += 1) onAddToCart(product, selectedSize, selectedColor);
     toast.success(`${product.name} added to your bag`);
   };
