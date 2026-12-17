@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, ShoppingBag, ChevronLeft, ChevronRight, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { ShopLogo, resolveImageUrl } from '../ui/ShopImage';
+import { Search, ShoppingBag, ChevronLeft, ChevronRight, MapPin, MessageCircle, ArrowUpRight, Shirt } from 'lucide-react';
+import { ShopLogo, resolveImageUrl, getProductImage } from '../ui/ShopImage';
 import { trackWhatsAppClick, trackMapOpen } from '../../lib/analytics';
 
 interface StorefrontHomeProps {
@@ -21,10 +21,15 @@ const money = (value: unknown) => {
 };
 const ProductCard: React.FC<{ product: any; shop: any; onOpen: () => void }> = ({ product, shop, onOpen }) => {
   const [imageFailed, setImageFailed] = useState(false);
-  const imageSrc = resolveImageUrl(product.images?.[0] || product.image_url, 'product');
+  const imageSrc = getProductImage(product);
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.log('[STOREFRONT PRODUCT IMAGE]', { productId: product.id, imageUrl: imageSrc });
+    }
+  }, [product.id, imageSrc]);
   const sizes = Array.isArray(product.sizes) ? product.sizes.map((size: any) => typeof size === 'string' ? size : size?.size || size?.size_label).filter(Boolean) : [];
   return <button type="button" onClick={onOpen} className="tw-product-card text-left" aria-label={`View ${product.name || 'product'}`}>
-    <div className="tw-product-image">{imageSrc && !imageFailed ? <img src={imageSrc} alt={product.name || 'Product'} loading="lazy" decoding="async" onError={() => setImageFailed(true)} /> : <div className="tw-image-fallback" aria-hidden="true">{(product.name || '•').trim().charAt(0).toUpperCase()}</div>}{daysAgo(product.created_at, 14) && <span className="tw-new-badge pointer-events-none">NEW</span>}</div>
+    <div className="tw-product-image relative aspect-square overflow-hidden">{imageSrc && !imageFailed ? <img src={imageSrc} alt={product.name || 'Product'} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" onError={() => setImageFailed(true)} /> : <div className="tw-image-fallback flex h-full w-full items-center justify-center bg-zinc-100 text-zinc-400" aria-hidden="true"><Shirt size={22} strokeWidth={1.5} /></div>}{daysAgo(product.created_at, 14) && <span className="tw-new-badge pointer-events-none">NEW</span>}</div>
     <span className="tw-product-name">{product.name}</span><span className="tw-product-price">${money(product.price)} USD</span>
     {sizes.length > 0 && <div className="tw-size-row" aria-label="Available sizes">{sizes.slice(0, 6).map((size: string, index: number) => { const stockEntry = Array.isArray(product.size_stock) ? product.size_stock.find((entry: any) => (entry?.size || entry?.size_label) === size) : null; const outOfStock = stockEntry && Number(stockEntry.quantity) <= 0; return <span key={`${size}-${index}`} className={`tw-size-chip ${outOfStock ? 'is-out' : ''}`}>{size}</span>; })}</div>}
   </button>;
