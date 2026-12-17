@@ -34,7 +34,7 @@ export const StorefrontOrderSuccess: React.FC<StorefrontOrderSuccessProps> = ({
   };
 
   return (
-    <div className="space-y-6 px-5 pb-24 select-none text-center bg-white min-h-screen pt-4 font-sans">
+    <div className="tw-inner-page space-y-6 px-5 pb-24 select-none text-center bg-white min-h-screen pt-4 font-sans">
       {/* ----------------- SUCCESS CELEBRATION CARD ----------------- */}
       <div className="pt-8 pb-4 flex flex-col items-center space-y-4">
         <motion.div
