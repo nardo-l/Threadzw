@@ -31,6 +31,7 @@ import { StorefrontContact } from '../components/storefront/StorefrontContact';
 import { VehicleStorefrontView } from '../components/vehicles/VehicleStorefrontView';
 import { CartItem, StorefrontPageType } from '../components/storefront/types';
 import { ShopLogo } from '../components/ui/ShopImage';
+import { StorefrontAnnouncementBar, StorefrontHeader, StorefrontFooter, StorefrontMenu, StorefrontSearchOverlay, StorefrontBagDrawer } from '../components/storefront/StorefrontChrome';
 import { getAbsoluteShopUrl } from '../utils/shopUrl';
 import { getImageUrl } from '../utils/imageUrl';
 import { DEFAULT_STOREFRONT_THEME, extractLogoTheme } from '../utils/storefrontTheme';
@@ -61,6 +62,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
 
   // Hamburger menu toggler
   const [showMenu, setShowMenu] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [showBag, setShowBag] = useState(false);
 
   const logoThemeSource = useMemo(
     () => getImageUrl(shop?.logo_url || shop?.avatar_url, 'shop-avatars'),
@@ -739,7 +742,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
             onToggleWishlist={handleToggleWishlist}
             onNavigateToPage={navigateToPage}
-            onAddToCartDirectly={handleAddToCartDirectly}
+            onAddToCart={handleAddToCart}
+            onOpenMenu={() => setShowMenu(true)}
+            onOpenSearch={() => setShowSearch(true)}
+            onOpenBag={() => setShowBag(true)}
             onShareShop={handleShareShop}
           />
         );
@@ -750,8 +756,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             products={products}
             categories={categories}
             onNavigateToPage={navigateToPage}
+            onAddToCart={handleAddToCart}
             initialCategory={searchParams.get('category') || 'all'}
-            initialSort={searchParams.get('sort') || 'newest'}
+            initialSort={searchParams.get('sort') || 'featured'}
           />
         );
       case 'product':
@@ -762,11 +769,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             product={prod}
             shop={shop}
             allProducts={products}
-            wishlist={wishlist}
-            onToggleWishlist={handleToggleWishlist}
             onAddToCart={handleAddToCart}
             onNavigateToPage={navigateToPage}
-            onBack={handleBackNavigation}
           />
         );
       case 'categories':
@@ -910,60 +914,11 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
       {/* Centered Mobile Frame container on desktop */}
       <div className="w-full max-w-none bg-white min-h-screen flex flex-col relative select-none">
         
-        {activePage !== 'home' && <div onClick={() => navigate('/')} className="bg-black text-white py-2 px-4 text-[10px] font-semibold tracking-wide text-center">Powered by ThreadZW</div>}
 
-        {/* Existing navigation remains available on non-home storefront views. */}
-        {activePage !== 'home' && <header className="sticky top-0 z-40 bg-white px-4 py-2.5 flex items-center justify-between border-b border-zinc-100">
-          <button 
-            type="button" 
-            onClick={() => setShowMenu(true)}
-            className="w-8 h-8 rounded-full border border-zinc-200/50 bg-zinc-50 overflow-hidden cursor-pointer flex items-center justify-center transition-transform hover:scale-105"
-            title="Open Menu"
-          >
-            <ShopLogo shop={shop} size={32} className="w-full h-full object-cover rounded-full" />
-          </button>
 
-          <span 
-            onClick={() => navigateToPage('home')}
-            className="font-bold text-base tracking-tight font-sans text-zinc-900 hover:text-zinc-700 cursor-pointer"
-          >
-            {shop.name}
-          </span>
+        {activePage !== 'home' && <><StorefrontAnnouncementBar shop={shop}/><StorefrontHeader shop={shop} cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenMenu={() => setShowMenu(true)} onOpenSearch={() => setShowSearch(true)} onOpenBag={() => setShowBag(true)}/></>}
 
-          <div className="flex items-center gap-1.5">
-            <button 
-              type="button" 
-              onClick={handleShareShop}
-              className="p-1.5 text-zinc-700 hover:text-zinc-900 transition-colors cursor-pointer"
-              title="Share Shop"
-            >
-              <Share2 className="w-5 h-5 stroke-[2.5]" />
-            </button>
 
-            <button 
-              type="button" 
-              onClick={() => navigateToPage('shop')}
-              className="p-1.5 text-zinc-700 hover:text-zinc-900 transition-colors cursor-pointer"
-              title="Search catalog"
-            >
-              <Search className="w-5 h-5 stroke-[2.5]" />
-            </button>
-            
-            <button 
-              type="button" 
-              onClick={() => navigateToPage('cart')}
-              className="p-1.5 text-zinc-700 hover:text-zinc-900 transition-colors cursor-pointer relative"
-              title="View Cart"
-            >
-              <ShoppingBag className="w-5 h-5 stroke-[2.5]" />
-              {cart.length > 0 && (
-                <div className="absolute -top-1 -right-1 store-accent-bg text-black text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                  {cart.reduce((s, i) => s + i.quantity, 0)}
-                </div>
-              )}
-            </button>
-          </div>
-        </header>}
 
         {/* ----------------- INTERACTIVE MAIN PANEL ----------------- */}
         <main id="storefront-main-scroll" className="flex-1 overflow-y-auto pb-24 bg-white">
@@ -980,94 +935,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             </motion.div>
           </AnimatePresence>
 
-          {/* ----------------- UNIFIED FOOTER ----------------- */}
-          {activePage !== 'home' && activePage !== 'success' && activePage !== 'checkout' && activePage !== 'product' && (
-            <footer className="mt-12 border-t border-zinc-100 bg-zinc-50/50 p-6 space-y-6 text-left border-b border-zinc-100 pb-20 select-none">
-              <div className="space-y-1">
-                <span className="text-sm font-bold text-zinc-900 block">{shop.name}</span>
-                <p className="text-[11px] text-zinc-500 max-w-xs leading-relaxed">
-                  Zimbabwe's easiest shop link. Friendly, clean, and mobile-first. Powered by ThreadZW.
-                </p>
-              </div>
-
-              {/* Navigation links */}
-              <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-zinc-600">
-                <div className="space-y-2.5">
-                  <button onClick={() => navigateToPage('shop')} className="block store-accent-hover-text cursor-pointer text-left">Browse Shop</button>
-                  <button onClick={() => navigateToPage('about')} className="block store-accent-hover-text cursor-pointer text-left">About Brand</button>
-                  <button onClick={() => navigateToPage('contact')} className="block store-accent-hover-text cursor-pointer text-left">Contact Us</button>
-                </div>
-                <div className="space-y-2.5">
-                  <button onClick={() => navigateToPage('track')} className="block store-accent-hover-text cursor-pointer text-left">Track Order</button>
-                  <button onClick={() => navigateToPage('terms')} className="block store-accent-hover-text cursor-pointer text-left">Terms & Conditions</button>
-                  <button onClick={() => navigateToPage('privacy')} className="block store-accent-hover-text cursor-pointer text-left">Privacy Policy</button>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-zinc-100 flex flex-col gap-1 text-[10px] text-zinc-400">
-                <span>© {new Date().getFullYear()} {shop.name}. All rights reserved.</span>
-                <span>Powered by ThreadZW 💚</span>
-              </div>
-            </footer>
-          )}
+          {activePage !== 'home' && <StorefrontFooter shop={shop} categories={categories} onNavigate={navigateToPage}/>}
         </main>
 
-        {/* Existing bottom navigation remains on secondary views. */}
-        {activePage !== 'home' && <nav className="fixed bottom-4 left-4 right-4 max-w-[448px] mx-auto bg-white/95 backdrop-blur-md border border-zinc-150/80 h-16 rounded-2xl z-40 flex justify-between items-center px-3 select-none shadow-lg">
-          <button
-            onClick={() => navigateToPage('home')}
-            className={`flex flex-col items-center justify-center flex-grow h-full gap-0.5 cursor-pointer transition-colors ${
-              activePage === 'home' ? 'text-zinc-900 font-bold' : 'text-zinc-400 hover:text-zinc-600 font-medium'
-            }`}
-          >
-            <Home className="w-5 h-5" />
-            <span className="text-[10px]">Home</span>
-            {activePage === 'home' && <div className="w-1 h-1 rounded-full store-accent-bg" />}
-          </button>
 
-          <button
-            onClick={() => navigateToPage('shop')}
-            className={`flex flex-col items-center justify-center flex-grow h-full gap-0.5 cursor-pointer transition-colors ${
-              activePage === 'shop' ? 'text-zinc-900 font-bold' : 'text-zinc-400 hover:text-zinc-600 font-medium'
-            }`}
-          >
-            <Grid className="w-5 h-5" />
-            <span className="text-[10px]">Shop</span>
-            {activePage === 'shop' && <div className="w-1 h-1 rounded-full store-accent-bg" />}
-          </button>
-
-          <button
-            onClick={() => navigateToPage('cart')}
-            className={`flex flex-col items-center justify-center flex-grow h-full gap-0.5 cursor-pointer relative transition-colors ${
-              activePage === 'cart' ? 'text-zinc-900 font-bold' : 'text-zinc-400 hover:text-zinc-600 font-medium'
-            }`}
-          >
-            <ShoppingBag className="w-5 h-5" />
-            {cart.length > 0 && (
-              <div className="absolute top-1 right-5 store-accent-bg text-black text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                {cart.reduce((s, i) => s + i.quantity, 0)}
-              </div>
-            )}
-            <span className="text-[10px]">Cart</span>
-            {activePage === 'cart' && <div className="w-1 h-1 rounded-full store-accent-bg mt-0.5" />}
-          </button>
-
-          <button
-            onClick={() => navigateToPage('wishlist')}
-            className={`flex flex-col items-center justify-center flex-grow h-full gap-0.5 cursor-pointer relative transition-colors ${
-              activePage === 'wishlist' ? 'text-zinc-900 font-bold' : 'text-zinc-400 hover:text-zinc-600 font-medium'
-            }`}
-          >
-            <Heart className="w-5 h-5" />
-            {wishlist.length > 0 && (
-              <div className="absolute top-1 right-5 bg-rose-500 text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                {wishlist.length}
-              </div>
-            )}
-            <span className="text-[10px]">Wishlist</span>
-            {activePage === 'wishlist' && <div className="w-1 h-1 rounded-full store-accent-bg" />}
-          </button>
-        </nav>}
 
         {/* ----------------- LOCATION BOTTOM SHEET ----------------- */}
         <AnimatePresence>
@@ -1181,62 +1052,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
           )}
         </AnimatePresence>
 
-        {/* ----------------- HAMBURGER SLIDE-IN MENU ----------------- */}
-        <AnimatePresence>
-          {showMenu && (
-            <>
-              {/* Overlay Backdrop shadow */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setShowMenu(false)}
-                className="fixed inset-0 bg-zinc-900/40 backdrop-blur-xs z-50 max-w-[480px] mx-auto"
-              />
+        <StorefrontMenu open={showMenu} shop={shop} categories={categories} onClose={() => setShowMenu(false)} onNavigate={navigateToPage}/>
+        <StorefrontSearchOverlay open={showSearch} products={products} onClose={() => setShowSearch(false)} onOpenProduct={(id) => navigateToPage('product', { productId: id })} onAddToCart={handleAddToCart}/>
+        <StorefrontBagDrawer open={showBag} shop={shop} cart={cart} onClose={() => setShowBag(false)} onUpdateQuantity={handleUpdateQuantity} onRemoveItem={handleRemoveCartItem} onShopAll={() => { setShowBag(false); navigateToPage('shop'); }}/>
 
-              {/* Sidebar Panel */}
-              <motion.div
-                initial={{ x: '-100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '-100%' }}
-                transition={{ type: 'tween', duration: 0.25 }}
-                className="fixed inset-y-0 left-0 w-72 bg-white border-r border-zinc-100 z-50 flex flex-col p-6 space-y-6 text-left shadow-2xl"
-              >
-                {/* Close Row */}
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                  <span className="font-bold text-base tracking-tight text-zinc-900">{shop.name}</span>
-                  <button 
-                    onClick={() => setShowMenu(false)}
-                    className="w-10 h-10 bg-zinc-50 border border-zinc-300 rounded-full hover:bg-zinc-100 text-zinc-900 cursor-pointer flex items-center justify-center shadow-sm"
-                    aria-label="Close menu"
-                  >
-                    <X className="w-5 h-5 text-zinc-900" strokeWidth={3} />
-                  </button>
-                </div>
-
-                {/* Sidebar Links */}
-                <div className="space-y-4 text-xs font-semibold text-zinc-600 flex-grow">
-                  <div className="text-[10px] uppercase font-bold tracking-wider store-accent-text pb-1 block">Menu Directory</div>
-                  <button onClick={() => navigateToPage('home')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left border-b border-zinc-50">Home</button>
-                  <button onClick={() => navigateToPage('shop')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left border-b border-zinc-50">Shop</button>
-                  <button onClick={() => navigateToPage('categories')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left border-b border-zinc-50">Categories</button>
-                  <button onClick={() => navigateToPage('wishlist')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left flex items-center justify-between border-b border-zinc-50">
-                    <span>Wishlist</span>
-                    <Heart className="w-4 h-4 store-accent-text" />
-                  </button>
-                  <button onClick={() => navigateToPage('about')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left border-b border-zinc-50">About Brand</button>
-                  <button onClick={() => navigateToPage('contact')} className="block store-accent-hover-text py-2 cursor-pointer w-full text-left">Contact Us</button>
-                </div>
-
-                {/* Bottom coordinates */}
-                <div className="border-t border-zinc-100 pt-4 space-y-1 text-xs text-zinc-400">
-                  <p>Location: Harare, Zimbabwe</p>
-                  <p>Powered by ThreadZW 💚</p>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
 
       </div>
     </div>
