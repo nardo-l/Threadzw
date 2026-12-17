@@ -5,7 +5,10 @@ import { CartItem } from './types';
 import { buildCartWhatsAppUrl } from '../../utils/storefrontOrders';
 
 const cleanPhone = (shop: any) => (shop?.whatsapp_number || shop?.whatsapp || shop?.phone || '').toString().replace(/\D/g, '');
-const shopAddress = (shop: any) => [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.suburb, shop?.area, shop?.city].filter(Boolean).join(', ');
+const shopAddress = (shop: any) => {
+  const addressParts = [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.suburb, shop?.area].filter(Boolean);
+  return addressParts.length ? [...addressParts, shop?.city].filter(Boolean).join(', ') : '';
+};
 const mapUrl = (shop: any) => {
   const address = shopAddress(shop);
   return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
