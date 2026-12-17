@@ -1529,3 +1529,27 @@ select:-webkit-autofill {
 .storefront-root .tw-about-description { max-width: 760px; margin: 26px 0; color: #6B6B6B; font-size: 16px; line-height: 1.65; white-space: pre-line; }
 .storefront-root .tw-about-location { color: #6B6B6B; font-size: 13px; }
 .storefront-root .tw-about-shop-button { width: 100%; min-height: 48px !important; margin-top: 30px; background: #161616 !important; color: #FFFFFF !important; border: 1px solid #161616 !important; font-size: 13px !important; letter-spacing: .1em !important; }
+
+.storefront-root .tw-inner-page { font-size: 16px; }
+.storefront-root .tw-inner-page button:not(.tw-square-icon) {
+  min-height: 48px !important;
+  padding: 0 16px !important;
+  background: #161616 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #161616 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase !important;
+}
+.storefront-root .tw-inner-page > div:first-child p,
+.storefront-root .tw-option-heading,
+.storefront-root .tw-availability-row,
+.storefront-root .tw-quantity-row,
+.storefront-root .tw-footer-columns h3,
+.storefront-root .tw-shop-selects label > span { font-size: 13px !important; }
+.storefront-root .tw-product-whatsapp-link { font-size: 13px !important; }
+.storefront-root .tw-shop-selects select,
+.storefront-root .tw-shop-search input,
+.storefront-root .tw-card-actions select,
+.storefront-root .tw-search-header input { height: 48px !important; min-height: 48px !important; }
