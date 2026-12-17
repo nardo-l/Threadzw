@@ -1452,3 +1452,48 @@ select:-webkit-autofill {
   .storefront-root .tw-shop-selects label { flex: 1; min-width: 0; }
   .storefront-root .tw-shop-selects select { width: 100%; font-size: 10px !important; }
 }
+
+
+/* Inner-page form and supporting sections */
+.storefront-root .tw-inner-page input,
+.storefront-root .tw-inner-page select,
+.storefront-root .tw-inner-page textarea {
+  width: 100%;
+  border: 1px solid #D4D4D4 !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  color: #111111 !important;
+  padding: 12px !important;
+  font-family: 'Inter',sans-serif !important;
+  font-size: 14px !important;
+}
+.storefront-root .tw-inner-page input::placeholder,
+.storefront-root .tw-inner-page textarea::placeholder { color: #8A8A8A !important; }
+.storefront-root .tw-inner-page button:not(.tw-square-icon) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.storefront-root .tw-contact-details { margin: 32px 0; border-top: 1px solid #E5E5E5; }
+.storefront-root .tw-contact-link { display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-bottom: 1px solid #E5E5E5; text-decoration: none; }
+.storefront-root .tw-contact-link span { color: #6B6B6B; font-size: 10px; letter-spacing: .12em; }
+.storefront-root .tw-contact-link strong { color: #111111; font-size: 15px; font-weight: 400; overflow-wrap: anywhere; }
+.storefront-root .tw-contact-form { margin-top: 42px; }
+.storefront-root .tw-contact-form h3 { margin: 0 0 20px; color: #111111 !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: .12em !important; }
+.storefront-root .tw-contact-form form { display: flex; flex-direction: column; gap: 18px; }
+.storefront-root .tw-contact-form label { display: flex; flex-direction: column; gap: 8px; color: #111111; font-size: 10px; letter-spacing: .12em; }
+.storefront-root .tw-contact-form button { min-height: 48px !important; background: #161616 !important; color: #FFFFFF !important; border: 1px solid #161616 !important; font-size: 11px !important; letter-spacing: .1em !important; }
+.storefront-root .tw-contact-form button:disabled { opacity: .55; }
+.storefront-root .tw-contact-success { padding: 28px 0; color: #111111; font-size: 13px; letter-spacing: .12em; }
+.storefront-root .tw-wishlist-card { min-width: 0; }
+.storefront-root .tw-wishlist-remove { width: 100%; min-height: 38px !important; margin-top: 8px; background: #FFFFFF !important; color: #6B6B6B !important; border: 1px solid #D4D4D4 !important; font-size: 9px !important; letter-spacing: .1em !important; }
+.storefront-root .tw-inner-page .bg-white,
+.storefront-root .tw-inner-page .bg-zinc-50,
+.storefront-root .tw-inner-page .bg-zinc-100 { box-shadow: none !important; }
+.storefront-root .tw-inner-page [class*="rounded"] { border-radius: 0 !important; }
+.storefront-root .tw-inner-page [class*="shadow"] { box-shadow: none !important; }
+.storefront-root .tw-inner-page .text-zinc-500,
+.storefront-root .tw-inner-page .text-zinc-400,
+.storefront-root .tw-inner-page .text-zinc-600 { color: #6B6B6B !important; }
+.storefront-root .tw-inner-page .border-zinc-100,
+.storefront-root .tw-inner-page .border-zinc-150,
+.storefront-root .tw-inner-page .border-zinc-200 { border-color: #E5E5E5 !important; }
