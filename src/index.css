@@ -952,3 +952,9 @@ select:-webkit-autofill {
 
 .tw-hero-fallback { top:22%; bottom:auto; height:76px; }
 .tw-product-image { background:#F4F4F5; }
+
+/* Keep the new storefront typography and controls ahead of legacy theme overrides. */
+.storefront-root .tw-hero-copy h1 { font-family:'Instrument Serif',Georgia,serif!important; color:#fff!important; font-weight:400!important; letter-spacing:-.025em!important; }
+.storefront-root .tw-empty-state h2,.storefront-root .tw-shop-info h2 { font-family:'Instrument Serif',Georgia,serif!important; color:#111!important; font-weight:400!important; letter-spacing:-.02em!important; }
+.storefront-root .tw-section-heading h2 { font-family:'Inter',sans-serif!important; color:#111!important; font-size:13px!important; font-weight:700!important; letter-spacing:.04em!important; }
+.storefront-root .tw-pill { min-height:48px!important; padding:0 25px!important; }
