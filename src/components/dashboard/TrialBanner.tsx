@@ -12,6 +12,7 @@ export const TrialBanner = () => {
   useEffect(() => {
     let active = true;
     if (!shop?.id) { setStatusChecked(true); return; }
+    setStatusChecked(false);
     if (shop.founding_member === true) { setLifetime(true); setStatusChecked(true); return; }
     subscriptionClient.getStatus(shop.id)
       .then(status => { if (active && status.lifetime) setLifetime(true); })
