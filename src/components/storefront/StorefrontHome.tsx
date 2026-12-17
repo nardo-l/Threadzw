@@ -63,7 +63,8 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
       <button type="button" className="tw-brand" onClick={()=>onNavigateToPage('home')} aria-label={shop.name}>{shop.logo_url?<ShopLogo shop={shop} size={34} className="tw-brand-logo"/>:<span className="tw-wordmark">{shop.name}</span>}</button>
       <div className="tw-header-actions"><button type="button" onClick={()=>onNavigateToPage('shop')} aria-label="Search products"><Search size={20}/></button><button type="button" onClick={()=>onNavigateToPage('cart')} aria-label="Open shopping bag"><ShoppingBag size={20}/>{cartCount>0&&<span className="tw-bag-count">{cartCount}</span>}</button></div>
     </header>
-    <section className={`tw-hero ${heroImage?'has-image':'no-image'}`} style={heroImage?{backgroundImage:`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)),url("${heroImage}")`}:undefined}>
+    <section className={`tw-hero ${heroImage?'has-image':'no-image'}`}>
+      {heroImage && <img src={heroImage} alt="" className="tw-hero-image" fetchPriority="high" loading="eager" decoding="async" />}
       {!heroImage && (shop.logo_url || shop.avatar_url) && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
       <div className="tw-hero-copy"><p>{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-pill tw-pill-white">Shop now <ArrowUpRight size={15}/></button></div>
     </section>
