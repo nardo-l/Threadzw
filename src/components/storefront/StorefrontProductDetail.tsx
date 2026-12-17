@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingBag, MessageCircle, ArrowLeft, ZoomIn, ZoomOut, Heart, HelpCircle, X, Compass, Truck, Map, MapPin, Star, Camera, Image, ThumbsUp, ThumbsDown, Trash2 } from 'lucide-react';
-import { ProductImage, ShopLogo } from '../ui/ShopImage';
+import { ProductImage, ShopLogo, getProductImage } from '../ui/ShopImage';
 import { DirectionsModal } from './DirectionsModal';
 import { OrderBuilderModal, OrderSelection } from './OrderBuilderModal';
 import { parseShopConfig } from '../../utils/configHelper';
@@ -102,9 +102,17 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
 
   // Parse images
   const images = useMemo(() => {
-    if (Array.isArray(product?.images)) return product.images;
-    if (product?.images) return [product.images];
-    return [];
+    let value = product?.images;
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) value = parsed;
+      } catch {
+        // A plain storage path is a single image URL.
+      }
+    }
+    const list = Array.isArray(value) ? value : value ? [value] : [];
+    return list.length ? list : (product?.image_url ? [product.image_url] : []);
   }, [product]);
 
   // Parse sizes
@@ -314,7 +322,7 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
           onClick={() => setZoomMode(true)}
           className="h-[60vh] md:h-[65vh] w-full relative overflow-hidden rounded-3xl bg-zinc-50 border border-zinc-150 shadow-sm cursor-pointer group"
         >
-          <ProductImage product={product} shop={shop} index={activeImgIdx} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102" />
+          <ProductImage product={product} shop={shop} index={activeImgIdx} url={getProductImage(product, activeImgIdx)} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102" />
           <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-xs text-zinc-700 p-2 rounded-full shadow-md border border-zinc-100 opacity-80 group-hover:opacity-100 transition-opacity">
             <ZoomIn className="w-4 h-4" />
           </div>
