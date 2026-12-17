@@ -1,294 +1,80 @@
-// src/components/storefront/StorefrontHome.tsx
-import React, { useMemo } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight, MessageCircle, Heart, Sparkles, Grid, Share2 } from 'lucide-react';
-import { ProductImage, ShopLogo, ShopBanner } from '../ui/ShopImage';
-import { parseShopConfig } from '../../utils/configHelper';
-import { trackWhatsAppClick } from '../../lib/analytics';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, ShoppingBag, ChevronLeft, ChevronRight, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
+import { ProductImage, ShopLogo, resolveImageUrl } from '../ui/ShopImage';
+import { trackWhatsAppClick, trackMapOpen } from '../../lib/analytics';
 
 interface StorefrontHomeProps {
-  shop: any;
-  products: any[];
-  categories: any[];
-  wishlist: string[];
+  shop: any; products: any[]; categories: any[]; wishlist: string[];
   onToggleWishlist: (productId: string) => void;
   onNavigateToPage: (page: any, params?: any) => void;
   onAddToCartDirectly: (product: any) => void;
   onShareShop?: () => void;
 }
+const daysAgo = (value: string | undefined, days: number) => {
+  if (!value) return false;
+  const created = new Date(value).getTime();
+  return Number.isFinite(created) && Date.now() - created <= days * 86400000 && created <= Date.now();
+};
+const money = (value: unknown) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '0';
+};
+const ProductCard: React.FC<{ product: any; shop: any; onOpen: () => void }> = ({ product, shop, onOpen }) => {
+  const sizes = Array.isArray(product.sizes) ? product.sizes.map((size: any) => typeof size === 'string' ? size : size?.size || size?.size_label).filter(Boolean) : [];
+  return <button type="button" onClick={onOpen} className="tw-product-card text-left" aria-label={`View ${product.name || 'product'}`}>
+    <div className="tw-product-image"><ProductImage product={product} shop={shop} index={0} alt={product.name || 'Product'} className="h-full w-full object-cover" />{daysAgo(product.created_at, 14) && <span className="tw-new-badge">NEW</span>}</div>
+    <span className="tw-product-name">{product.name}</span><span className="tw-product-price">${money(product.price)} USD</span>
+    {sizes.length > 0 && <div className="tw-size-row" aria-label="Available sizes">{sizes.slice(0, 6).map((size: string, index: number) => <span key={`${size}-${index}`} className="tw-size-chip">{size}</span>)}</div>}
+  </button>;
+};
+const ProductCarousel: React.FC<{ title: string; products: any[]; shop: any; onOpen: (id: string) => void }> = ({ title, products, shop, onOpen }) => {
+  const trackRef = useRef<HTMLDivElement>(null); const [progress, setProgress] = useState(0);
+  const updateProgress = () => { const el = trackRef.current; if (!el) return; const max = el.scrollWidth - el.clientWidth; setProgress(max > 0 ? el.scrollLeft / max : 1); };
+  const move = (direction: number) => { const el = trackRef.current; if (el) el.scrollBy({ left: direction * Math.max(220, el.clientWidth * .72), behavior: 'smooth' }); };
+  useEffect(() => { updateProgress(); window.addEventListener('resize', updateProgress); return () => window.removeEventListener('resize', updateProgress); }, [products.length]);
+  if (!products.length) return null;
+  return <section className="tw-collection"><div className="tw-section-heading"><h2>{title}</h2></div><div className="tw-carousel-wrap">
+    <button type="button" className="tw-carousel-arrow tw-carousel-prev" onClick={() => move(-1)} aria-label={`Scroll ${title} left`}><ChevronLeft size={18}/></button>
+    <div ref={trackRef} className="tw-carousel-track" onScroll={updateProgress}>{products.map(product => <div className="tw-carousel-item" key={product.id}><ProductCard product={product} shop={shop} onOpen={() => onOpen(product.id)}/></div>)}</div>
+    <button type="button" className="tw-carousel-arrow tw-carousel-next" onClick={() => move(1)} aria-label={`Scroll ${title} right`}><ChevronRight size={18}/></button>
+  </div><div className="tw-progress-track" aria-hidden="true"><span style={{ width: `${Math.max(8, progress * 100)}%` }}/></div></section>;
+};
 
-export const StorefrontHome: React.FC<StorefrontHomeProps> = ({
-  shop,
-  products,
-  wishlist,
-  onToggleWishlist,
-  onNavigateToPage,
-  onShareShop,
-}) => {
-  // Parse merchant settings
-  const shopConfig = useMemo(() => {
-    if (!shop?.description) return {};
-    const { config } = parseShopConfig(shop.description);
-    return config;
-  }, [shop?.description]);
-
-  // Dynamic location text based on priority order: Landmark -> Area -> Location -> City
-  const dynamicLocationText = useMemo(() => {
-    const isMock = shop?.id?.startsWith('shop-');
-    
-    const filterHarare = (val: string | null | undefined) => {
-      if (!val) return null;
-      if (isMock && val.toLowerCase().includes('harare')) return null;
-      return val;
-    };
-
-    const landmark = filterHarare(shopConfig?.landmark?.trim() || shop?.landmark?.trim());
-    const area = filterHarare(shopConfig?.suburb?.trim() || shop?.suburb?.trim() || shop?.area?.trim());
-    const location = filterHarare(shop?.location?.trim());
-    const city = filterHarare(shopConfig?.city?.trim() || shop?.city?.trim());
-
-    if (landmark) {
-      return `Located in ${landmark}`;
-    }
-    if (area) {
-      return `Located in ${area}`;
-    }
-    if (location) {
-      return `Located in ${location}`;
-    }
-    if (city) {
-      return `Located in ${city}`;
-    }
-    return '';
-  }, [shop, shopConfig]);
-
-  // Filter out unpublished products
-  const visibleProducts = useMemo(() => {
-    return products.filter(p => p.is_published !== false);
-  }, [products]);
-
-  // Merchant-created "Why Shop With Us" cards.
-  // Location is always the default card; additional cards are controlled from the dashboard.
-  const highlightCards = useMemo(() => {
-    const configured = Array.isArray(shop?.page_config?.why_shop_cards)
-      ? shop.page_config.why_shop_cards
-      : [];
-
-    const cards = [
-      {
-        id: 'location',
-        icon: '📍',
-        title: 'Store Location',
-        desc: dynamicLocationText || 'Add your store location from the dashboard.',
-        bg: 'bg-violet-50/70 text-violet-950 border-violet-100/40',
-      },
-      ...configured
-        .filter((card: any) => card?.id && card.id !== 'location')
-        .slice(0, 5)
-        .map((card: any) => ({
-          id: card.id,
-          icon: card.icon || '✨',
-          title: card.title || 'Why shop with us',
-          desc: card.description || '',
-          bg: 'bg-emerald-50/70 text-emerald-950 border-emerald-100/40',
-        })),
-    ];
-
-    return cards;
-  }, [shop?.page_config, dynamicLocationText]);
-
-  return (
-    <div className="space-y-10 pb-16 select-none bg-white">
-      {/* ----------------- 1. HERO COVER SECTION (COZY BOUTIQUE CONCEPT) ----------------- */}
-      <div id="home-hero-header" className="relative bg-white pb-6 border-b border-zinc-100">
-        <div className="relative h-44 w-full overflow-hidden">
-          <ShopBanner shop={shop} height="100%" className="w-full h-full object-cover scale-100" />
-          <div className="absolute inset-0 bg-black/10" />
-        </div>
-
-        {/* Brand identity overlapping hero */}
-        <div className="flex flex-col items-center -mt-12 relative z-10 px-4">
-          <div className="w-24 h-24 rounded-full border-4 border-white shadow-sm bg-zinc-50 overflow-hidden">
-            <ShopLogo shop={shop} size="100%" className="w-full h-full rounded-full object-cover" />
-          </div>
-
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 mt-3 font-sans">
-            {shop.name}
-          </h1>
-          
-
-          
-          <p className="text-[10px] font-bold store-accent-text mt-2 tracking-wider uppercase font-sans flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 fill-current" />
-            {shop.city || 'Zimbabwe'} Store Link
-          </p>
-
-          {shop.description && (
-            <p className="text-xs text-zinc-500 max-w-xs text-center mt-2.5 leading-relaxed font-sans px-4">
-              {shop.description}
-            </p>
-          )}
-
-          {/* Action Call-to-Actions */}
-          <div className="flex flex-col gap-2.5 mt-5 w-full max-w-[290px]">
-            <div className="flex gap-2.5 w-full">
-              <button
-                onClick={() => onNavigateToPage('shop')}
-                className="flex-grow py-2.5 store-accent-bg  text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                Browse Catalog <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              {(shop.whatsapp_number || shop.whatsapp) && (
-                <a
-                  href={`https://wa.me/${(shop.whatsapp_number || shop.whatsapp).replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => {
-                    console.log("TRACK START", { shopId: shop?.id, eventType: 'whatsapp_click' });
-                    trackWhatsAppClick(shop.id);
-                  }}
-                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center border border-zinc-200/30 text-center"
-                >
-                  Message Us
-                </a>
-              )}
-            </div>
-
-            {onShareShop && (
-              <button
-                onClick={onShareShop}
-                className="w-full py-2.5 bg-white hover:bg-zinc-50 text-zinc-700 font-semibold text-xs rounded-xl border border-zinc-200/60 shadow-2xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Share2 className="w-3.5 h-3.5 text-zinc-500" /> Share Shop Link
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ----------------- 2. SHOP HIGHLIGHT CARDS (DYNAMIC DIRECTIVES) ----------------- */}
-      <div id="home-highlight-cards" className="space-y-3">
-        <div className="px-5 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider store-accent-text font-sans">Featured Info</span>
-          <h3 className="text-base font-bold text-zinc-900">Why Shop With Us</h3>
-        </div>
-
-        {/* Swipeable Horizontal Scroll Container */}
-        <div className="flex gap-4 overflow-x-auto pb-4 pt-1 scrollbar-none snap-x snap-mandatory px-5">
-          {highlightCards.map((card, idx) => (
-            <motion.div
-              key={card.id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: idx * 0.05, duration: 0.3 }}
-              className={`snap-center shrink-0 w-[240px] p-5 rounded-2xl border ${card.bg} flex flex-col gap-2 shadow-md hover:scale-[1.01] transition-all relative select-none`}
-            >
-              <span className="text-3xl filter drop-shadow-xs mb-1 block">{card.icon}</span>
-              <h4 className="font-bold text-sm tracking-tight text-zinc-900">{card.title}</h4>
-              <p className="text-[11px] leading-relaxed text-zinc-600 font-sans">
-                {card.desc}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* ----------------- 3. INSTAGRAM-STYLE PRODUCTS SECTION ----------------- */}
-      <div id="home-products-section" className="px-5 space-y-4 pt-2">
-        <div className="flex justify-between items-center">
-          <div className="space-y-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider store-accent-text font-sans">Available Drops</span>
-            <h3 className="text-base font-bold text-zinc-900">Active Products</h3>
-          </div>
-          <button 
-            onClick={() => onNavigateToPage('shop')}
-            className="text-xs font-semibold store-accent-text store-accent-hover-text flex items-center gap-1 cursor-pointer"
-          >
-            <Grid className="w-3.5 h-3.5" /> View All
-          </button>
-        </div>
-
-        {visibleProducts.length === 0 ? (
-          <div className="py-12 text-center bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
-            <p className="text-zinc-400 text-xs">No active catalog items available.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3.5">
-            {visibleProducts.slice(0, 12).map((p, pIdx) => {
-              const isWishlisted = wishlist.includes(p.id);
-              const isSoldOut = p.status === 'sold_out' || p.total_stock <= 0;
-              return (
-                <motion.div 
-                  key={p.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + pIdx * 0.03, duration: 0.35 }}
-                  onClick={() => onNavigateToPage('product', { productId: p.id })}
-                  className="group flex flex-col bg-white border border-zinc-150/70 rounded-2xl p-1.5 shadow-xs hover:shadow-sm transition-all relative cursor-pointer"
-                >
-                  {/* Heart Button Overlay */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleWishlist(p.id);
-                    }}
-                    className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-white/80 backdrop-blur-xs hover:bg-white text-zinc-700 hover:text-rose-500 shadow-xs transition-colors cursor-pointer"
-                  >
-                    <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-rose-500 text-rose-500' : 'text-zinc-600'}`} />
-                  </button>
-
-                  <div className="aspect-[4/5] rounded-xl overflow-hidden bg-zinc-50 relative">
-                    <ProductImage product={p} shop={shop} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    {p.compare_at_price && p.compare_at_price > p.price && (
-                      <span className="absolute bottom-2 left-2 bg-red-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded-md">
-                        SALE
-                      </span>
-                    )}
-                    {isSoldOut && (
-                      <div className="absolute inset-0 bg-white/75 backdrop-blur-xs flex items-center justify-center">
-                        <span className="text-[9px] font-bold tracking-wider text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md shadow-2xs">
-                          SOLD OUT
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-1.5 flex flex-col flex-1 justify-between select-none">
-                    <div className="space-y-0.5">
-                      <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider block">
-                        {p.category || 'Apparel'}
-                      </span>
-                      <h4 className="font-semibold text-xs text-zinc-800 line-clamp-1 group-store-accent-hover-text transition-colors">
-                        {p.name}
-                      </h4>
-                    </div>
-
-                    <div className="mt-2 text-left">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-sm font-bold text-zinc-900">${p.price}</span>
-                        {p.compare_at_price && p.compare_at_price > p.price && (
-                          <span className="text-[10px] text-zinc-400 line-through">${p.compare_at_price}</span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onNavigateToPage('product', { productId: p.id });
-                        }}
-                        className="mt-2.5 w-full py-2 store-accent-bg text-white rounded-xl text-[10px] font-bold tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-1 cursor-pointer text-center"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 fill-current" /> Choose options
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, categories, onNavigateToPage }) => {
+  const [scrolled, setScrolled] = useState(false);
+  const mainProducts = useMemo(() => products.filter(product => product.is_published !== false), [products]);
+  const sortedProducts = useMemo(() => [...mainProducts].sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()), [mainProducts]);
+  const newIn = useMemo(() => { const recent = sortedProducts.filter(product => daysAgo(product.created_at,30)); return recent.length ? recent : sortedProducts.slice(0,10); }, [sortedProducts]);
+  const smallCatalog = mainProducts.length < 8;
+  const whatsapp = (shop.whatsapp_number || shop.whatsapp || '').toString().replace(/\D/g,'');
+  const bio = shop.bio || shop.description || ''; const address = shop.address || shop.location || '';
+  const mapUrl = shop.google_maps_url || shop.map_url || ''; const hasDirections = Boolean(mapUrl || address);
+  const heroImage = resolveImageUrl(shop.banner_url,'banner');
+  useEffect(() => { const scroller=document.getElementById('storefront-main-scroll'); if(!scroller)return; const onScroll=()=>setScrolled(scroller.scrollTop>24); scroller.addEventListener('scroll',onScroll,{passive:true}); return()=>scroller.removeEventListener('scroll',onScroll); },[]);
+  const openProduct=(id:string)=>onNavigateToPage('product',{productId:id});
+  const chatUrl=whatsapp?`https://wa.me/${whatsapp}`:'';
+  const chat=()=>{ if(whatsapp) void trackWhatsAppClick(shop.id); };
+  const scrollToProducts=()=>document.getElementById('storefront-products')?.scrollIntoView({behavior:'smooth',block:'start'});
+  return <div className="tw-storefront-home">
+    <div className="tw-announcement">{shop.city && <><span>{shop.city}</span><span>·</span></>}<span>Order on WhatsApp</span>{hasDirections && <><span>·</span><span>Delivery & collection</span></>}</div>
+    <header className={`tw-store-header ${scrolled?'is-scrolled':''}`}>
+      <button type="button" className="tw-brand" onClick={()=>onNavigateToPage('home')} aria-label={shop.name}>{shop.logo_url?<ShopLogo shop={shop} size={34} className="tw-brand-logo"/>:<span className="tw-wordmark">{shop.name}</span>}</button>
+      <div className="tw-header-actions"><button type="button" onClick={()=>onNavigateToPage('shop')} aria-label="Search products"><Search size={20}/></button><button type="button" onClick={()=>onNavigateToPage('cart')} aria-label="Open shopping bag"><ShoppingBag size={20}/></button></div>
+    </header>
+    <section className={`tw-hero ${heroImage?'has-image':'no-image'}`} style={heroImage?{backgroundImage:`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)),url("${heroImage}")`}:undefined}>
+      {!heroImage && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
+      <div className="tw-hero-copy"><p>{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.bio || shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-pill tw-pill-white">Shop now <ArrowUpRight size={15}/></button></div>
+    </section>
+    <div id="storefront-products" className="tw-products-area">
+      {mainProducts.length===0?<section className="tw-empty-state"><p className="tw-section-kicker">THE COLLECTION</p><h2>New drops coming soon</h2><p>There’s nothing in the shop just yet. Check back soon or chat with us.</p>{chatUrl&&<a className="tw-pill tw-pill-black" href={chatUrl} target="_blank" rel="noreferrer" onClick={chat}><MessageCircle size={17}/>Chat on WhatsApp</a>}</section>
+      :smallCatalog?<section className="tw-collection tw-all-products"><div className="tw-section-heading"><h2>ALL PRODUCTS</h2></div><div className="tw-product-grid">{sortedProducts.map(product=><ProductCard key={product.id} product={product} shop={shop} onOpen={()=>openProduct(product.id)}/>)}</div></section>
+      :<><ProductCarousel title="NEW IN" products={newIn} shop={shop} onOpen={openProduct}/>{categories.map(category=>{const name=typeof category==='string'?category:category.name;if(!name)return null;const matching=sortedProducts.filter(product=>(product.category||'').toLowerCase()===name.toLowerCase());return <ProductCarousel key={name} title={name} products={matching} shop={shop} onOpen={openProduct}/>;})}</>}
     </div>
-  );
+    <section className="tw-shop-info"><p className="tw-section-kicker">THE BRAND</p><h2>{shop.name}</h2>{bio&&<p className="tw-shop-bio">{bio}</p>}<div className="tw-shop-details">{address&&<p><MapPin size={16}/>{address}</p>}{shop.city&&<p><MapPin size={16}/>{shop.city}</p>}{shop.delivery_info&&<p>{shop.delivery_info}</p>}</div>
+      {mapUrl&&<a className="tw-pill tw-pill-white tw-info-button" href={mapUrl} target="_blank" rel="noreferrer" onClick={()=>void trackMapOpen(shop.id)}>Get directions <ArrowUpRight size={15}/></a>}
+      {chatUrl&&<a className="tw-pill tw-pill-black tw-info-button" href={chatUrl} target="_blank" rel="noreferrer" onClick={chat}><MessageCircle size={17}/>Chat on WhatsApp</a>}
+    </section>
+    <footer className="tw-store-footer"><a href="/" className="tw-powered-link">Powered by ThreadZW</a><span>{shop.name} · {new Date().getFullYear()}</span></footer>
+    {chatUrl&&<a className="tw-floating-whatsapp" href={chatUrl} target="_blank" rel="noreferrer" aria-label="Chat with the shop on WhatsApp" onClick={chat}><MessageCircle size={22}/></a>}
+  </div>;
 };
