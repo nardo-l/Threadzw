@@ -4,6 +4,7 @@ import { ShoppingBag, Trash2, Plus, Minus, MapPin, MessageCircle, ArrowRight } f
 import { ProductImage } from '../ui/ShopImage';
 import { CartItem } from './types';
 import { DirectionsModal } from './DirectionsModal';
+import { buildCartWhatsAppUrl } from '../../utils/storefrontOrders';
 
 interface StorefrontCartProps {
   shop?: any;
@@ -29,44 +30,10 @@ export const StorefrontCart: React.FC<StorefrontCartProps> = ({
     return cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
   }, [cart]);
 
-  // Clean WhatsApp number
-  const cleanPhone = useMemo(() => {
-    if (!shop) return '';
-    const rawNum = shop.whatsapp_number || shop.whatsapp || shop.phone || '';
-    let clean = rawNum.replace(/\D/g, '');
-    if (clean.startsWith('263')) {
-      return clean;
-    } else if (clean.startsWith('0')) {
-      return `263${clean.substring(1)}`;
-    } else if (clean.length > 0) {
-      return `263${clean}`;
-    }
-    return '263771234567'; // fallback
-  }, [shop]);
-
-  // Order on WhatsApp handler for all cart items
+  // Reuse the shared cart WhatsApp message builder used by the bag drawer.
   const handleOrderCartOnWhatsApp = () => {
     if (cart.length === 0) return;
-
-    const shopName = shop?.name || 'Store';
-    
-    let msg = `Hello *${shopName}*! 👋\nI'd like to place an order from your shop:\n\n`;
-
-    cart.forEach((item, idx) => {
-      const sizeStr = item.size ? `Size: ${item.size}` : '';
-      const colorStr = item.color ? `Color: ${item.color}` : '';
-      const opts = [sizeStr, colorStr].filter(Boolean).join(' | ');
-
-      msg += `${idx + 1}. *${item.product.name}*\n`;
-      if (opts) msg += `   ${opts}\n`;
-      msg += `   Qty: ${item.quantity} × $${item.product.price} = $${item.product.price * item.quantity} USD\n\n`;
-    });
-
-    msg += `*Total Order Value: $${total} USD*\n\n`;
-    msg += `Please confirm item availability and store collection/delivery details. Thank you!`;
-
-    const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    window.open(buildCartWhatsAppUrl(shop, cart), '_blank', 'noopener,noreferrer');
   };
 
   return (
