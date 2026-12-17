@@ -769,6 +769,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             product={prod}
             shop={shop}
             allProducts={products}
+            wishlist={wishlist}
+            onToggleWishlist={handleToggleWishlist}
+            onBack={handleBackNavigation}
             onAddToCart={handleAddToCart}
             onNavigateToPage={navigateToPage}
           />
