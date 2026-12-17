@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock3, Eye, Package, Sparkles } from 'lucide-react';
 import { Shop } from '../../types';
 import { resolveSellerCategory } from '../../config/sellerCategories';
 import { getProductLimit, isPro, isShopViewOnly, isTrialActive } from '../../config/plans';
 import { useNavigate } from 'react-router-dom';
+import { subscriptionClient, SubscriptionStatusResponse } from '../../services/subscriptionClient';
 
 interface DashboardPlanCardProps {
   shop: Shop | null;
@@ -13,9 +14,64 @@ interface DashboardPlanCardProps {
   lifetimeInterestEvents?: number;
 }
 
+const is2090OrLater = (value?: string | null) => {
+  if (!value) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.getUTCFullYear() >= 2090;
+};
+
 export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, liveProductsCount }) => {
   const navigate = useNavigate();
+  const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatusResponse | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (shop?.id) {
+      subscriptionClient.getStatus(shop.id)
+        .then(result => { if (active) setSubscriptionStatus(result); })
+        .catch(error => console.warn('[PLAN CARD] Could not load subscription details:', error?.message));
+    }
+    return () => { active = false; };
+  }, [shop?.id]);
+
   if (!shop || resolveSellerCategory(shop.page_type) !== 'clothing') return null;
+
+  const lifetime = shop.founding_member === true
+    || subscriptionStatus?.lifetime === true
+    || is2090OrLater(shop.subscription_ends_at)
+    || is2090OrLater(subscriptionStatus?.currentPeriodEnd);
+
+  if (lifetime) {
+    return (
+      <div className="space-y-3">
+        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950 text-emerald-300"><Sparkles size={18} /></div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">YOUR PLAN</span>
+                <h3 className="text-sm font-bold text-zinc-900">ThreadZW Pro · Founding Member</h3>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Lifetime</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={13} /> Active</span>
+            </div>
+          </div>
+          <p className="mt-3 text-[11px] text-zinc-500">Unlimited products · Paid once · Never expires</p>
+          {liveProductsCount > 0 ? (
+            <p className="mt-1 text-[11px] font-medium text-zinc-500">{liveProductsCount} products live</p>
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] text-zinc-500">No products yet</span>
+              <button onClick={() => navigate('/add-product')} className="inline-flex min-h-8 items-center rounded-full bg-zinc-950 px-3 py-1.5 text-[10px] font-bold text-white">Add your first product</button>
+            </div>
+          )}
+          <button onClick={() => navigate('/subscription')} className="mt-3 text-xs font-black text-zinc-900 underline underline-offset-4">View receipt</button>
+        </div>
+      </div>
+    );
+  }
 
   const trial = isTrialActive(shop);
   const viewOnly = isShopViewOnly(shop);
@@ -30,7 +86,8 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
             <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950 text-[#CCFF00]"><Sparkles size={18} /></div><div><span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Your plan</span><h3 className="text-sm font-bold text-zinc-900">ThreadZW Pro · Monthly</h3></div></div>
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={13} /> Active</span>
           </div>
-          <p className="mt-3 text-[11px] text-zinc-500">Unlimited products · $1.59/month · {liveProductsCount} active products</p>
+          <p className="mt-3 text-[11px] text-zinc-500">Unlimited products · $1.59/month</p>
+          {liveProductsCount > 0 ? <p className="mt-1 text-[11px] text-zinc-500">{liveProductsCount} products live</p> : <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-[11px] text-zinc-500">No products yet</span><button onClick={() => navigate('/add-product')} className="inline-flex min-h-8 items-center rounded-full bg-zinc-950 px-3 py-1.5 text-[10px] font-bold text-white">Add your first product</button></div>}
           <button onClick={() => navigate('/subscription')} className="mt-3 text-xs font-black text-zinc-900 underline underline-offset-4">View subscription details</button>
         </div>
       </div>
