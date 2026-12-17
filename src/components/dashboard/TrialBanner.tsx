@@ -7,18 +7,20 @@ export const TrialBanner = () => {
   const navigate = useNavigate();
   const { shop } = useShop();
   const [lifetime, setLifetime] = useState(false);
+  const [statusChecked, setStatusChecked] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (!shop?.id) return;
-    if (shop.founding_member === true) { setLifetime(true); return; }
+    if (!shop?.id) { setStatusChecked(true); return; }
+    if (shop.founding_member === true) { setLifetime(true); setStatusChecked(true); return; }
     subscriptionClient.getStatus(shop.id)
       .then(status => { if (active && status.lifetime) setLifetime(true); })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => { if (active) setStatusChecked(true); });
     return () => { active = false; };
   }, [shop?.id, shop?.founding_member]);
 
-  if (lifetime || shop?.founding_member === true || !shop?.trial_ends_at) return null;
+  if (!statusChecked || lifetime || shop?.founding_member === true || !shop?.trial_ends_at) return null;
 
   const trialEnds = new Date(shop.trial_ends_at);
   const now = new Date();
