@@ -23,10 +23,9 @@ export const SubscriptionCountdownBanner: React.FC = () => {
   }, [shop?.id, shop?.founding_member]);
 
   const periodEnd = shop?.subscription_ends_at ? new Date(shop.subscription_ends_at) : null;
-  const isPaidLifetime = shop?.payment_status === 'paid' && shop?.payment_required === false;
   const hasLifetimeEnd = Boolean(periodEnd && Number.isFinite(periodEnd.getTime()) && periodEnd.getUTCFullYear() >= 2090);
 
-  if (isLifetime || shop?.founding_member === true || isPaidLifetime || hasLifetimeEnd) return null;
+  if (isLifetime || shop?.founding_member === true || hasLifetimeEnd) return null;
 
   if (dismissed) {
     return null;
