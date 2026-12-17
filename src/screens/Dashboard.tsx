@@ -208,7 +208,7 @@ export const Dashboard: React.FC = () => {
   const polylinePoints = visitPoints.map(p => `${p.x * 3.5},${p.y}`).join(' ');
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111] font-sans pb-28">
+    <div className="seller-dashboard-root min-h-screen pb-28">
       {promoOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-5">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
@@ -227,34 +227,8 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Top Navigation Bar */}
-      <header className="max-w-4xl mx-auto px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 z-30 bg-[#F8F9FA]/90 backdrop-blur-md">
-        <button 
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open navigation menu"
-          className="p-1.5 hover:bg-zinc-100 rounded-lg transition-colors cursor-pointer"
-        >
-          <Menu size={22} className="text-zinc-900" />
-        </button>
-
-        <div className="flex items-center text-xl font-bold tracking-tight cursor-pointer" onClick={() => navigate('/dashboard')}>
-          <span className="text-black">Thread</span>
-          <span className="text-[#96D100] ml-0.5">ZW</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <NotificationBell />
-          <div 
-            onClick={() => navigate('/settings')}
-            className="flex items-center gap-1 cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full bg-zinc-900 text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-zinc-200">
-              {userFirstName.substring(0, 2).toUpperCase()}
-            </div>
-            <ChevronDown size={14} className="text-zinc-500" />
-          </div>
-        </div>
-      </header>
+      {/* Store identity header */}
+      <header className="seller-dashboard-header"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 pt-7 pb-9"><button onClick={() => setMenuOpen(true)} aria-label="Open navigation menu" className="seller-dashboard-icon-button"><Menu size={20} /></button><div className="min-w-0 flex-1 px-4 text-center"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-black/50">Your shop</p><h1 className="mt-1 truncate text-[25px] font-medium tracking-[-0.045em] text-[#111]">{shop?.name || shop?.shop_name || shop?.title || 'Your store'}</h1></div><div className="flex items-center gap-2"><NotificationBell /><button onClick={() => navigate('/settings')} aria-label="Open account settings" className="seller-dashboard-avatar">{(shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url) ? <img src={shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full rounded-full object-cover" /> : <span>{userFirstName.substring(0, 2).toUpperCase()}</span>}</button></div></div></header>
 
       {menuOpen && (
         <div className="fixed inset-0 z-[90]">
@@ -277,132 +251,24 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      <main className="max-w-4xl mx-auto px-4 py-3 space-y-5">
-        {/* Greeting Section & Date Range Picker */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight flex items-center gap-2">
-              {greetingText}, {userFirstName} <span className="inline-block animate-wave">👋</span>
-            </h1>
-            <p className="text-xs text-zinc-500 font-normal mt-0.5">
-              Here's what's happening with your store today.
-            </p>
-          </div>
-
-          <button 
-            onClick={() => setDateFilter(dateFilter === 'May 20 – May 26' ? 'May 13 – May 19' : 'May 20 – May 26')}
-            className="inline-flex items-center gap-2 bg-white border border-zinc-200/80 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-700 shadow-2xs hover:border-zinc-300 transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            <Calendar size={14} className="text-zinc-400" />
-            <span>{dateFilter}</span>
-            <ChevronDown size={13} className="text-zinc-400 ml-0.5" />
-          </button>
-        </div>
-
-        {/* Push Notification Permission Banner */}
+      <main className="seller-dashboard-main mx-auto max-w-4xl px-4 pb-10">
+        <div className="mb-5 flex items-end justify-between gap-3"><div><p className="text-[13px] font-medium text-[#8A8A8A]">{greetingText}</p><h2 className="mt-1 text-[28px] font-medium leading-tight tracking-[-0.045em] text-[#111]">{userFirstName}</h2><p className="mt-1 text-[13px] text-[#777]">Here’s what’s happening with your shop.</p></div><button onClick={() => navigate('/settings')} className="seller-dashboard-icon-button mb-1" aria-label="Open settings"><Edit3 size={18} /></button></div>
         <NotificationPromptBanner userId={user?.id} />
-
-        {/* Shop Setup Checklist */}
-        <ShopSetupChecklist 
-          shop={shop}
-          productsCount={productsCount}
-          isShopPaidAndActive={isShopPaidAndActive}
-        />
-
-        {/* Plan Status & Entitlement Usage */}
-        <DashboardPlanCard
-          shop={shop}
-          productsCount={productsCount}
-          liveProductsCount={liveProductsCount}
-          lifetimeUniqueVisitors={lifetimeUniqueVisitors}
-          lifetimeInterestEvents={lifetimeInterestEvents}
-        />
-
-        {/* 4 Metric / KPI Cards Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* Card 1: Total Products / Total Vehicles */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-4 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-normal text-zinc-500">
-                {shop?.page_type === 'vehicles' ? 'Total Vehicles' : 'Total Products'}
-              </span>
-              <div className="w-7 h-7 rounded-lg bg-[#CCFF00] flex items-center justify-center text-black font-bold">
-                <Package size={15} className="stroke-[2.5]" />
-              </div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight">{productsCount}</div>
-            </div>
-            <div className="flex items-center gap-1 text-[11px] font-medium text-lime-600">
-              <span>{liveProductsCount} active</span>
-              <span className="text-zinc-400 font-normal">
-                {shop?.page_type === 'vehicles' ? 'in showroom' : 'in store catalog'}
-              </span>
-            </div>
-          </div>
-
-          {/* Card 2: Customer Interests */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-4 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-normal text-zinc-500">Customer Interests</span>
-              <div className="w-7 h-7 rounded-lg bg-[#CCFF00] flex items-center justify-center text-black font-bold">
-                <MessageSquare size={15} className="stroke-[2.5]" />
-              </div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight">{whatsappClicks}</div>
-            </div>
-            <div className="flex items-center gap-1 text-[11px] font-medium text-lime-600">
-              <span>↑ {whatsappClicksChangePercent}%</span>
-              <span className="text-zinc-400 font-normal">vs last week</span>
-            </div>
-          </div>
-
-          {/* Card 3: Visitors */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-4 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-normal text-zinc-500">Visitors</span>
-              <div className="w-7 h-7 rounded-lg bg-[#CCFF00] flex items-center justify-center text-black font-bold">
-                <Users size={15} className="stroke-[2.5]" />
-              </div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight">{totalVisitors.toLocaleString()}</div>
-            </div>
-            <div className="flex items-center gap-1 text-[11px] font-medium text-lime-600">
-              <span>↑ {visitorsChangePercent}%</span>
-              <span className="text-zinc-400 font-normal">vs last week</span>
-            </div>
-          </div>
-
-          {/* Card 4: Conversion Rate */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-4 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-normal text-zinc-500">Interest actions / visitor</span>
-              <div className="w-7 h-7 rounded-lg bg-[#CCFF00] flex items-center justify-center text-black font-bold">
-                <TrendingUp size={15} className="stroke-[2.5]" />
-              </div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight">{conversionRate}%</div>
-            </div>
-            <div className="flex items-center gap-1 text-[11px] font-medium text-lime-600">
-              <span>↑ {conversionRateChangePercent}%</span>
-              <span className="text-zinc-400 font-normal">vs last week</span>
-            </div>
-          </div>
-        </div>
-
+        <div className="mt-4"><ShopSetupChecklist shop={shop} productsCount={productsCount} isShopPaidAndActive={isShopPaidAndActive} /></div>
+        <div className="mt-4"><DashboardPlanCard shop={shop} productsCount={productsCount} liveProductsCount={liveProductsCount} lifetimeUniqueVisitors={lifetimeUniqueVisitors} lifetimeInterestEvents={lifetimeInterestEvents} /></div>
+        <section className="seller-dashboard-cta mt-5"><div className="relative z-10 max-w-[250px]"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">Grow your reach</p><h3 className="mt-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.04em] text-white">Share your store</h3><p className="mt-2 text-[13px] leading-relaxed text-white/65">Put your shop in front of more customers across Zimbabwe.</p><button onClick={handleCopyShopLink} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] font-semibold text-[#111] normal-case tracking-normal">Get started <ArrowRight size={16} /></button></div><div className="seller-dashboard-cta-mark" aria-hidden="true"><Share2 size={34} strokeWidth={1.4} /></div></section>
+        <section className="mt-6 grid grid-cols-2 gap-3"><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Visitors</p><span className="seller-dashboard-icon-tile"><Users size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{totalVisitors.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">Store visits</p></div><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Customer interests</p><span className="seller-dashboard-icon-tile"><MessageSquare size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{whatsappClicks.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">WhatsApp clicks</p></div></section>
+        <section className="mt-6"><div className="mb-3 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">Quick actions</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">Manage your shop</p></div><button onClick={() => setMenuOpen(true)} aria-label="More quick actions" className="seller-dashboard-more">•••</button></div><div className="grid grid-cols-4 gap-2"><button onClick={() => navigate(shop?.page_type === 'vehicles' ? '/add-vehicle' : '/add-product')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Plus size={19} /></span><span>Add product</span></button><button onClick={handleCopyShopLink} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Share2 size={19} /></span><span>Share link</span></button><button onClick={() => navigate('/inventory')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Package size={19} /></span><span>Inventory</span></button><button onClick={() => navigate('/analytics')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><TrendingUp size={19} /></span><span>Analytics</span></button></div></section>
         {/* Real Shop Visits Overview Chart Card */}
-        <div className="bg-white border border-zinc-200/70 rounded-2xl p-5 shadow-2xs space-y-4">
+        <div className="seller-dashboard-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-zinc-900">Shop Visits Overview</h3>
+              <h3 className="text-[15px] font-medium tracking-tight text-[#111]">Shop Visits Overview</h3>
               <p className="text-[11px] text-zinc-400 font-normal">Real storefront visitors over the past 7 days</p>
             </div>
             <button 
               onClick={() => setChartFilter(chartFilter === 'Last 7 days' ? 'Last 30 days' : 'Last 7 days')}
-              className="flex items-center gap-1.5 bg-white border border-zinc-200/80 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs hover:border-zinc-300 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 bg-[#F7F7F7] border border-[#EEEEEE] rounded-full px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs hover:border-zinc-300 transition-colors cursor-pointer"
             >
               <span>{chartFilter}</span>
               <ChevronDown size={13} className="text-zinc-400" />
@@ -423,7 +289,7 @@ export const Dashboard: React.FC = () => {
                 {/* Electric Lime Green Trend Line */}
                 <polyline
                   fill="none"
-                  stroke="#CCFF00"
+                  stroke="#78A95B"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -437,8 +303,8 @@ export const Dashboard: React.FC = () => {
                     cx={pt.x * 3.5}
                     cy={pt.y}
                     r="4"
-                    fill="#CCFF00"
-                    stroke="#000"
+                    fill="#78A95B"
+                    stroke="#FFFFFF"
                     strokeWidth="1.5"
                   />
                 ))}
@@ -463,162 +329,9 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Actions Bar */}
-        <div className="bg-white border border-zinc-200/70 rounded-2xl p-5 shadow-2xs space-y-4">
-          <h3 className="text-base font-bold text-zinc-900">Quick Actions</h3>
 
-          {/* Quick Action Icon Buttons (Removed small white Add Product & Create Discount) */}
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <button 
-              onClick={() => {
-                const url = `${window.location.origin}/shop/${shop.slug ? shop.slug.trim() : shop.id.trim()}?page=home`;
-                window.open(url, '_blank');
-              }}
-              className="flex flex-col items-center gap-2 group cursor-pointer"
-            >
-              <div className="w-12 h-12 rounded-xl border border-zinc-200/80 bg-white group-hover:bg-zinc-50 flex items-center justify-center text-zinc-800 transition-all shadow-2xs group-active:scale-95">
-                <Store size={20} className="stroke-[1.8]" />
-              </div>
-              <span className="text-[11px] font-normal text-zinc-700 leading-tight">View Store</span>
-            </button>
-
-            <button 
-              onClick={handleCopyShopLink}
-              className="flex flex-col items-center gap-2 group cursor-pointer"
-            >
-              <div className="w-12 h-12 rounded-xl border border-zinc-200/80 bg-white group-hover:bg-zinc-50 flex items-center justify-center text-zinc-800 transition-all shadow-2xs group-active:scale-95">
-                <Share2 size={20} className="stroke-[1.8]" />
-              </div>
-              <span className="text-[11px] font-normal text-zinc-700 leading-tight">Share Store</span>
-            </button>
-
-            <button 
-              onClick={() => navigate('/edit-shop')}
-              className="flex flex-col items-center gap-2 group cursor-pointer"
-            >
-              <div className="w-12 h-12 rounded-xl border border-zinc-200/80 bg-white group-hover:bg-zinc-50 flex items-center justify-center text-zinc-800 transition-all shadow-2xs group-active:scale-95">
-                <Edit3 size={20} className="stroke-[1.8]" />
-              </div>
-              <span className="text-[11px] font-normal text-zinc-700 leading-tight">Customize Store</span>
-            </button>
-          </div>
-
-          {/* Wide Prominent + ADD PRODUCT / + ADD VEHICLE Green CTA Button */}
-          <button 
-            onClick={() => navigate(shop?.page_type === 'vehicles' ? '/add-vehicle' : '/add-product')}
-            className="w-full h-12 bg-[#CCFF00] hover:bg-[#bbf000] text-black rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all cursor-pointer shadow-sm active:scale-[0.99]"
-          >
-            <Plus size={18} className="stroke-[2.5]" /> 
-            {shop?.page_type === 'vehicles' ? 'ADD VEHICLE' : 'ADD PRODUCT'}
-          </button>
-        </div>
-
-        {/* 2-Column Section: Recent Activity & Top Products (NO DUMMY DATA) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Recent Customer Enquiries & Activity */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-zinc-900">
-                {shop?.page_type === 'vehicles' ? 'Recent WhatsApp Inquiries' : 'Recent Customer Enquiries'}
-              </h3>
-              <button 
-                onClick={() => navigate('/analytics')}
-                className="text-xs font-medium text-zinc-500 hover:text-black cursor-pointer transition-colors"
-              >
-                View all
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {recentActivity && recentActivity.length > 0 ? (
-                recentActivity.slice(0, 4).map((act) => (
-                  <div key={act.id} className="flex items-center justify-between p-2.5 rounded-xl hover:bg-zinc-50/80 transition-colors border border-zinc-100">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                        {act.type === 'whatsapp' ? <MessageSquare size={18} /> : <Users size={18} />}
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-zinc-900 line-clamp-1">{act.title}</h4>
-                        <div className="text-[11px] text-zinc-400 font-normal">
-                          {act.timeAgo}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 shrink-0">
-                      Active
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-zinc-100 text-zinc-400 mx-auto flex items-center justify-center">
-                    <MessageSquare size={20} />
-                  </div>
-                  <p className="text-xs text-zinc-500 font-medium">No recent WhatsApp inquiries yet</p>
-                  <p className="text-[11px] text-zinc-400 max-w-xs mx-auto">Share your showroom link to start receiving customer WhatsApp inquiries.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Top Products / Top Vehicles */}
-          <div className="bg-white border border-zinc-200/70 rounded-2xl p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-zinc-900">
-                {shop?.page_type === 'vehicles' ? 'Showroom Inventory' : 'Top Products'}
-              </h3>
-              <button 
-                onClick={() => navigate('/inventory')}
-                className="text-xs font-medium text-zinc-500 hover:text-black cursor-pointer transition-colors"
-              >
-                View all
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {realTopProducts && realTopProducts.length > 0 ? (
-                realTopProducts.slice(0, 4).map((prod) => (
-                  <div key={prod.id} className="flex items-center justify-between p-2 rounded-xl hover:bg-zinc-50/80 transition-colors">
-                    <div className="flex items-center gap-3">
-                      {prod.images && prod.images[0] ? (
-                        <img 
-                          src={prod.images[0]} 
-                          alt={prod.name} 
-                          className="w-11 h-11 rounded-lg object-cover bg-zinc-100 shrink-0" 
-                          referrerPolicy="no-referrer" 
-                        />
-                      ) : (
-                        <div className="w-11 h-11 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
-                          <Package size={20} />
-                        </div>
-                      )}
-                      <div>
-                        <h4 className="text-xs font-bold text-zinc-900">{prod.name}</h4>
-                        <span className="text-[11px] text-zinc-400 font-normal">{prod.whatsapp_clicks || 0} WhatsApp clicks</span>
-                      </div>
-                    </div>
-                    <span className="text-xs font-bold text-zinc-900">
-                      ${(prod.price || 0).toFixed(2)}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-zinc-100 text-zinc-400 mx-auto flex items-center justify-center">
-                    <Package size={20} />
-                  </div>
-                  <p className="text-xs text-zinc-500 font-medium">No products in store catalog</p>
-                  <button 
-                    onClick={() => navigate('/add-product')} 
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#85B800] hover:underline cursor-pointer"
-                  >
-                    Add your first product <ArrowRight size={12} />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <section className="seller-dashboard-card mt-6 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Recent enquiries' : 'Recent customer activity'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">The latest activity from your store</p></div><button onClick={() => navigate('/analytics')} className="seller-dashboard-more" aria-label="View all activity"><ArrowRight size={16} /></button></div><div className="space-y-2">{recentActivity && recentActivity.length > 0 ? recentActivity.slice(0, 4).map((act) => (<div key={act.id} className="flex items-center justify-between gap-3 rounded-[16px] px-2 py-3 transition-colors hover:bg-[#F7F8F6]"><div className="flex min-w-0 items-center gap-3"><span className="seller-dashboard-icon-tile shrink-0">{act.type === 'whatsapp' ? <MessageSquare size={17} /> : <Users size={17} />}</span><div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{act.title}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{act.timeAgo}</p></div></div><span className="shrink-0 rounded-full bg-[#EEF5E9] px-3 py-1 text-[10px] font-medium text-[#5E8D46]">New</span></div>)) : <div className="py-7 text-center"><span className="seller-dashboard-icon-tile mx-auto"><MessageSquare size={19} /></span><p className="mt-3 text-[13px] font-medium text-[#333]">No recent activity yet</p><p className="mt-1 text-[12px] text-[#8A8A8A]">Share your store link to start reaching customers.</p></div>}</div></section>
+        <section className="seller-dashboard-card mt-4 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p></div><button onClick={() => navigate('/inventory')} className="seller-dashboard-more" aria-label="View inventory"><ArrowRight size={16} /></button></div><div className="space-y-3">{realTopProducts && realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map((prod) => (<div key={prod.id} className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{prod.images && prod.images[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}<div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p></div></div><span className="shrink-0 text-[13px] font-semibold text-[#111]">$(prod.price || 0).toFixed(2)}</span></div>)) : <div className="py-6 text-center"><p className="text-[13px] text-[#777]">No products in your shop yet.</p><button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5E8D46]">Add your first product <ArrowRight size={13} className="inline" /></button></div>}</div></section>
       </main>
 
       <BottomNavBar />
