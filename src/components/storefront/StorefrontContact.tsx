@@ -45,7 +45,7 @@ export const StorefrontContact: React.FC<StorefrontContactProps> = ({ shop }) =>
   };
 
   return (
-    <div className="space-y-6 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
+    <div className="tw-inner-page space-y-6 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
       <div className="space-y-1.5">
         <span className="text-[10px] font-bold uppercase tracking-wider store-accent-text font-sans">Help Center</span>
         <h2 className="text-xl font-bold tracking-tight text-zinc-900 font-sans">Contact Us</h2>
