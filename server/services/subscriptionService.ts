@@ -251,7 +251,7 @@ export class SubscriptionService {
 
     const { data: shop, error: shopError } = await serverSupabase
       .from('shops')
-      .select('id, owner_id, plan, account_status, trial_started_at, trial_ends_at, subscription_status, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at, payment_required')
+      .select('id, owner_id, plan, account_status, trial_started_at, trial_ends_at, subscription_status, subscription_ends_at, founding_member, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at, payment_required')
       .eq('id', shopId).maybeSingle();
     if (shopError || !shop) throw new Error('INVALID_SHOP: Shop not found');
     if (shop.owner_id !== userId) throw new Error('UNAUTHORIZED: Shop access denied');
@@ -260,6 +260,26 @@ export class SubscriptionService {
       .from('subscriptions')
       .select('id, plan, status, amount, currency, billing_cycle, current_period_start, current_period_end, grace_period_end, cancelled_at, nardopay_link_code, provider')
       .eq('shop_id', shopId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+
+    // The newest payment is the receipt source for manually granted founding access.
+    const { data: latestShopPayment } = await serverSupabase
+      .from('shop_payments')
+      .select('*')
+      .eq('shop_id', shopId)
+      .order('paid_at', { ascending: false, nullsFirst: false })
+      .limit(1)
+      .maybeSingle();
+
+    const isYear2090OrLater = (value: unknown) => {
+      if (!value) return false;
+      const date = new Date(String(value));
+      return Number.isFinite(date.getTime()) && date.getUTCFullYear() >= 2090;
+    };
+    const lifetime = shop.founding_member === true
+      || isYear2090OrLater(subscription?.current_period_end)
+      || isYear2090OrLater(shop.subscription_ends_at)
+      || (String(latestShopPayment?.plan || '').toLowerCase() === 'lifetime'
+        && String(latestShopPayment?.status || '').toLowerCase() === 'paid');
 
     const nowMs = Date.now();
     const trialEndMs = shop.trial_ends_at ? new Date(shop.trial_ends_at).getTime() : 0;
@@ -281,6 +301,15 @@ export class SubscriptionService {
     return {
       success: true,
       shopId,
+      lifetime,
+      lifetimePayment: latestShopPayment ? {
+        plan: latestShopPayment.plan || null,
+        status: latestShopPayment.status || null,
+        amount: latestShopPayment.amount ?? null,
+        paidAt: latestShopPayment.paid_at || null,
+        provider: latestShopPayment.provider || null,
+        reference: latestShopPayment.reference || latestShopPayment.payment_reference || latestShopPayment.transaction_reference || null,
+      } : null,
       category: resolveServerSellerCategory(shop.page_type),
       plan: isPaidPeriodActive ? 'premium' : isTrialActive ? 'trial' : 'inactive',
       status: computedStatus,
