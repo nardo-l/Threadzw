@@ -1497,3 +1497,26 @@ select:-webkit-autofill {
 .storefront-root .tw-inner-page .border-zinc-100,
 .storefront-root .tw-inner-page .border-zinc-150,
 .storefront-root .tw-inner-page .border-zinc-200 { border-color: #E5E5E5 !important; }
+
+/* Final storefront sizing and drawer motion refinements */
+.storefront-root .tw-eyebrow,
+.storefront-root .tw-shop-toolbar > span,
+.storefront-root .tw-shop-selects label > span { font-size: 13px; }
+.storefront-root .tw-card-name,
+.storefront-root .tw-card-price { font-size: 16px !important; }
+.storefront-root .tw-card-actions select,
+.storefront-root .tw-card-actions button { height: 48px !important; min-height: 48px !important; }
+.storefront-root .tw-card-actions button { font-size: 13px !important; }
+.storefront-root .tw-footer-columns a,
+.storefront-root .tw-footer-columns button,
+.storefront-root .tw-footer-columns span { font-size: 16px !important; }
+.storefront-root .tw-product-add-button { font-size: 13px !important; }
+.storefront-root .tw-product-gallery.is-single .tw-gallery-slide { flex-basis: 100%; }
+.storefront-root .tw-menu-panel { animation: tw-slide-in-left .22s ease-out both; }
+.storefront-root .tw-bag-panel { animation: tw-slide-in-right .22s ease-out both; }
+@keyframes tw-slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes tw-slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .storefront-root .tw-menu-panel,
+  .storefront-root .tw-bag-panel { animation: none !important; }
+}
