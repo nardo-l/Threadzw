@@ -37,7 +37,7 @@ export const StorefrontCart: React.FC<StorefrontCartProps> = ({
   };
 
   return (
-    <div className="space-y-6 px-5 pb-36 select-none text-left bg-white min-h-screen pt-4 font-sans">
+    <div className="tw-inner-page space-y-6 px-5 pb-36 select-none text-left bg-white min-h-screen pt-4 font-sans">
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
         <div>
