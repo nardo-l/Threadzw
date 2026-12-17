@@ -179,7 +179,7 @@ export const StorefrontBagDrawer: React.FC<StorefrontBagDrawerProps> = ({ open, 
           </div>;
         })}</div>
         <div className="tw-bag-summary"><span>SUBTOTAL</span><strong>${money(total)} USD</strong></div>
-        <button className="tw-bag-order" onClick={() => window.open(buildCartWhatsAppUrl(shop, cart), '_blank', 'noopener,noreferrer')}>ORDER ON WHATSAPP</button>
+        {(shop?.whatsapp_number || shop?.whatsapp || shop?.phone) && <button className="tw-bag-order" onClick={() => window.open(buildCartWhatsAppUrl(shop, cart), '_blank', 'noopener,noreferrer')}>ORDER ON WHATSAPP</button>}
       </>}
     </aside>
   </div>;
