@@ -1,7 +1,7 @@
 // src/screens/Settings.tsx
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   User, 
   Lock, 
@@ -29,6 +29,7 @@ import {
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, session, profile, subscription, updateProfile, updatePassword, signOut } = useAuth();
   const { shop } = useShopContext();
 
@@ -52,6 +53,14 @@ export const Settings: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [updatingPass, setUpdatingPass] = useState(false);
+
+  useEffect(() => {
+    if (location.hash !== '#change-password') return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('change-password')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash]);
 
   // Initialize fields
   useEffect(() => {
@@ -241,7 +250,7 @@ export const Settings: React.FC = () => {
         </section>
 
         {/* SECTION 2: Change Password */}
-        <section className="space-y-4">
+        <section id="change-password" className="scroll-mt-6 space-y-4">
           <div className="flex items-center gap-2 text-zinc-400">
             <Lock size={16} className="text-black" />
             <h2 className="text-xs font-black uppercase tracking-wider text-black">Change password</h2>
