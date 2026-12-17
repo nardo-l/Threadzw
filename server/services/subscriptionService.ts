@@ -266,7 +266,7 @@ export class SubscriptionService {
       .from('shop_payments')
       .select('*')
       .eq('shop_id', shopId)
-      .order('paid_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
 
