@@ -115,7 +115,7 @@ export const StorefrontProductCard: React.FC<StorefrontProductCardProps> = ({ pr
     return !stock || Number(stock.quantity) > 0;
   };
   const firstAvailable = sizes.find((size: string) => sizeIsAvailable(size));
-  const [selectedSize, setSelectedSize] = useState(firstAvailable || sizes[0] || '');
+  const [selectedSize, setSelectedSize] = useState(sizes.length === 1 ? (firstAvailable || sizes[0] || '') : '');
   const [imageFailed, setImageFailed] = useState(false);
   const imageUrl = getProductImage(product);
   useEffect(() => {
@@ -136,9 +136,10 @@ export const StorefrontProductCard: React.FC<StorefrontProductCardProps> = ({ pr
     <span className="tw-card-price">${money(product?.price)}</span>
     <div className="tw-card-actions">
       {sizes.length > 0 ? <select aria-label={`Select size for ${product?.name}`} value={selectedSize} onChange={event => setSelectedSize(event.target.value)} disabled={soldOut}>
+        {sizes.length > 1 && <option value="" disabled>SELECT SIZE</option>}
         {sizes.map((size: string, index: number) => <option key={`${size}-${index}`} value={size} disabled={!sizeIsAvailable(size)}>{size}</option>)}
       </select> : null}
-      <button type="button" disabled={soldOut || selectedSizeUnavailable} onClick={() => onAddToCart(product, selectedSize, colors[0] || '')}>{soldOut || selectedSizeUnavailable ? 'SOLD OUT' : sizes.length ? 'ADD' : 'ADD TO BAG'}</button>
+      <button type="button" disabled={soldOut || selectedSizeUnavailable || (sizes.length > 1 && !selectedSize)} onClick={() => onAddToCart(product, selectedSize, colors[0] || '')}>{soldOut || selectedSizeUnavailable ? 'SOLD OUT' : sizes.length ? 'ADD' : 'ADD TO BAG'}</button>
     </div>
   </article>;
 };
