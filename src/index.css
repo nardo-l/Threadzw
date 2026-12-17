@@ -1568,3 +1568,24 @@ select:-webkit-autofill {
 @media (min-width: 1024px) {
   .storefront-root .tw-product-grid { gap: 24px; }
 }
+
+/* Keep the redesigned home collection's original grid gutters and column rhythm. */
+.storefront-root .tw-storefront-home .tw-product-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px 12px;
+  padding: 0 18px;
+}
+@media (min-width: 640px) {
+  .storefront-root .tw-storefront-home .tw-product-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 28px 18px;
+    padding: 0 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .storefront-root .tw-storefront-home .tw-product-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 32px 20px;
+    padding: 0 48px;
+  }
+}
