@@ -114,7 +114,8 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
     }
   };
 
-  const address = [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.city].filter(Boolean).join(', ');
+  const addressParts = [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.suburb, shop?.area].filter(Boolean);
+  const address = addressParts.length ? [...addressParts, shop?.city].filter(Boolean).join(', ') : '';
   const mapLink = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
   const dispatchNote = shop?.delivery_info || (shop?.city ? `Delivery and collection in ${shop.city}. Order is confirmed on WhatsApp.` : '');
   const accordion = (id: string, label: string, content: React.ReactNode) => <section className="tw-accordion">
@@ -124,7 +125,7 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
 
   return <div className="tw-product-detail-page">
     <div className="tw-gallery-shell">
-      {images.length > 0 ? <div ref={galleryRef} className="tw-product-gallery" onScroll={event => {
+      {images.length > 0 ? <div ref={galleryRef} className={`tw-product-gallery ${images.length === 1 ? 'is-single' : ''}`} onScroll={event => {
         const element = event.currentTarget;
         const slideWidth = element.querySelector<HTMLElement>('.tw-gallery-slide')?.offsetWidth || element.clientWidth;
         setActiveImage(Math.min(images.length - 1, Math.round(element.scrollLeft / slideWidth)));
