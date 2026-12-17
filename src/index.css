@@ -960,3 +960,8 @@ select:-webkit-autofill {
 .storefront-root .tw-pill { min-height:48px!important; padding:0 25px!important; }
 
 .tw-image-fallback { display:flex; width:100%; height:100%; align-items:center; justify-content:center; background:#F4F4F5; color:#A1A1AA; font-family:'Instrument Serif',Georgia,serif; font-size:38px; }
+
+.tw-hero.has-image::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)); pointer-events:none; }
+.tw-hero-image { position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover; }
+.tw-floating-whatsapp { display:flex; }
+@media (min-width:768px) { .tw-floating-whatsapp { display:none; } }
