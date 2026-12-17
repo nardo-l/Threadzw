@@ -22,6 +22,7 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
   const { user, updateProfile } = useAuth();
   const [shared, setShared] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [storageLoaded, setStorageLoaded] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
 
@@ -29,9 +30,11 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
   const passwordDone = user?.user_metadata?.must_change_password !== true;
 
   useEffect(() => {
+    setStorageLoaded(false);
     if (!shop?.id) return;
     setShared(localStorage.getItem(`threadzw_shop_shared_${shop.id}`) === 'true');
     setDismissed(localStorage.getItem(`threadzw_get_shop_ready_dismissed_${shop.id}`) === 'true');
+    setStorageLoaded(true);
   }, [shop?.id]);
 
   useEffect(() => {
@@ -156,7 +159,7 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
     setDismissed(true);
   }
 
-  if (!shop || dismissed || allDone) return null;
+  if (!shop || !storageLoaded || dismissed || allDone) return null;
 
   return (
     <section aria-label="Get your shop ready" className="w-full rounded-[22px] border border-[#E8EEE6] bg-white p-4 shadow-[0_8px_24px_rgba(20,35,18,0.06)] sm:p-5">
