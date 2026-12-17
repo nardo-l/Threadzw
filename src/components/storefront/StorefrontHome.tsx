@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShoppingBag, ChevronLeft, ChevronRight, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { ProductImage, ShopLogo, resolveImageUrl } from '../ui/ShopImage';
+import { ShopLogo, resolveImageUrl } from '../ui/ShopImage';
 import { trackWhatsAppClick, trackMapOpen } from '../../lib/analytics';
 
 interface StorefrontHomeProps {
@@ -20,9 +20,11 @@ const money = (value: unknown) => {
   return Number.isFinite(amount) ? amount.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '0';
 };
 const ProductCard: React.FC<{ product: any; shop: any; onOpen: () => void }> = ({ product, shop, onOpen }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = resolveImageUrl(product.images?.[0] || product.image_url, 'product');
   const sizes = Array.isArray(product.sizes) ? product.sizes.map((size: any) => typeof size === 'string' ? size : size?.size || size?.size_label).filter(Boolean) : [];
   return <button type="button" onClick={onOpen} className="tw-product-card text-left" aria-label={`View ${product.name || 'product'}`}>
-    <div className="tw-product-image"><ProductImage product={product} shop={shop} index={0} alt={product.name || 'Product'} className="h-full w-full object-cover" />{daysAgo(product.created_at, 14) && <span className="tw-new-badge">NEW</span>}</div>
+    <div className="tw-product-image">{imageSrc && !imageFailed ? <img src={imageSrc} alt={product.name || 'Product'} loading="lazy" decoding="async" onError={() => setImageFailed(true)} /> : <div className="tw-image-fallback" aria-hidden="true">{(product.name || '•').trim().charAt(0).toUpperCase()}</div>}{daysAgo(product.created_at, 14) && <span className="tw-new-badge">NEW</span>}</div>
     <span className="tw-product-name">{product.name}</span><span className="tw-product-price">${money(product.price)} USD</span>
     {sizes.length > 0 && <div className="tw-size-row" aria-label="Available sizes">{sizes.slice(0, 6).map((size: string, index: number) => { const stockEntry = Array.isArray(product.size_stock) ? product.size_stock.find((entry: any) => (entry?.size || entry?.size_label) === size) : null; const outOfStock = stockEntry && Number(stockEntry.quantity) <= 0; return <span key={`${size}-${index}`} className={`tw-size-chip ${outOfStock ? 'is-out' : ''}`}>{size}</span>; })}</div>}
   </button>;
@@ -62,7 +64,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
       <div className="tw-header-actions"><button type="button" onClick={()=>onNavigateToPage('shop')} aria-label="Search products"><Search size={20}/></button><button type="button" onClick={()=>onNavigateToPage('cart')} aria-label="Open shopping bag"><ShoppingBag size={20}/>{cartCount>0&&<span className="tw-bag-count">{cartCount}</span>}</button></div>
     </header>
     <section className={`tw-hero ${heroImage?'has-image':'no-image'}`} style={heroImage?{backgroundImage:`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)),url("${heroImage}")`}:undefined}>
-      {!heroImage && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
+      {!heroImage && (shop.logo_url || shop.avatar_url) && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
       <div className="tw-hero-copy"><p>{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-pill tw-pill-white">Shop now <ArrowUpRight size={15}/></button></div>
     </section>
     <div id="storefront-products" className="tw-products-area">
