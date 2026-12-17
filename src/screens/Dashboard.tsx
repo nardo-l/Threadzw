@@ -51,6 +51,7 @@ export const Dashboard: React.FC = () => {
     let active = true;
     if (!shop?.id) { setLifetimeStatusChecked(true); return; }
     setLifetimeStatusChecked(false);
+    setIsLifetimeShop(false);
     if (shop.founding_member === true) {
       setIsLifetimeShop(true);
       setLifetimeStatusChecked(true);
