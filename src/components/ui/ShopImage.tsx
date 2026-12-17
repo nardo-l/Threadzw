@@ -108,6 +108,46 @@ export const resolveImageUrl = (url: string | null | undefined, type?: 'logo' | 
   return `${baseStorage}/${targetBucket}/${cleanPath}`;
 };
 
+
+/**
+ * Resolve the first (or indexed) product image consistently across storefront cards
+ * and the product detail gallery. The database's images field may be a URL,
+ * an array of URLs, or a JSON-encoded array; older rows may use image_url.
+ */
+export const getProductImage = (product: any, index = 0): string | null => {
+  const parseImageValue = (value: any): any[] => {
+    if (value == null || value === '') return [];
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return parsed.flatMap(parseImageValue);
+          if (parsed && typeof parsed === 'object') {
+            const nested = parsed.url || parsed.publicUrl || parsed.public_url || parsed.path;
+            return nested ? parseImageValue(nested) : [];
+          }
+        } catch {
+          // A normal storage path or URL is not JSON; treat it as one image.
+        }
+      }
+      return [trimmed];
+    }
+    if (Array.isArray(value)) return value.flatMap(parseImageValue);
+    if (typeof value === 'object') {
+      const nested = value.url || value.publicUrl || value.public_url || value.path;
+      return nested ? parseImageValue(nested) : [];
+    }
+    return [];
+  };
+
+  const images = parseImageValue(product?.images);
+  const candidates = images.length ? images : parseImageValue(product?.image_url);
+  const selected = candidates[index] || candidates[0];
+  return typeof selected === 'string' ? resolveImageUrl(selected, 'product') : null;
+};
+
 // Returns a premium typographic background style based deterministically on a name (pastel gradient)
 const getDeterministicColor = (text: string) => {
   if (!text) return 'from-zinc-50 to-zinc-100 text-zinc-700 border-zinc-200/60';
@@ -494,13 +534,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({
   style: extraStyle = {},
   alt
 }) => {
-  const images = useMemo(() => {
-    if (Array.isArray(product?.images)) return product.images;
-    if (product?.images) return [product.images];
-    return [];
-  }, [product]);
-
-  const rawUrl = url || images[index] || images[0];
+  const rawUrl = url || getProductImage(product, index);
 
   const styleWidth = width !== undefined ? width : (className.includes('w-') ? undefined : '100%');
   const styleHeight = height !== undefined ? height : (className.includes('h-') ? undefined : 200);
@@ -531,12 +565,8 @@ export const ProductImage: React.FC<ProductImageProps> = ({
     );
   }
 
-  // Otherwise, render a standard native <img> tag without ImageWithSkeleton
-  // DO NOT use resolveImageUrl if the database value already starts with https://
-  let srcToUse = rawUrl;
-  if (!rawUrl.startsWith('https://') && !rawUrl.startsWith('http://')) {
-    srcToUse = resolveImageUrl(rawUrl, 'product') || '';
-  }
+  // getProductImage has already normalized and resolved the storage URL.
+  const srcToUse = rawUrl;
 
   return (
     <img
