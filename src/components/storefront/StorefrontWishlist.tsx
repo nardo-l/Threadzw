@@ -9,7 +9,7 @@ interface StorefrontWishlistProps {
   products: any[];
   wishlist: string[];
   onToggleWishlist: (productId: string) => void;
-  onAddToCartDirectly: (product: any) => void;
+  onAddToCart: (product: any, size: string, color: string) => void;
   onNavigateToPage: (page: any, params?: any) => void;
 }
 
@@ -18,7 +18,7 @@ export const StorefrontWishlist: React.FC<StorefrontWishlistProps> = ({
   products,
   wishlist,
   onToggleWishlist,
-  onAddToCartDirectly,
+  onAddToCart,
   onNavigateToPage
 }) => {
   // Filter products in wishlist
@@ -47,7 +47,7 @@ export const StorefrontWishlist: React.FC<StorefrontWishlistProps> = ({
       ) : (
         <div className="tw-product-grid">
           {wishlistedItems.map(product => <div className="tw-wishlist-card" key={product.id}>
-            <StorefrontProductCard product={product} onOpen={() => onNavigateToPage('product', { productId: product.id })} onAddToCart={(item, size, color) => onAddToCartDirectly(item)}/>
+            <StorefrontProductCard product={product} onOpen={() => onNavigateToPage('product', { productId: product.id })} onAddToCart={onAddToCart}/>
             <button className="tw-wishlist-remove" type="button" onClick={() => onToggleWishlist(product.id)}>REMOVE FROM SAVED</button>
           </div>)}
         </div>
