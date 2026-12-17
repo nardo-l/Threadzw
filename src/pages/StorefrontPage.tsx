@@ -906,18 +906,12 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
   return (
     <div className="storefront-root min-h-screen bg-zinc-50 text-zinc-900 flex justify-center font-sans antialiased overflow-x-hidden" style={themeStyle}>
       {/* Centered Mobile Frame container on desktop */}
-      <div className="w-full max-w-[480px] bg-white min-h-screen flex flex-col relative border-x border-zinc-200/60 shadow-xl relative select-none">
+      <div className="w-full max-w-none bg-white min-h-screen flex flex-col relative select-none">
         
-        {/* THREADZW BRAND GREEN BANNER */}
-        <div 
-          onClick={() => navigate('/')}
-          className="store-accent-bg hover:opacity-90 text-black py-1.5 px-4 text-[10px] font-bold tracking-wider uppercase text-center cursor-pointer transition-all flex items-center justify-center gap-1 select-none font-sans"
-        >
-          <span>Powered by ThreadZW 💚</span>
-        </div>
+        {activePage !== 'home' && <div onClick={() => navigate('/')} className="bg-black text-white py-2 px-4 text-[10px] font-semibold tracking-wide text-center">Powered by ThreadZW</div>}
 
-        {/* ----------------- GLOBAL HEADER ----------------- */}
-        <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md px-4 py-2.5 flex items-center justify-between border-b border-zinc-100">
+        {/* Existing navigation remains available on non-home storefront views. */}
+        {activePage !== 'home' && <header className="sticky top-0 z-40 bg-white px-4 py-2.5 flex items-center justify-between border-b border-zinc-100">
           <button 
             type="button" 
             onClick={() => setShowMenu(true)}
@@ -967,7 +961,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
               )}
             </button>
           </div>
-        </header>
+        </header>}
 
         {/* ----------------- INTERACTIVE MAIN PANEL ----------------- */}
         <main id="storefront-main-scroll" className="flex-1 overflow-y-auto pb-24 bg-white">
@@ -985,7 +979,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
           </AnimatePresence>
 
           {/* ----------------- UNIFIED FOOTER ----------------- */}
-          {activePage !== 'success' && activePage !== 'checkout' && activePage !== 'product' && (
+          {activePage !== 'home' && activePage !== 'success' && activePage !== 'checkout' && activePage !== 'product' && (
             <footer className="mt-12 border-t border-zinc-100 bg-zinc-50/50 p-6 space-y-6 text-left border-b border-zinc-100 pb-20 select-none">
               <div className="space-y-1">
                 <span className="text-sm font-bold text-zinc-900 block">{shop.name}</span>
@@ -1016,8 +1010,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
           )}
         </main>
 
-        {/* ----------------- MOBILE BOTTOM NAVIGATION BAR ----------------- */}
-        <nav className="fixed bottom-4 left-4 right-4 max-w-[448px] mx-auto bg-white/95 backdrop-blur-md border border-zinc-150/80 h-16 rounded-2xl z-40 flex justify-between items-center px-3 select-none shadow-lg">
+        {/* Existing bottom navigation remains on secondary views. */}
+        {activePage !== 'home' && <nav className="fixed bottom-4 left-4 right-4 max-w-[448px] mx-auto bg-white/95 backdrop-blur-md border border-zinc-150/80 h-16 rounded-2xl z-40 flex justify-between items-center px-3 select-none shadow-lg">
           <button
             onClick={() => navigateToPage('home')}
             className={`flex flex-col items-center justify-center flex-grow h-full gap-0.5 cursor-pointer transition-colors ${
@@ -1071,7 +1065,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             <span className="text-[10px]">Wishlist</span>
             {activePage === 'wishlist' && <div className="w-1 h-1 rounded-full store-accent-bg" />}
           </button>
-        </nav>
+        </nav>}
 
         {/* ----------------- LOCATION BOTTOM SHEET ----------------- */}
         <AnimatePresence>
