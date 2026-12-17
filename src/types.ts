@@ -41,6 +41,8 @@ export interface Shop {
   product_limit?: number | null;
   vehicle_limit?: number | null;
   subscription_status?: string;
+  subscription_ends_at?: string | null;
+  founding_member?: boolean;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;
   premium_status?: string;
