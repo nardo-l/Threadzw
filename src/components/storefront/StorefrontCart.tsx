@@ -150,13 +150,13 @@ export const StorefrontCart: React.FC<StorefrontCartProps> = ({
             </button>
 
             {/* Order on WhatsApp */}
-            <button
+            {(shop?.whatsapp_number || shop?.whatsapp || shop?.phone) && <button
               onClick={handleOrderCartOnWhatsApp}
-              className="flex-1 py-3.5 px-3 store-accent-bg  text-black text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm font-sans"
+              className="flex-1 py-3.5 px-3 store-accent-bg text-black text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm font-sans"
             >
               <MessageCircle className="w-4 h-4 fill-black/20" />
               <span>Order on WhatsApp</span>
-            </button>
+            </button>}
           </div>
         </div>
       )}
