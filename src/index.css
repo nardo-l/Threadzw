@@ -1553,3 +1553,18 @@ select:-webkit-autofill {
 .storefront-root .tw-shop-search input,
 .storefront-root .tw-card-actions select,
 .storefront-root .tw-search-header input { height: 48px !important; min-height: 48px !important; }
+
+/* Enforce the storefront's square-corner, shadow-free system across legacy shared dialogs too. */
+.storefront-root [class*="rounded"] { border-radius: 0 !important; }
+.storefront-root [class*="shadow"] { box-shadow: none !important; }
+.storefront-root [role="dialog"] { border-radius: 0 !important; box-shadow: none !important; }
+.storefront-root [role="dialog"] [class*="rounded"] { border-radius: 0 !important; }
+.storefront-root .tw-bag-count { border-radius: 50% !important; }
+.storefront-root .tw-product-grid { gap: 24px; }
+.storefront-root .tw-more-explore .tw-product-grid { gap: 24px; }
+@media (min-width: 640px) {
+  .storefront-root .tw-product-grid { gap: 24px; }
+}
+@media (min-width: 1024px) {
+  .storefront-root .tw-product-grid { gap: 24px; }
+}
