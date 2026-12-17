@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, MapPin, MessageCircle, Minus, Plus, Shirt } from 'lucide-react';
 import { getProductImage } from '../ui/ShopImage';
-import { DirectionsModal } from './DirectionsModal';
 import { OrderBuilderModal, OrderSelection } from './OrderBuilderModal';
 import { toast } from 'sonner';
 import { trackPurchaseIntent, createMerchantNotification, trackProductView } from '../../lib/analytics';
@@ -26,7 +25,6 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [showOrderBuilder, setShowOrderBuilder] = useState(false);
-  const [showDirections, setShowDirections] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
 
@@ -154,7 +152,6 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
 
     {related.length > 0 && <section className="tw-more-explore"><h2>MORE TO EXPLORE</h2><div className="tw-product-grid">{related.map(item => <StorefrontProductCard key={item.id} product={item} onOpen={() => onNavigateToPage('product', { productId: item.id })} onAddToCart={onAddToCart}/>)}</div></section>}
 
-    <DirectionsModal isOpen={showDirections} onClose={() => setShowDirections(false)} shop={shop}/>
     <OrderBuilderModal isOpen={showOrderBuilder} product={product} shop={shop} coloursList={colours} sizesList={sizes} initialColor={selectedColor} initialSize={selectedSize} isSizeOutOfStock={(size: string) => !sizeAvailable(size)} onClose={() => setShowOrderBuilder(false)} onConfirm={handleConfirmWhatsAppOrder}/>
   </div>;
 };
