@@ -22,6 +22,15 @@ export interface CreatePaymentLinkResponse {
 export interface SubscriptionStatusResponse {
   success: boolean;
   shopId: string;
+  lifetime?: boolean;
+  lifetimePayment?: {
+    plan?: string | null;
+    status?: string | null;
+    amount?: number | null;
+    paidAt?: string | null;
+    provider?: string | null;
+    reference?: string | null;
+  } | null;
   plan: SellerPlan;
   category: SellerCategory;
   status: SubscriptionStatus;
