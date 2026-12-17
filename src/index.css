@@ -949,3 +949,6 @@ select:-webkit-autofill {
 .tw-header-actions button { width:44px!important; height:44px!important; min-height:44px!important; }
 .tw-bag-count { position:absolute; top:3px; right:2px; display:flex; min-width:16px; height:16px; align-items:center; justify-content:center; padding:0 4px; border-radius:999px; background:#111; color:#fff; font-size:9px; font-weight:700; }
 .tw-size-chip.is-out { opacity:.35; text-decoration:line-through; }
+
+.tw-hero-fallback { top:22%; bottom:auto; height:76px; }
+.tw-product-image { background:#F4F4F5; }
