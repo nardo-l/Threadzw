@@ -1,12 +1,24 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useShop } from '../../hooks/useShop';
+import { subscriptionClient } from '../../services/subscriptionClient';
 
 export const TrialBanner = () => {
   const navigate = useNavigate();
   const { shop } = useShop();
+  const [lifetime, setLifetime] = useState(false);
 
-  if (!shop?.trial_ends_at) return null;
+  useEffect(() => {
+    let active = true;
+    if (!shop?.id) return;
+    if (shop.founding_member === true) { setLifetime(true); return; }
+    subscriptionClient.getStatus(shop.id)
+      .then(status => { if (active && status.lifetime) setLifetime(true); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [shop?.id, shop?.founding_member]);
+
+  if (lifetime || shop?.founding_member === true || !shop?.trial_ends_at) return null;
 
   const trialEnds = new Date(shop.trial_ends_at);
   const now = new Date();
