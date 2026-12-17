@@ -47,8 +47,8 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
   const newIn = useMemo(() => { const recent = sortedProducts.filter(product => daysAgo(product.created_at,30)); return recent.length ? recent : sortedProducts.slice(0,10); }, [sortedProducts]);
   const smallCatalog = mainProducts.length < 8;
   const whatsapp = (shop.whatsapp_number || shop.whatsapp || '').toString().replace(/\D/g,'');
-  const bio = shop.bio || shop.description || ''; const address = shop.address || shop.location || '';
-  const mapUrl = shop.google_maps_url || shop.map_url || (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, shop.city].filter(Boolean).join(', '))}` : ''); const hasDirections = Boolean(mapUrl || address);
+  const bio = shop.description || ''; const address = shop.location || shop.landmark || shop.suburb || shop.area || '';
+  const mapUrl = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, shop.city].filter(Boolean).join(', '))}` : ''; const hasDirections = Boolean(mapUrl || address);
   const heroImage = resolveImageUrl(shop.banner_url,'banner');
   useEffect(() => { const scroller=document.getElementById('storefront-main-scroll'); if(!scroller)return; const onScroll=()=>setScrolled(scroller.scrollTop>24); scroller.addEventListener('scroll',onScroll,{passive:true}); return()=>scroller.removeEventListener('scroll',onScroll); },[]);
   const openProduct=(id:string)=>onNavigateToPage('product',{productId:id});
@@ -63,7 +63,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
     </header>
     <section className={`tw-hero ${heroImage?'has-image':'no-image'}`} style={heroImage?{backgroundImage:`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)),url("${heroImage}")`}:undefined}>
       {!heroImage && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
-      <div className="tw-hero-copy"><p>{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.bio && shop.bio.trim().length <= 72 ? shop.bio : shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-pill tw-pill-white">Shop now <ArrowUpRight size={15}/></button></div>
+      <div className="tw-hero-copy"><p>{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-pill tw-pill-white">Shop now <ArrowUpRight size={15}/></button></div>
     </section>
     <div id="storefront-products" className="tw-products-area">
       {mainProducts.length===0?<section className="tw-empty-state"><p className="tw-section-kicker">THE COLLECTION</p><h2>New drops coming soon</h2><p>There’s nothing in the shop just yet. Check back soon or chat with us.</p>{chatUrl&&<a className="tw-pill tw-pill-black" href={chatUrl} target="_blank" rel="noreferrer" onClick={chat}><MessageCircle size={17}/>Chat on WhatsApp</a>}</section>
