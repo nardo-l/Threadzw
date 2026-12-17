@@ -806,3 +806,15 @@ img.loaded {
 .seller-bottom-nav .seller-bottom-nav-item.is-active { background:#111!important; color:#fff!important; }
 .seller-bottom-nav .seller-bottom-nav-item:nth-child(3) { background:#EEF5E9!important; color:#5E8D46!important; }
 .seller-bottom-nav .seller-bottom-nav-item:nth-child(3).is-active { background:#111!important; color:#fff!important; }
+
+ 
+/* ThreadZW 16-step seller onboarding */
+.threadzw-qa-onboarding { font-family:'Inter',sans-serif; }
+.threadzw-qa-glow { background:linear-gradient(180deg,#5E9E48 0%,#A9CF8E 42%,rgba(255,255,255,.86) 78%,rgba(244,244,244,0) 100%); }
+.threadzw-qa-title { font-size:28px; font-weight:500; line-height:1.12; letter-spacing:-.045em; color:#111; }
+.threadzw-qa-subtitle { margin-top:8px; color:#898989; font-size:13px; line-height:1.55; }
+.threadzw-qa-option { background:#F6F6F6; color:#222; border:1px solid transparent; }
+.threadzw-qa-option.is-selected { background:#111; color:#fff; }
+.threadzw-qa-option:not(.is-selected):hover { background:#EEEEEE; }
+.threadzw-qa-input:focus { box-shadow:0 0 0 3px rgba(94,158,72,.12); }
+@media (prefers-reduced-motion:reduce) { .threadzw-qa-onboarding *, .threadzw-qa-onboarding *::before, .threadzw-qa-onboarding *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
