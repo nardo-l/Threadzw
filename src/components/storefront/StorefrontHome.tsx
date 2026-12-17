@@ -4,7 +4,7 @@ import { ProductImage, ShopLogo, resolveImageUrl } from '../ui/ShopImage';
 import { trackWhatsAppClick, trackMapOpen } from '../../lib/analytics';
 
 interface StorefrontHomeProps {
-  shop: any; products: any[]; categories: any[]; wishlist: string[];
+  shop: any; products: any[]; categories: any[]; wishlist: string[]; cartCount?: number;
   onToggleWishlist: (productId: string) => void;
   onNavigateToPage: (page: any, params?: any) => void;
   onAddToCartDirectly: (product: any) => void;
@@ -24,7 +24,7 @@ const ProductCard: React.FC<{ product: any; shop: any; onOpen: () => void }> = (
   return <button type="button" onClick={onOpen} className="tw-product-card text-left" aria-label={`View ${product.name || 'product'}`}>
     <div className="tw-product-image"><ProductImage product={product} shop={shop} index={0} alt={product.name || 'Product'} className="h-full w-full object-cover" />{daysAgo(product.created_at, 14) && <span className="tw-new-badge">NEW</span>}</div>
     <span className="tw-product-name">{product.name}</span><span className="tw-product-price">${money(product.price)} USD</span>
-    {sizes.length > 0 && <div className="tw-size-row" aria-label="Available sizes">{sizes.slice(0, 6).map((size: string, index: number) => <span key={`${size}-${index}`} className="tw-size-chip">{size}</span>)}</div>}
+    {sizes.length > 0 && <div className="tw-size-row" aria-label="Available sizes">{sizes.slice(0, 6).map((size: string, index: number) => { const stockEntry = Array.isArray(product.size_stock) ? product.size_stock.find((entry: any) => (entry?.size || entry?.size_label) === size) : null; const outOfStock = stockEntry && Number(stockEntry.quantity) <= 0; return <span key={`${size}-${index}`} className={`tw-size-chip ${outOfStock ? 'is-out' : ''}`}>{size}</span>; })}</div>}
   </button>;
 };
 const ProductCarousel: React.FC<{ title: string; products: any[]; shop: any; onOpen: (id: string) => void }> = ({ title, products, shop, onOpen }) => {
@@ -40,7 +40,7 @@ const ProductCarousel: React.FC<{ title: string; products: any[]; shop: any; onO
   </div><div className="tw-progress-track" aria-hidden="true"><span style={{ width: `${Math.max(8, progress * 100)}%` }}/></div></section>;
 };
 
-export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, categories, onNavigateToPage }) => {
+export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, categories, cartCount = 0, onNavigateToPage }) => {
   const [scrolled, setScrolled] = useState(false);
   const mainProducts = useMemo(() => products.filter(product => product.is_published !== false), [products]);
   const sortedProducts = useMemo(() => [...mainProducts].sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()), [mainProducts]);
@@ -59,7 +59,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
     <div className="tw-announcement">{shop.city && <><span>{shop.city}</span><span>·</span></>}<span>Order on WhatsApp</span>{hasDirections && <><span>·</span><span>Delivery & collection</span></>}</div>
     <header className={`tw-store-header ${scrolled?'is-scrolled':''}`}>
       <button type="button" className="tw-brand" onClick={()=>onNavigateToPage('home')} aria-label={shop.name}>{shop.logo_url?<ShopLogo shop={shop} size={34} className="tw-brand-logo"/>:<span className="tw-wordmark">{shop.name}</span>}</button>
-      <div className="tw-header-actions"><button type="button" onClick={()=>onNavigateToPage('shop')} aria-label="Search products"><Search size={20}/></button><button type="button" onClick={()=>onNavigateToPage('cart')} aria-label="Open shopping bag"><ShoppingBag size={20}/></button></div>
+      <div className="tw-header-actions"><button type="button" onClick={()=>onNavigateToPage('shop')} aria-label="Search products"><Search size={20}/></button><button type="button" onClick={()=>onNavigateToPage('cart')} aria-label="Open shopping bag"><ShoppingBag size={20}/>{cartCount>0&&<span className="tw-bag-count">{cartCount}</span>}</button></div>
     </header>
     <section className={`tw-hero ${heroImage?'has-image':'no-image'}`} style={heroImage?{backgroundImage:`linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.42)),url("${heroImage}")`}:undefined}>
       {!heroImage && <div className="tw-hero-fallback"><ShopLogo shop={shop} size={76} className="tw-hero-logo"/></div>}
