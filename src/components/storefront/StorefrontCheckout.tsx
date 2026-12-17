@@ -35,7 +35,7 @@ export const StorefrontCheckout: React.FC<StorefrontCheckoutProps> = ({
   };
 
   return (
-    <div className="space-y-6 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
+    <div className="tw-inner-page space-y-6 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
       <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
         <button
           onClick={onBack}
