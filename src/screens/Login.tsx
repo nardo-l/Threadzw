@@ -18,18 +18,20 @@ export const Login: React.FC = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) {
-      setLoginError('Enter your email and password to continue.');
+    const value = email.trim().toLowerCase();
+    if (!value || !password) {
+      setLoginError('Enter your email or username and password to continue.');
       return;
     }
 
+    const loginEmail = value.includes('@') ? value : value + '@threadzw.app';
     setLoading(true);
     setLoginError(null);
     setShake(false);
 
     try {
       const { data, error } = await withTimeout(
-        supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password }),
+        supabase.auth.signInWithPassword({ email: loginEmail, password }),
         LOGIN_REQUEST_TIMEOUT_MS,
         'SIGNIN'
       );
@@ -40,29 +42,26 @@ export const Login: React.FC = () => {
       console.error('[LOGIN] sign in failed:', err);
       setPassword('');
       setShake(true);
-      const raw = String(err?.message || '').toLowerCase();
-      setLoginError(raw.includes('timeout')
-        ? 'We could not reach ThreadZW right now. Check your connection and try again.'
-        : 'The email or password is incorrect. Check your details and try again.');
+      setLoginError('Wrong username or password');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[45] overflow-hidden bg-[#050505] text-white selection:bg-[#C6FF00] selection:text-black">
+    <div className="fixed inset-0 z-[45] overflow-y-auto seller-login-page bg-[#F8FAF7] text-[#111] selection:bg-[#DDEED5]">
       <div className="mx-auto flex h-full w-full max-w-md flex-col">
         <header className="flex h-20 shrink-0 items-center justify-between px-5">
-          <button onClick={() => navigate('/')} aria-label="Back to home" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5"><ArrowLeft size={18} /></button>
-          <span className="text-lg font-black tracking-tight">THREAD<span className="text-[#C6FF00]">ZW</span></span>
+          <button onClick={() => navigate('/')} aria-label="Back to home" className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[#111]"><ArrowLeft size={18} /></button>
+          <span className="text-lg font-black tracking-tight">ThreadZW</span>
           <span className="w-10" />
         </header>
         <main className="flex-1 overflow-y-auto px-5 py-7">
           <div className="space-y-8">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#C6FF00]">WELCOME BACK</p>
+              <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#6E9861]">WELCOME BACK</p>
               <h1 className="mt-3 text-4xl font-black leading-none tracking-tight">Sign in.</h1>
-              <p className="mt-3 text-sm leading-6 text-zinc-500">Sign in to manage your ThreadZW storefront.</p>
+              <p className="mt-3 text-sm leading-6 text-[#777]">Sign in to manage your ThreadZW storefront.</p>
             </div>
 
             {loginError && (
@@ -80,8 +79,8 @@ export const Login: React.FC = () => {
 
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-zinc-400">Email address</label>
-                <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className="h-14 w-full rounded-2xl border border-white/10 bg-[#101010] px-4 text-sm font-semibold outline-none placeholder:text-zinc-700 focus:border-[#C6FF00]" />
+                <label className="text-xs font-bold text-[#555]">Email or username</label>
+                <input type="text" required value={email} onChange={e => setEmail(e.target.value)} placeholder="username or email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-14 w-full rounded-2xl border border-white/10 bg-[#101010] px-4 text-sm font-semibold outline-none placeholder:text-zinc-700 focus:border-[#C6FF00]" />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold text-zinc-400">Password</label>
@@ -92,7 +91,7 @@ export const Login: React.FC = () => {
                   </div>
                 </motion.div>
               </div>
-              <button type="submit" disabled={loading} className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#C6FF00] text-sm font-black text-black shadow-[0_12px_35px_rgba(198,255,0,0.12)] transition hover:bg-[#D6FF33] disabled:opacity-50">
+              <button type="submit" disabled={loading} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#111] text-sm font-semibold text-white shadow-sm transition hover:bg-black disabled:opacity-50">
                 {loading ? <Loader2 size={19} className="animate-spin" /> : 'Log In'}
               </button>
             </form>
