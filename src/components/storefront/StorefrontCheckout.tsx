@@ -62,13 +62,13 @@ export const StorefrontCheckout: React.FC<StorefrontCheckoutProps> = ({
 
         <div className="space-y-3 pt-2">
           {/* Order on WhatsApp */}
-          <button
+          {(shop?.whatsapp_number || shop?.whatsapp || shop?.phone) && <button
             onClick={handleOrderCartOnWhatsApp}
-            className="w-full py-4 store-accent-bg  text-black font-extrabold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm font-sans"
+            className="w-full py-4 store-accent-bg text-black font-extrabold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm font-sans"
           >
             <MessageCircle className="w-4 h-4 fill-black/20" />
             <span>Order on WhatsApp</span>
-          </button>
+          </button>}
 
           {/* Visit Shop */}
           <button
