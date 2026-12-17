@@ -14,7 +14,7 @@ export const StorefrontAbout: React.FC<StorefrontAboutProps> = ({
   onNavigateToPage
 }) => {
   return (
-    <div className="space-y-8 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
+    <div className="tw-inner-page space-y-8 px-5 pb-24 select-none text-left bg-white min-h-screen pt-4 font-sans">
       {/* Editorial Header */}
       <div className="space-y-1.5">
         <span className="text-[10px] font-bold uppercase tracking-wider store-accent-text font-sans">Our Story</span>
