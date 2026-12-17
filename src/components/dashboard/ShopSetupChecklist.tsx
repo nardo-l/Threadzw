@@ -19,7 +19,7 @@ interface ShopSetupChecklistProps {
 
 export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, productsCount }) => {
   const navigate = useNavigate();
-  const { user, profile, updateProfile } = useAuth();
+  const { user, updateProfile } = useAuth();
   const [shared, setShared] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
@@ -42,13 +42,6 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
       .catch(() => { if (active) setPushSubscribed(false); });
     return () => { active = false; };
   }, [user?.id]);
-
-  useEffect(() => {
-    if (profile?.notifications_prompted === true) {
-      // Profile metadata is only a prompt-dismissal flag; a real subscription
-      // is checked separately before marking this step complete.
-    }
-  }, [profile?.notifications_prompted]);
 
   const tasks = useMemo(() => {
     const items = [];
@@ -85,7 +78,7 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
       },
     );
     return items;
-  }, [isAdminCreatedAccount, passwordDone, productsCount, shared, pushSubscribed, navigate, shop?.page_type]);
+  }, [isAdminCreatedAccount, passwordDone, productsCount, shared, pushSubscribed, navigate, shop?.page_type, shop?.id, shop?.slug, shop?.name, updateProfile]);
 
   const completed = tasks.filter((task) => task.done).length;
   const total = tasks.length;
