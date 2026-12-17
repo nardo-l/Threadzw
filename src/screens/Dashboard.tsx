@@ -45,6 +45,16 @@ export const Dashboard: React.FC = () => {
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoRedeeming, setPromoRedeeming] = useState(false);
+  const [showTemporaryPasswordBanner, setShowTemporaryPasswordBanner] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id || user.user_metadata?.must_change_password !== true) {
+      setShowTemporaryPasswordBanner(false);
+      return;
+    }
+    const dismissed = localStorage.getItem('threadzw_temp_password_banner_dismissed_' + user.id);
+    setShowTemporaryPasswordBanner(dismissed !== 'true');
+  }, [user?.id, user?.user_metadata?.must_change_password]);
 
   // Force refresh shop record on mount to guarantee fresh Supabase state
   useEffect(() => {
@@ -229,6 +239,22 @@ export const Dashboard: React.FC = () => {
 
       {/* Store identity header */}
       <header className="seller-dashboard-header"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 pt-7 pb-9"><button onClick={() => setMenuOpen(true)} aria-label="Open navigation menu" className="seller-dashboard-icon-button"><Menu size={20} /></button><div className="min-w-0 flex-1 px-4 text-center"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-black/50">Your shop</p><h1 className="mt-1 truncate text-[25px] font-medium tracking-[-0.045em] text-[#111]">{shop?.name || shop?.shop_name || shop?.title || 'Your store'}</h1></div><div className="flex items-center gap-2"><NotificationBell /><button onClick={() => navigate('/settings')} aria-label="Open account settings" className="seller-dashboard-avatar">{(shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url) ? <img src={shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full rounded-full object-cover" /> : <span>{userFirstName.substring(0, 2).toUpperCase()}</span>}</button></div></div></header>
+
+      
+      {showTemporaryPasswordBanner && (
+        <div className="mx-auto -mt-3 mb-5 flex max-w-4xl items-center justify-between gap-3 px-5">
+          <button type="button" onClick={() => navigate('/settings')} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-[#DCE9D6] bg-white px-4 py-3 text-left shadow-sm">
+            <span className="min-w-0 flex-1 text-sm font-semibold text-[#111]">Change your temporary password</span>
+            <ArrowRight size={17} className="shrink-0 text-[#5F8654]" />
+          </button>
+          <button type="button" aria-label="Dismiss password reminder" onClick={() => {
+            if (user?.id) localStorage.setItem('threadzw_temp_password_banner_dismissed_' + user.id, 'true');
+            setShowTemporaryPasswordBanner(false);
+          }} className="rounded-full p-2 text-[#777] hover:bg-white">
+            <X size={17} />
+          </button>
+        </div>
+      )}
 
       {menuOpen && (
         <div className="fixed inset-0 z-[90]">
