@@ -44,6 +44,24 @@ export const Dashboard: React.FC = () => {
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoRedeeming, setPromoRedeeming] = useState(false);
+  const [lifetimeStatusChecked, setLifetimeStatusChecked] = useState(false);
+  const [isLifetimeShop, setIsLifetimeShop] = useState(shop?.founding_member === true);
+
+  useEffect(() => {
+    let active = true;
+    if (!shop?.id) { setLifetimeStatusChecked(true); return; }
+    setLifetimeStatusChecked(false);
+    if (shop.founding_member === true) {
+      setIsLifetimeShop(true);
+      setLifetimeStatusChecked(true);
+      return;
+    }
+    subscriptionClient.getStatus(shop.id)
+      .then(status => { if (active && status.lifetime) setIsLifetimeShop(true); })
+      .catch(() => undefined)
+      .finally(() => { if (active) setLifetimeStatusChecked(true); });
+    return () => { active = false; };
+  }, [shop?.id, shop?.founding_member]);
 
   // Force refresh shop record on mount to guarantee fresh Supabase state
   useEffect(() => {
@@ -78,11 +96,11 @@ export const Dashboard: React.FC = () => {
   }, [session, shop, authLoading, shopLoading, navigate]);
 
   useEffect(() => {
-    if (user?.id && shop?.id && shop.founding_member !== true && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
+    if (lifetimeStatusChecked && !isLifetimeShop && user?.id && shop?.id && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
       const key = `threadzw_promo_prompt_seen_${user.id}`;
       if (!localStorage.getItem(key)) setPromoOpen(true);
     }
-  }, [user?.id, shop?.id, shop?.plan]);
+  }, [user?.id, shop?.id, shop?.plan, lifetimeStatusChecked, isLifetimeShop]);
 
   const redeemDashboardPromo = async () => {
     if (!shop?.id || !promoCode.trim()) return;
