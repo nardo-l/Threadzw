@@ -158,6 +158,8 @@ export const Settings: React.FC = () => {
       const { error } = await updatePassword(newPassword);
       if (error) throw error;
 
+      const { error: metadataError } = await supabase.auth.updateUser({ data: { must_change_password: false } });
+      if (metadataError) console.warn('Password reminder metadata could not be cleared:', metadataError);
       toast.success('Password updated successfully!');
       setNewPassword('');
       setConfirmPassword('');
@@ -242,7 +244,7 @@ export const Settings: React.FC = () => {
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-zinc-400">
             <Lock size={16} className="text-black" />
-            <h2 className="text-xs font-black uppercase tracking-wider text-black">Security</h2>
+            <h2 className="text-xs font-black uppercase tracking-wider text-black">Change password</h2>
           </div>
 
           <form onSubmit={handleUpdatePassword} className="bg-zinc-50 border border-zinc-100 rounded-3xl p-6 text-left shadow-xs space-y-4">
