@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Menu, X, Search, ShoppingBag, Shirt, Plus, Minus, Trash2, ArrowUpRight } from 'lucide-react';
 import { ShopLogo, getProductImage } from '../ui/ShopImage';
 import { CartItem } from './types';
@@ -118,12 +118,17 @@ export const StorefrontProductCard: React.FC<StorefrontProductCardProps> = ({ pr
   const [selectedSize, setSelectedSize] = useState(firstAvailable || sizes[0] || '');
   const [imageFailed, setImageFailed] = useState(false);
   const imageUrl = getProductImage(product);
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.log('[STOREFRONT PRODUCT IMAGE]', { productId: product?.id, imageUrl });
+    }
+  }, [product?.id, imageUrl]);
   const soldOut = product?.status === 'sold_out' || (product?.total_stock !== undefined && Number(product.total_stock) <= 0) || (sizes.length > 0 && !firstAvailable);
   const selectedSizeUnavailable = Boolean(selectedSize && !sizeIsAvailable(selectedSize));
   return <article className="tw-product-card">
     <button type="button" className="tw-card-image-button" onClick={onOpen} aria-label={`View ${product?.name || 'product'}`}>
-      <div className="tw-card-image">
-        {imageUrl && !imageFailed ? <img src={imageUrl} alt={product?.name || 'Product'} loading="lazy" decoding="async" onError={() => setImageFailed(true)}/> : <div className="tw-card-image-fallback"><Shirt size={22} strokeWidth={1.5}/></div>}
+      <div className="tw-card-image relative aspect-square overflow-hidden">
+        {imageUrl && !imageFailed ? <img src={imageUrl} alt={product?.name || 'Product'} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" onError={() => setImageFailed(true)}/> : <div className="tw-card-image-fallback"><Shirt size={22} strokeWidth={1.5}/></div>}
         {recentProduct(product) && <span className="tw-new-badge">NEW</span>}
       </div>
     </button>
