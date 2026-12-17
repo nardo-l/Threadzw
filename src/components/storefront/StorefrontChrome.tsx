@@ -39,13 +39,14 @@ interface StorefrontHeaderProps {
   onOpenMenu: () => void;
   onOpenSearch: () => void;
   onOpenBag: () => void;
+  onNavigateHome?: () => void;
   isHome?: boolean;
   isScrolled?: boolean;
 }
-export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ shop, cartCount, onOpenMenu, onOpenSearch, onOpenBag, isHome = false, isScrolled = false }) => (
+export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ shop, cartCount, onOpenMenu, onOpenSearch, onOpenBag, onNavigateHome, isHome = false, isScrolled = false }) => (
   <header className={`tw-shared-header ${isHome ? 'is-home' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
     <button type="button" className="tw-header-icon" onClick={onOpenMenu} aria-label="Open menu"><Menu size={22}/></button>
-    <button type="button" className="tw-header-wordmark" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={shop?.name || 'Shop home'}>
+    <button type="button" className="tw-header-wordmark" onClick={() => isHome ? window.scrollTo({ top: 0, behavior: 'smooth' }) : onNavigateHome?.()} aria-label={shop?.name || 'Shop home'}>
       {shop?.logo_url || shop?.avatar_url ? <ShopLogo shop={shop} size={34} className="tw-header-logo"/> : <span>{shop?.name}</span>}
     </button>
     <div className="tw-header-right">
