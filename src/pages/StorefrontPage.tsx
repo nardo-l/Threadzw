@@ -257,6 +257,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
         images: p.images ? (Array.isArray(p.images) ? p.images.filter(Boolean) : [p.images].filter(Boolean)) : (p.image_url ? [p.image_url] : []),
         colours: p.colours || p.colors || [],
         sizes: Array.isArray(p.sizes) ? p.sizes.map((s: any) => typeof s === 'object' ? s.size : s) : [],
+        size_stock: Array.isArray(p.sizes) ? p.sizes : [],
         total_stock: p.stock !== undefined ? p.stock : (p.total_stock || 0)
       }));
 
@@ -735,6 +736,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
             products={products}
             categories={categories}
             wishlist={wishlist}
+            cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
             onToggleWishlist={handleToggleWishlist}
             onNavigateToPage={navigateToPage}
             onAddToCartDirectly={handleAddToCartDirectly}
