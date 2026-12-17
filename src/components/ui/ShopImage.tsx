@@ -543,8 +543,6 @@ export const ProductImage: React.FC<ProductImageProps> = ({
       src={srcToUse}
       alt={alt || product?.name || 'Product Image'}
       className={`${className}`}
-      loading="lazy"
-      decoding="async"
       referrerPolicy="no-referrer"
       style={{
         width: styleWidth,
