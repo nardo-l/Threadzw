@@ -16,7 +16,7 @@ export const StorefrontContact: React.FC<StorefrontContactProps> = ({ shop }) =>
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const cleanWhatsApp = (shop.whatsapp_number || shop.whatsapp || '263771234567').replace(/\D/g, '');
+  const cleanWhatsApp = (shop.whatsapp_number || shop.whatsapp || '').replace(/\D/g, '');
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,85 +56,11 @@ export const StorefrontContact: React.FC<StorefrontContactProps> = ({ shop }) =>
         <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold block">Contact Details</span>
 
         <div className="space-y-3.5">
-          {/* WhatsApp link */}
-          <a
-            href={`https://wa.me/${cleanWhatsApp}`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => {
-              console.log("TRACK START", { shopId: shop?.id, eventType: 'whatsapp_click' });
-              trackWhatsAppClick(shop.id);
-            }}
-            className="flex items-center gap-3.5 group cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/15 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-500/20 transition-colors">
-              <MessageCircle className="w-4.5 h-4.5 fill-current" />
-            </div>
-            <div>
-              <span className="text-[9px] font-bold uppercase text-zinc-400 block tracking-wider">WhatsApp Chat</span>
-              <span className="text-xs font-semibold text-zinc-800 group-store-accent-hover-text transition-colors">
-                {shop.whatsapp_number || shop.whatsapp || shop.phone || '+263771234567'}
-              </span>
-            </div>
-          </a>
-
-          {/* Instagram link */}
-          <a
-            href={`https://instagram.com/${shop.instagram_handle || 'threadzw'}`}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3.5 group cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/15 flex items-center justify-center text-pink-600 group-hover:bg-pink-500/20 transition-colors">
-              <Instagram className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <span className="text-[9px] font-bold uppercase text-zinc-400 block tracking-wider">Instagram</span>
-              <span className="text-xs font-semibold text-zinc-800 group-store-accent-hover-text transition-colors">
-                @{shop.instagram_handle || shop.slug || 'threadzw'}
-              </span>
-            </div>
-          </a>
-
-          {/* Facebook link */}
-          <a
-            href="https://facebook.com"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3.5 group cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/15 flex items-center justify-center text-blue-600 group-hover:bg-blue-500/20 transition-colors">
-              <Facebook className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <span className="text-[9px] font-bold uppercase text-zinc-400 block tracking-wider">Facebook</span>
-              <span className="text-xs font-semibold text-zinc-800 group-store-accent-hover-text transition-colors">
-                {shop.name} Official
-              </span>
-            </div>
-          </a>
-
-          {/* Email */}
-          <a
-            href={`mailto:${shop.email || 'info@threadzw.co.zw'}`}
-            className="flex items-center gap-3.5 group cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-xl bg-zinc-200/60 border border-zinc-300/40 flex items-center justify-center text-zinc-600 group-hover:bg-zinc-200 transition-colors">
-              <Mail className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <span className="text-[9px] font-bold uppercase text-zinc-400 block tracking-wider">Email Coordinates</span>
-              <span className="text-xs font-semibold text-zinc-800 group-store-accent-hover-text transition-colors truncate block max-w-[240px]">
-                {shop.email || `contact@${shop.slug || 'threadzw'}.co.zw`}
-              </span>
-            </div>
-          </a>
-
-          {/* Physical Location */}
-          <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl store-accent-soft-bg border store-accent-soft-border flex items-center justify-center store-accent-text">
-              <MapPin className="w-4.5 h-4.5" />
-            </div>
+          {cleanWhatsApp && <a href={`https://wa.me/${cleanWhatsApp}`} target="_blank" rel="noreferrer" onClick={() => { console.log("TRACK START", { shopId: shop?.id, eventType: 'whatsapp_click' }); trackWhatsAppClick(shop.id); }} className="tw-contact-link"><span>WHATSAPP</span><strong>{shop.whatsapp_number || shop.whatsapp}</strong></a>}
+          {shop.instagram_handle && <a href={String(shop.instagram_handle).startsWith('http') ? shop.instagram_handle : `https://instagram.com/${String(shop.instagram_handle).replace(/^@/, '')}`} target="_blank" rel="noreferrer" className="tw-contact-link"><span>INSTAGRAM</span><strong>@{String(shop.instagram_handle).replace(/^@/, '')}</strong></a>}
+          {shop.email && <a href={`mailto:${shop.email}`} className="tw-contact-link"><span>EMAIL</span><strong>{shop.email}</strong></a>}
+          {(shop.city || shop.location || shop.directions) && <div className="tw-contact-link"><span>LOCATION</span><strong>{[shop.location, shop.directions, shop.city].filter(Boolean).join(', ')}</strong></div>}
+        </div>
             <div>
               <span className="text-[9px] font-bold uppercase text-zinc-400 block tracking-wider">Physical Coordinates</span>
               <span className="text-xs font-semibold text-zinc-800">
