@@ -10,11 +10,8 @@ interface StorefrontProductDetailProps {
   product: any;
   shop: any;
   allProducts: any[];
-  wishlist: string[];
-  onToggleWishlist: (productId: string) => void;
   onAddToCart: (product: any, size: string, color: string) => void;
   onNavigateToPage: (page: any, params?: any) => void;
-  onBack: () => void;
 }
 
 const money = (value: any) => Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -49,7 +46,8 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
   }, [product]);
   const soldOut = product?.status === 'sold_out' || Number(product?.total_stock ?? product?.stock ?? 0) <= 0;
   const sizeAvailable = (size: string) => {
-    const entry = Array.isArray(product?.sizes) ? product.sizes.find((item: any) => (typeof item === 'string' ? item : item?.size || item?.size_label) === size) : null;
+    const variants = Array.isArray(product?.size_stock) && product.size_stock.length ? product.size_stock : product?.sizes;
+    const entry = Array.isArray(variants) ? variants.find((item: any) => (typeof item === 'string' ? item : item?.size || item?.size_label) === size) : null;
     return !soldOut && (!entry || typeof entry !== 'object' || Number(entry.quantity ?? 0) > 0);
   };
 
@@ -90,7 +88,11 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
     localStorage.setItem('boutique_customer_id', customerId);
     const orderRef = `#${shop?.name ? shop.name.substring(0, 3).toUpperCase() : 'TZW'}-${Math.floor(1000 + Math.random() * 9000)}`;
     const orderTotal = Number(product.price || 0) * orderQuantity;
-    const rawPhone = shop?.whatsapp_number || shop?.whatsapp || shop?.phone || '+263771234567';
+    const rawPhone = shop?.whatsapp_number || shop?.whatsapp || shop?.phone || '';
+    if (!rawPhone) {
+      toast.error('WhatsApp ordering is not available for this shop.');
+      return;
+    }
     let clean = String(rawPhone).replace(/\D/g, '');
     if (clean.startsWith('0')) clean = '263' + clean.substring(1);
     else if (clean.length === 9 && /^(77|71|73|78)/.test(clean)) clean = '263' + clean;
@@ -114,7 +116,7 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
 
   const address = [shop?.directions, shop?.location, shop?.address, shop?.landmark, shop?.city].filter(Boolean).join(', ');
   const mapLink = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
-  const dispatchNote = shop?.delivery_info || (shop?.city ? `Delivery and collection in ${shop.city}. Order is confirmed on WhatsApp.` : 'Order confirmation and delivery details are arranged directly on WhatsApp.');
+  const dispatchNote = shop?.delivery_info || (shop?.city ? `Delivery and collection in ${shop.city}. Order is confirmed on WhatsApp.` : '');
   const accordion = (id: string, label: string, content: React.ReactNode) => <section className="tw-accordion">
     <button type="button" onClick={() => setOpenAccordion(openAccordion === id ? null : id)} aria-expanded={openAccordion === id}><span>▸ {label}</span><ChevronDown size={16}/></button>
     {openAccordion === id && <div className="tw-accordion-content">{content}</div>}
@@ -142,8 +144,8 @@ export const StorefrontProductDetail: React.FC<StorefrontProductDetailProps> = (
 
       <div className="tw-quantity-row"><span>QUANTITY</span><div className="tw-quantity-stepper"><button type="button" onClick={() => setQuantity(value => Math.max(1, value - 1))} aria-label="Decrease quantity"><Minus size={14}/></button><span>{quantity}</span><button type="button" onClick={() => setQuantity(value => value + 1)} aria-label="Increase quantity"><Plus size={14}/></button></div></div>
       <button type="button" className="tw-product-add-button" disabled={soldOut} onClick={addToBag}>{soldOut ? 'SOLD OUT' : `ADD TO BAG — $${money(Number(product.price || 0) * quantity)}`}</button>
-      <button type="button" className="tw-product-whatsapp-link" disabled={soldOut} onClick={() => setShowOrderBuilder(true)}>ORDER DIRECTLY ON WHATSAPP</button>
-      <p className="tw-dispatch-note">{dispatchNote}</p>
+      {(shop?.whatsapp_number || shop?.whatsapp || shop?.phone) && <button type="button" className="tw-product-whatsapp-link" disabled={soldOut} onClick={() => setShowOrderBuilder(true)}>ORDER DIRECTLY ON WHATSAPP</button>}
+      {dispatchNote && <p className="tw-dispatch-note">{dispatchNote}</p>}
 
       {hasFitDetails && accordion('fit', 'SIZE & FIT', <p>{fitDetails}</p>)}
       {(address || shop?.delivery_info) && accordion('delivery', 'DELIVERY & COLLECTION', <div className="space-y-3"><p>{shop?.delivery_info || address}</p>{address && <p>{address}</p>}{mapLink && <a href={mapLink} target="_blank" rel="noreferrer">GET DIRECTIONS <MapPin size={14}/></a>}{shop?.hours && <p>{shop.hours}</p>}</div>)}
