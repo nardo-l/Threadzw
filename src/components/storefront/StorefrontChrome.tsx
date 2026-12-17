@@ -109,14 +109,16 @@ interface StorefrontProductCardProps {
 export const StorefrontProductCard: React.FC<StorefrontProductCardProps> = ({ product, onOpen, onAddToCart }) => {
   const sizes = Array.isArray(product?.sizes) ? product.sizes.map((item: any) => typeof item === 'string' ? item : item?.size || item?.size_label).filter(Boolean) : [];
   const colors = Array.isArray(product?.colours || product?.colors) ? (product.colours || product.colors).map((item: any) => typeof item === 'string' ? item : '').filter(Boolean) : [];
-  const firstAvailable = sizes.find((size: string) => {
+  const sizeIsAvailable = (size: string) => {
     const stock = Array.isArray(product?.size_stock) ? product.size_stock.find((entry: any) => (entry?.size || entry?.size_label) === size) : null;
     return !stock || Number(stock.quantity) > 0;
-  });
+  };
+  const firstAvailable = sizes.find((size: string) => sizeIsAvailable(size));
   const [selectedSize, setSelectedSize] = useState(firstAvailable || sizes[0] || '');
   const [imageFailed, setImageFailed] = useState(false);
   const imageUrl = getProductImage(product);
-  const soldOut = product?.status === 'sold_out' || (product?.total_stock !== undefined && Number(product.total_stock) <= 0);
+  const soldOut = product?.status === 'sold_out' || (product?.total_stock !== undefined && Number(product.total_stock) <= 0) || (sizes.length > 0 && !firstAvailable);
+  const selectedSizeUnavailable = Boolean(selectedSize && !sizeIsAvailable(selectedSize));
   return <article className="tw-product-card">
     <button type="button" className="tw-card-image-button" onClick={onOpen} aria-label={`View ${product?.name || 'product'}`}>
       <div className="tw-card-image">
@@ -128,9 +130,9 @@ export const StorefrontProductCard: React.FC<StorefrontProductCardProps> = ({ pr
     <span className="tw-card-price">${money(product?.price)}</span>
     <div className="tw-card-actions">
       {sizes.length > 0 ? <select aria-label={`Select size for ${product?.name}`} value={selectedSize} onChange={event => setSelectedSize(event.target.value)} disabled={soldOut}>
-        {sizes.map((size: string, index: number) => <option key={`${size}-${index}`} value={size}>{size}</option>)}
+        {sizes.map((size: string, index: number) => <option key={`${size}-${index}`} value={size} disabled={!sizeIsAvailable(size)}>{size}</option>)}
       </select> : null}
-      <button type="button" disabled={soldOut} onClick={() => onAddToCart(product, selectedSize, colors[0] || '')}>{soldOut ? 'SOLD OUT' : sizes.length ? 'ADD' : 'ADD TO BAG'}</button>
+      <button type="button" disabled={soldOut || selectedSizeUnavailable} onClick={() => onAddToCart(product, selectedSize, colors[0] || '')}>{soldOut || selectedSizeUnavailable ? 'SOLD OUT' : sizes.length ? 'ADD' : 'ADD TO BAG'}</button>
     </div>
   </article>;
 };
