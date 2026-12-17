@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Circle, X, LockKeyhole, Package, Share2, Bell, Loader2 } from 'lucide-react';
 import { Shop } from '../../types';
@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import {
   hasActivePushSubscription,
   subscribeToPushNotifications,
+  watchNotificationPermission,
 } from '../../services/pushNotificationService';
 import { saveNotificationPreferences } from '../../services/notificationService';
 import { withTimeout } from '../../lib/withTimeout';
@@ -25,6 +26,7 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
   const [storageLoaded, setStorageLoaded] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const pushSyncingRef = useRef(false);
 
   const isAdminCreatedAccount = Boolean(user?.email?.toLowerCase().endsWith('@threadzw.app'));
   const passwordDone = user?.user_metadata?.must_change_password !== true;
@@ -43,7 +45,23 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
     hasActivePushSubscription()
       .then((subscribed) => { if (active) setPushSubscribed(subscribed); })
       .catch(() => { if (active) setPushSubscribed(false); });
-    return () => { active = false; };
+
+    // Android Chrome can leave its non-blocking permission prompt pending.
+    // Keep the original notification flow's permission watcher so the step
+    // completes automatically if the seller grants permission afterwards.
+    let stopWatching: (() => void) | undefined;
+    void watchNotificationPermission(async () => {
+      if (!active || pushSyncingRef.current) return;
+      await finishPushSetup(false);
+    }).then((cleanup) => {
+      if (!active) cleanup();
+      else stopWatching = cleanup;
+    });
+
+    return () => {
+      active = false;
+      stopWatching?.();
+    };
   }, [user?.id]);
 
   const tasks = useMemo(() => {
@@ -84,8 +102,8 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
   }, [isAdminCreatedAccount, passwordDone, productsCount, shared, pushSubscribed, navigate, shop?.page_type, shop?.id, shop?.slug, shop?.name, updateProfile]);
 
   const completed = tasks.filter((task) => task.done).length;
-  const total = tasks.length;
-  const allDone = total > 0 && completed === total;
+  const total = 4;
+  const allVisibleStepsDone = tasks.length > 0 && tasks.every((task) => task.done);
 
   async function handleShare() {
     if (!shop?.id) return;
@@ -119,6 +137,37 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
     }
   }
 
+  async function finishPushSetup(showSuccessToast: boolean) {
+    if (!user?.id || pushSyncingRef.current) return false;
+    pushSyncingRef.current = true;
+    try {
+      const subscription = await withTimeout(subscribeToPushNotifications(), 30000, 'SHOP_READY_PUSH_SUBSCRIBE');
+      if (!subscription) throw new Error('Push subscription was not created.');
+      await withTimeout(saveNotificationPreferences({ push_enabled: true }), 5000, 'SHOP_READY_PUSH_PREFERENCES');
+      const profileResult = await withTimeout(updateProfile({ notifications_prompted: true }), 5000, 'SHOP_READY_PUSH_PROFILE');
+      if (profileResult?.error) throw profileResult.error;
+      setPushSubscribed(true);
+      if (showSuccessToast) toast.success('Order alerts enabled on this device.');
+      return true;
+    } catch (error: any) {
+      console.error('Order alert setup failed:', error);
+      if (showSuccessToast) {
+        if (error?.message?.includes('TIMEOUT')) {
+          toast.info('Notification setup took too long. Please try again.');
+        } else if (error?.message?.includes('NOTIFICATION_PERMISSION_PENDING')) {
+          toast.info('Chrome left the notification choice open. Allow notifications in the browser prompt or Chrome Site Controls; this step will complete automatically.');
+        } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+          toast.info('Notifications are blocked in this browser. Enable them in browser settings.');
+        } else {
+          toast.info('Order alerts could not be enabled yet. Please try again.');
+        }
+      }
+      return false;
+    } finally {
+      pushSyncingRef.current = false;
+    }
+  }
+
   async function handleEnablePush() {
     if (pushBusy || pushSubscribed) return;
     if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -131,26 +180,8 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
     }
 
     setPushBusy(true);
-    try {
-      const subscription = await withTimeout(subscribeToPushNotifications(), 30000, 'SHOP_READY_PUSH_SUBSCRIBE');
-      if (!subscription) throw new Error('Push subscription was not created.');
-      await withTimeout(saveNotificationPreferences({ push_enabled: true }), 5000, 'SHOP_READY_PUSH_PREFERENCES');
-      const profileResult = await withTimeout(updateProfile({ notifications_prompted: true }), 5000, 'SHOP_READY_PUSH_PROFILE');
-      if (profileResult?.error) throw profileResult.error;
-      setPushSubscribed(true);
-      toast.success('Order alerts enabled on this device.');
-    } catch (error: any) {
-      console.error('Order alert setup failed:', error);
-      if (error?.message?.includes('TIMEOUT')) {
-        toast.info('Notification setup took too long. Please try again.');
-      } else if (Notification.permission === 'denied') {
-        toast.info('Notifications are blocked in this browser. Enable them in browser settings.');
-      } else {
-        toast.info('Order alerts could not be enabled yet. Please try again.');
-      }
-    } finally {
-      setPushBusy(false);
-    }
+    await finishPushSetup(true);
+    setPushBusy(false);
   }
 
   function handleDismiss() {
@@ -159,7 +190,7 @@ export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, pr
     setDismissed(true);
   }
 
-  if (!shop || !storageLoaded || dismissed || allDone) return null;
+  if (!shop || !storageLoaded || dismissed || allVisibleStepsDone) return null;
 
   return (
     <section aria-label="Get your shop ready" className="w-full rounded-[22px] border border-[#E8EEE6] bg-white p-4 shadow-[0_8px_24px_rgba(20,35,18,0.06)] sm:p-5">
