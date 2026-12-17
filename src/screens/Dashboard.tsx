@@ -26,7 +26,6 @@ import {
 import { useShopContext } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
 import { NotificationBell } from '../components/NotificationBell';
-import { NotificationPromptBanner } from '../components/NotificationPromptBanner';
 import { useDashboard } from '../hooks/useDashboard';
 import { BottomNavBar } from '../components/dashboard/BottomNavBar';
 import { ShopSetupChecklist } from '../components/dashboard/ShopSetupChecklist';
@@ -45,16 +44,6 @@ export const Dashboard: React.FC = () => {
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoRedeeming, setPromoRedeeming] = useState(false);
-  const [showTemporaryPasswordBanner, setShowTemporaryPasswordBanner] = useState(false);
-
-  useEffect(() => {
-    if (!user?.id || user.user_metadata?.must_change_password !== true) {
-      setShowTemporaryPasswordBanner(false);
-      return;
-    }
-    const dismissed = localStorage.getItem('threadzw_temp_password_banner_dismissed_' + user.id);
-    setShowTemporaryPasswordBanner(dismissed !== 'true');
-  }, [user?.id, user?.user_metadata?.must_change_password]);
 
   // Force refresh shop record on mount to guarantee fresh Supabase state
   useEffect(() => {
@@ -89,7 +78,7 @@ export const Dashboard: React.FC = () => {
   }, [session, shop, authLoading, shopLoading, navigate]);
 
   useEffect(() => {
-    if (user?.id && shop?.id && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
+    if (user?.id && shop?.id && shop.founding_member !== true && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
       const key = `threadzw_promo_prompt_seen_${user.id}`;
       if (!localStorage.getItem(key)) setPromoOpen(true);
     }
@@ -240,21 +229,7 @@ export const Dashboard: React.FC = () => {
       {/* Store identity header */}
       <header className="seller-dashboard-header"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 pt-7 pb-9"><button onClick={() => setMenuOpen(true)} aria-label="Open navigation menu" className="seller-dashboard-icon-button"><Menu size={20} /></button><div className="min-w-0 flex-1 px-4 text-center"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-black/50">Your shop</p><h1 className="mt-1 truncate text-[25px] font-medium tracking-[-0.045em] text-[#111]">{shop?.name || shop?.shop_name || shop?.title || 'Your store'}</h1></div><div className="flex items-center gap-2"><NotificationBell /><button onClick={() => navigate('/settings')} aria-label="Open account settings" className="seller-dashboard-avatar">{(shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url) ? <img src={shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full rounded-full object-cover" /> : <span>{userFirstName.substring(0, 2).toUpperCase()}</span>}</button></div></div></header>
 
-      
-      {showTemporaryPasswordBanner && (
-        <div className="mx-auto -mt-3 mb-5 flex max-w-4xl items-center justify-between gap-3 px-5">
-          <button type="button" onClick={() => navigate('/settings')} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-[#DCE9D6] bg-white px-4 py-3 text-left shadow-sm">
-            <span className="min-w-0 flex-1 text-sm font-semibold text-[#111]">Change your temporary password</span>
-            <ArrowRight size={17} className="shrink-0 text-[#5F8654]" />
-          </button>
-          <button type="button" aria-label="Dismiss password reminder" onClick={() => {
-            if (user?.id) localStorage.setItem('threadzw_temp_password_banner_dismissed_' + user.id, 'true');
-            setShowTemporaryPasswordBanner(false);
-          }} className="rounded-full p-2 text-[#777] hover:bg-white">
-            <X size={17} />
-          </button>
-        </div>
-      )}
+
 
       {menuOpen && (
         <div className="fixed inset-0 z-[90]">
@@ -278,10 +253,9 @@ export const Dashboard: React.FC = () => {
       )}
 
       <main className="seller-dashboard-main mx-auto max-w-4xl px-4 pb-10">
-        <div className="mb-5 flex items-end justify-between gap-3"><div><p className="text-[13px] font-medium text-[#8A8A8A]">{greetingText}</p><h2 className="mt-1 text-[28px] font-medium leading-tight tracking-[-0.045em] text-[#111]">{userFirstName}</h2><p className="mt-1 text-[13px] text-[#777]">Here’s what’s happening with your shop.</p></div><button onClick={() => navigate('/settings')} className="seller-dashboard-icon-button mb-1" aria-label="Open settings"><Edit3 size={18} /></button></div>
-        <NotificationPromptBanner userId={user?.id} />
-        <div className="mt-4"><ShopSetupChecklist shop={shop} productsCount={productsCount} isShopPaidAndActive={isShopPaidAndActive} /></div>
-        <div className="mt-4"><DashboardPlanCard shop={shop} productsCount={productsCount} liveProductsCount={liveProductsCount} lifetimeUniqueVisitors={lifetimeUniqueVisitors} lifetimeInterestEvents={lifetimeInterestEvents} /></div>
+        <div className="mb-3 flex items-end justify-between gap-3"><div className="min-w-0"><p className="text-[13px] font-medium text-[#8A8A8A]">{greetingText},</p><h2 className="mt-1 truncate text-[28px] font-medium leading-tight tracking-[-0.045em] text-[#111]">{shop.name || 'Your shop'}</h2><p className="mt-1 text-[13px] text-[#777]">Here's what's happening with your shop.</p></div><button onClick={() => navigate('/settings')} className="seller-dashboard-icon-button mb-1 shrink-0" aria-label="Open settings"><Edit3 size={18} /></button></div>
+        <ShopSetupChecklist shop={shop} productsCount={productsCount} isShopPaidAndActive={isShopPaidAndActive} />
+        <div className="mt-3"><DashboardPlanCard shop={shop} productsCount={productsCount} liveProductsCount={liveProductsCount} lifetimeUniqueVisitors={lifetimeUniqueVisitors} lifetimeInterestEvents={lifetimeInterestEvents} /></div>
         <section className="seller-dashboard-cta mt-5"><div className="relative z-10 max-w-[250px]"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">Grow your reach</p><h3 className="mt-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.04em] text-white">Share your store</h3><p className="mt-2 text-[13px] leading-relaxed text-white/65">Put your shop in front of more customers across Zimbabwe.</p><button onClick={handleCopyShopLink} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] font-semibold text-[#111] normal-case tracking-normal">Get started <ArrowRight size={16} /></button></div><div className="seller-dashboard-cta-mark" aria-hidden="true"><Share2 size={34} strokeWidth={1.4} /></div></section>
         <section className="mt-6 grid grid-cols-2 gap-3"><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Unique visitors</p><span className="seller-dashboard-icon-tile"><Users size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{totalVisitors.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">Store visits</p></div><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Customer interests</p><span className="seller-dashboard-icon-tile"><MessageSquare size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{whatsappClicks.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">WhatsApp clicks</p></div></section>
         <section className="mt-6"><div className="mb-3 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">Quick actions</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">Manage your shop</p></div><button onClick={() => setMenuOpen(true)} aria-label="More quick actions" className="seller-dashboard-more">•••</button></div><div className="grid grid-cols-4 gap-2"><button onClick={() => navigate(shop?.page_type === 'vehicles' ? '/add-vehicle' : '/add-product')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Plus size={19} /></span><span>Add product</span></button><button onClick={handleCopyShopLink} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Share2 size={19} /></span><span>Share link</span></button><button onClick={() => navigate('/inventory')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Package size={19} /></span><span>Inventory</span></button><button onClick={() => navigate('/analytics')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><TrendingUp size={19} /></span><span>Analytics</span></button></div></section>
