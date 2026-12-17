@@ -942,3 +942,10 @@ select:-webkit-autofill {
 @media (min-width:1024px) { .tw-hero { min-height:80vh; min-height:80svh; } .tw-carousel-item { flex-basis:24%; } .tw-carousel-arrow { display:flex; } .tw-product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px 20px; padding:0 48px; } .tw-carousel-track { padding-left:48px; padding-right:48px; gap:18px; } .tw-progress-track { margin-left:48px; margin-right:48px; } .tw-products-area { padding-top:64px; } .tw-shop-info { padding-top:80px; padding-bottom:72px; } }
 @media (max-width:420px) { .tw-hero-copy h1 { font-size:52px; } .tw-store-header { padding:0 14px; } }
 @media (prefers-reduced-motion:reduce) { .tw-storefront-home * { scroll-behavior:auto!important; transition:none!important; } }
+
+.tw-pill-white { background:#fff!important; color:#111!important; }
+.tw-pill-black { background:#111!important; color:#fff!important; }
+.tw-carousel-arrow { background:#fff!important; color:#111!important; }
+.tw-header-actions button { width:44px!important; height:44px!important; min-height:44px!important; }
+.tw-bag-count { position:absolute; top:3px; right:2px; display:flex; min-width:16px; height:16px; align-items:center; justify-content:center; padding:0 4px; border-radius:999px; background:#111; color:#fff; font-size:9px; font-weight:700; }
+.tw-size-chip.is-out { opacity:.35; text-decoration:line-through; }
