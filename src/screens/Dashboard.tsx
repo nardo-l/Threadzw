@@ -97,7 +97,12 @@ export const Dashboard: React.FC = () => {
   }, [session, shop, authLoading, shopLoading, navigate]);
 
   useEffect(() => {
-    if (lifetimeStatusChecked && !isLifetimeShop && user?.id && shop?.id && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
+    if (!lifetimeStatusChecked) return;
+    if (isLifetimeShop) {
+      setPromoOpen(false);
+      return;
+    }
+    if (user?.id && shop?.id && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
       const key = `threadzw_promo_prompt_seen_${user.id}`;
       if (!localStorage.getItem(key)) setPromoOpen(true);
     }
