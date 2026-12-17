@@ -916,7 +916,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
         
 
 
-        {activePage !== 'home' && <><StorefrontAnnouncementBar shop={shop}/><StorefrontHeader shop={shop} cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenMenu={() => setShowMenu(true)} onOpenSearch={() => setShowSearch(true)} onOpenBag={() => setShowBag(true)}/></>}
+        {activePage !== 'home' && <><StorefrontAnnouncementBar shop={shop}/><StorefrontHeader shop={shop} cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} onOpenMenu={() => setShowMenu(true)} onOpenSearch={() => setShowSearch(true)} onOpenBag={() => setShowBag(true)} onNavigateHome={() => navigateToPage('home')}/></>}
 
 
 
