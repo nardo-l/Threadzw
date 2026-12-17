@@ -68,7 +68,7 @@ export const StorefrontFooter: React.FC<StorefrontFooterProps> = ({ shop, catego
   return <footer className="tw-shared-footer">
     <div className="tw-footer-brand">{shop?.name}</div>
     <div className="tw-footer-columns">
-      <section><h3>EXPLORE</h3><button onClick={() => onNavigate('shop')}>Shop all</button><button onClick={() => onNavigate('shop', { sort: 'newest' })}>New in</button>{categoryNames.map((name: string) => <button key={name} onClick={() => onNavigate('shop', { category: name })}>{name}</button>)}{shop?.description && <button onClick={() => onNavigate('about')}>About</button>}</section>
+      <section><h3>EXPLORE</h3><button onClick={() => onNavigate('shop')}>Shop all</button><button onClick={() => onNavigate('shop', { sort: 'newest' })}>New in</button>{categoryNames.map((name: string) => <button key={name} onClick={() => onNavigate('shop', { category: name })}>{name}</button>)}{(shop?.bio || shop?.description) && <button onClick={() => onNavigate('about')}>About</button>}</section>
       {(whatsapp || directions || shop?.delivery_info) && <section><h3>SUPPORT</h3>{whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a>}{directions && <a href={directions} target="_blank" rel="noreferrer">Get directions</a>}{shop?.delivery_info && <span>{shop.delivery_info}</span>}{(shop?.directions || shop?.location || shop?.address) && <span>Delivery & collection</span>}</section>}
       {instagram && <section><h3>UPDATES</h3><a href={instagram} target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a></section>}
     </div>
@@ -94,7 +94,7 @@ export const StorefrontMenu: React.FC<StorefrontMenuProps> = ({ open, shop, cate
         <button onClick={() => onNavigate('shop')}>Shop all</button>
         <button onClick={() => onNavigate('shop', { sort: 'newest' })}>New in</button>
         {links.map((name: string) => <button key={name} onClick={() => onNavigate('shop', { category: name })}>{name}</button>)}
-        {shop?.description && <button onClick={() => onNavigate('about')}>About</button>}
+        {(shop?.bio || shop?.description) && <button onClick={() => onNavigate('about')}>About</button>}
         {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">Contact on WhatsApp <ArrowUpRight size={15}/></a>}
       </nav>
     </aside>
