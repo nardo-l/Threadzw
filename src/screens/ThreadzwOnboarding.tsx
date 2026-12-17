@@ -1,269 +1,79 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, MessageCircle, Store, Shirt, ShoppingBag, Copy, ExternalLink, AlertCircle, Camera } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ArrowLeft, ArrowRight, Check, Instagram, Music2, MessageCircle, Facebook, Store, Shirt, ShoppingBag, Package, Truck, MapPin, Banknote, CreditCard, Users, Globe, Search, Bell, ShieldCheck, Smartphone, AlertCircle, Loader2, Sparkles, Link2, Wallet, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
 import { useShopContext } from '../context/ShopContext';
-import { uploadImage } from '../utils/uploadImage';
+import { subscribeToPushNotifications } from '../services/pushNotificationService';
+import { saveNotificationPreferences } from '../services/notificationService';
 
-const TOTAL_STEPS = 6;
-const CITIES = ['Harare', 'Bulawayo', 'Chitungwiza', 'Mutare', 'Gweru', 'Masvingo', 'Other'];
-const CATEGORIES = [
-  { name: 'Clothing', image: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=600&q=80', hint: 'Everyday style & streetwear' },
-  { name: 'Shoes', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80', hint: 'Sneakers & footwear' },
-  { name: 'Accessories', image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=600&q=80', hint: 'Bags, jewellery & more' },
-  { name: 'Other', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80', hint: 'Something different' },
-];
+const TOTAL_STEPS=16, ANSWERS_KEY='threadzw_seller_onboarding_answers', STEP_KEY='threadzw_seller_onboarding_step';
+type Answers={category:string;sellingChannels:string[];inventoryRange:string;sellingBlocker:string;paymentMethods:string[];deliveryMethods:string[];discoverySource:string;shopName:string;slug:string;whatsappNumber:string;city:string;notifications:string};
+const EMPTY:Answers={category:'',sellingChannels:[],inventoryRange:'',sellingBlocker:'',paymentMethods:[],deliveryMethods:[],discoverySource:'',shopName:'',slug:'',whatsappNumber:'+263 ',city:'',notifications:''};
+const readAnswers=():Answers=>{try{return {...EMPTY,...JSON.parse(localStorage.getItem(ANSWERS_KEY)||'{}')};}catch{return EMPTY;}};
+const categories=[{label:'Sneakers',icon:ShoppingBag,sub:'Fresh kicks and footwear'},{label:'Streetwear',icon:Shirt,sub:'Everyday fits and drip'},{label:'Thrift',icon:Sparkles,sub:'Pre-loved and vintage finds'},{label:'Accessories',icon:Wallet,sub:'Bags, jewellery and extras'},{label:'Mixed',icon:Package,sub:'A bit of everything'}];
+const channels=[{label:'Instagram',icon:Instagram},{label:'TikTok',icon:Music2},{label:'WhatsApp Status',icon:MessageCircle},{label:'Facebook',icon:Facebook},{label:'Physical shop',icon:Store},{label:'Nowhere yet',icon:Globe}];
+const payments=[{label:'EcoCash',icon:Smartphone},{label:'Cash',icon:Banknote},{label:'USD',icon:Wallet},{label:'Bank transfer',icon:CreditCard}];
+const deliveries=[{label:'Pickup',icon:Store},{label:'Delivery in my city',icon:MapPin},{label:'Courier nationwide',icon:Truck}];
+const sources=[{label:'Instagram',icon:Instagram},{label:'TikTok',icon:Music2},{label:'Friend',icon:Users},{label:'Google',icon:Search},{label:'Other',icon:Globe}];
+const ranges=['1–10','10–50','50+'];
+const blockers=['Lost orders in DMs','Customers can’t see all my stock','I don’t have a website','Same questions all day'];
+const Option:React.FC<{label:string;sub?:string;icon?:React.ElementType;selected:boolean;onClick:()=>void}>=({label,sub,icon:Icon,selected,onClick})=><button type="button" onClick={onClick} aria-pressed={selected} className={'threadzw-qa-option flex min-h-[56px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all '+(selected?'is-selected':'')}>{Icon&&<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/80"><Icon size={18} strokeWidth={1.7}/></span>}<span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{label}</span>{sub&&<span className={'mt-0.5 block text-[11px] '+(selected?'text-white/65':'text-[#929292]')}>{sub}</span>}</span><span className={'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border '+(selected?'border-white bg-white text-[#111]':'border-[#D5D5D5] text-transparent')}><Check size={12}/></span></button>;
+const Field:React.FC<React.InputHTMLAttributes<HTMLInputElement>&{label?:string}>=({label,...props})=><label className="block w-full">{label&&<span className="mb-2 block text-[12px] font-medium text-[#777]">{label}</span>}<input {...props} className={'threadzw-qa-input h-[58px] w-full rounded-2xl border border-[#EAEAEA] bg-white px-4 text-[15px] text-[#111] outline-none placeholder:text-[#B0B0B0] focus:border-[#78A95B] '+(props.className||'')}/></label>;
 
-const Button = ({ children, onClick, disabled = false, secondary = false }: {
-  children: React.ReactNode; onClick?: () => void; disabled?: boolean; secondary?: boolean;
-}) => <button type="button" onClick={onClick} disabled={disabled} className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 ${secondary ? 'border border-zinc-200 bg-white text-zinc-900' : 'bg-[#C6FF00] text-zinc-950 hover:bg-[#d5ff45]'}`}>{children}</button>;
+export const ThreadzwOnboarding:React.FC=()=>{
+ const navigate=useNavigate();const {refreshShop}=useShopContext();
+ const [step,setStep]=useState(()=>{const n=Number(localStorage.getItem(STEP_KEY)||1);return Number.isInteger(n)&&n>=1&&n<=16?n:1;});
+ const [answers,setAnswers]=useState<Answers>(readAnswers);
+ const [slugEdited,setSlugEdited]=useState(()=>!!readAnswers().slug);
+ const [slugStatus,setSlugStatus]=useState<'idle'|'checking'|'available'|'taken'|'invalid'|'error'>('idle');
+ const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+ const [percent,setPercent]=useState(0);const [checkedTasks,setCheckedTasks]=useState(0);const [hasSession,setHasSession]=useState(false);const [authEmail,setAuthEmail]=useState('');
+ const update=(patch:Partial<Answers>)=>setAnswers(a=>({...a,...patch}));
+ const slug=useMemo(()=>answers.slug.trim().toLowerCase(),[answers.slug]);
+ const validSlug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length>=3&&slug.length<=50;
+ const digits=answers.whatsappNumber.replace(/\D/g,'').replace(/^263/,'');const validPhone=digits.length>=8&&digits.length<=9;
+ const url=slug?window.location.origin+'/'+slug:'';const emailValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+ const canContinue=step===1||step===5||step===12||step===14||step===15?true:step===2?!!answers.category:step===3?answers.sellingChannels.length>0:step===4?!!answers.inventoryRange:step===6?!!answers.sellingBlocker:step===7?answers.paymentMethods.length>0:step===8?answers.deliveryMethods.length>0:step===9?!!answers.discoverySource:step===10?answers.shopName.trim().length>=2&&validSlug&&slugStatus==='available':step===11?validPhone&&answers.city.trim().length>=2:step===13?!!answers.notifications:step===16?hasSession||(emailValid&&password.length>=6):false;
+ useEffect(()=>{localStorage.setItem(ANSWERS_KEY,JSON.stringify(answers));localStorage.setItem(STEP_KEY,String(step));},[answers,step]);
+ useEffect(()=>{if(!slugEdited){const generated=answers.shopName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(generated!==answers.slug)update({slug:generated});}},[answers.shopName,slugEdited]);
+ useEffect(()=>{if(!validSlug){setSlugStatus(slug?'invalid':'idle');return;}let active=true;setSlugStatus('checking');const timer=window.setTimeout(async()=>{try{const {data,error}=await supabase.rpc('is_shop_slug_available',{p_slug:slug});if(error)throw error;if(active)setSlugStatus(data?'available':'taken');}catch{if(active)setSlugStatus('error');}},350);return()=>{active=false;window.clearTimeout(timer);};},[slug,validSlug]);
+ useEffect(()=>{if(step!==14)return;setPercent(0);setCheckedTasks(0);const started=Date.now();const timer=window.setInterval(()=>{const elapsed=Date.now()-started;setPercent(Math.min(100,Math.round(elapsed/4000*100)));setCheckedTasks(Math.min(4,Math.floor(elapsed/950)));if(elapsed>=4000){window.clearInterval(timer);setPercent(100);setCheckedTasks(4);window.setTimeout(()=>setStep(15),350);}},40);return()=>window.clearInterval(timer);},[step]);
+ useEffect(()=>{let active=true;void supabase.auth.getSession().then(({data})=>{if(active){setHasSession(!!data.session);setAuthEmail(data.session?.user?.email||'');}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(active){setHasSession(!!session);setAuthEmail(session?.user?.email||'');}});return()=>{active=false;subscription.unsubscribe();};},[]);
+ const move=(n:number)=>{setError('');setStep(Math.max(1,Math.min(16,n)));window.scrollTo({top:0,behavior:'smooth'});};
+ const toggle=(key:'sellingChannels'|'paymentMethods'|'deliveryMethods',value:string)=>setAnswers(current=>{const vals=current[key];if(vals.includes(value))return {...current,[key]:vals.filter(v=>v!==value)};let next=vals;if(key==='sellingChannels'&&value==='Nowhere yet')next=[];if(key==='sellingChannels'&&value!=='Nowhere yet')next=next.filter(v=>v!=='Nowhere yet');return {...current,[key]:[...next,value]};});
+ const formatPhone=(value:string)=>{let d=value.replace(/\D/g,'');if(d.startsWith('263'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);d=d.slice(0,9);update({whatsappNumber:'+263 '+d.replace(/(\d{2})(\d{0,3})(\d{0,4})/,(_m,a,b,c)=>[a,b,c].filter(Boolean).join(' '))});};
+ const finishShopSetup=async(sessionUser?:any)=>{setBusy(true);setError('');try{const {data:sessionData}=await supabase.auth.getSession();const user=sessionUser||sessionData.session?.user;if(!user)throw new Error('Sign in to save your shop and finish setup.');const payload={name:answers.shopName.trim(),slug,description:answers.shopName.trim()+' storefront on ThreadZW.',bio:null,whatsapp_number:answers.whatsappNumber.trim(),city:answers.city.trim(),page_type:'clothing',categories:[answers.category],category:answers.category,onboarding_answers:answers};const {data:shopId,error:createError}=await supabase.rpc('create_shop_from_onboarding',{p_shop:payload});if(createError)throw createError;if(!shopId)throw new Error('ThreadZW did not return your shop. Please try again.');const {error:saveError}=await supabase.from('shops').update({category:answers.category,onboarding_answers:answers,onboarding_completed:true}).eq('id',shopId);if(saveError)throw new Error('Your shop was created, but we could not save your answers: '+saveError.message);await refreshShop();if(answers.notifications==='Allow'){try{await subscribeToPushNotifications();await saveNotificationPreferences({push_enabled:true});}catch(pushError){console.warn('[ONBOARDING] Push opt-in could not be completed:',pushError);toast.info('Your shop is ready. You can enable notifications later in Settings.');}}localStorage.removeItem(ANSWERS_KEY);localStorage.removeItem(STEP_KEY);localStorage.removeItem('threadzw_onboarding_add_product_after_signup');toast.success('Your ThreadZW shop is ready.');navigate('/dashboard',{replace:true});}catch(err:any){setError(err?.message||'We could not finish setting up your shop. Please try again.');}finally{setBusy(false);}};
+ const emailSignup=async()=>{setBusy(true);setError('');try{const {data,error}=await supabase.auth.signUp({email:email.trim().toLowerCase(),password,options:{data:{full_name:answers.shopName.trim()}}});if(error)throw error;if(!data.session||!data.user)throw new Error('Your account was created. Check your email to confirm it, then sign in to finish saving your shop.');await finishShopSetup(data.user);}catch(err:any){const msg=String(err?.message||'');setError(msg.toLowerCase().includes('already registered')?'This email already has an account. Sign in, then return here to finish setup.':msg||'We could not create your account.');}finally{setBusy(false);}};
+ const googleSignup=async()=>{setBusy(true);setError('');try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/auth/callback'}});if(error)throw error;}catch(err:any){setError(err?.message||'Google sign-in is unavailable right now.');setBusy(false);}};
+ const requestPush=async(choice:'Allow'|'Not now')=>{update({notifications:choice});if(choice==='Allow'){if(!('Notification'in window)||!('serviceWorker'in navigator)){toast.info('This browser does not support web push notifications.');return;}try{const permission=await Notification.requestPermission();if(permission!=='granted')toast.info('You can enable notifications later in your browser settings.');}catch{toast.info('You can enable notifications later in your browser settings.');}}};
+ const next=async()=>{setError('');if(!canContinue)return;if(step===14)return;if(step===15){move(16);return;}if(step===16){if(hasSession)await finishShopSetup();else await emailSignup();return;}move(step+1);};
+ const renderStatus=slugStatus==='checking'?'Checking availability…':slugStatus==='available'?'This link is available':slugStatus==='taken'?'That link is already in use':slugStatus==='invalid'?'Use lowercase letters, numbers and hyphens only':slugStatus==='error'?'Could not check right now. Try again in a moment':'At least 3 characters · lowercase letters, numbers and hyphens';
 
-const Field = (props: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) => {
-  const { label, className, ...rest } = props;
-  return <label className="block space-y-1.5"><span className="text-xs font-semibold text-zinc-800">{label}</span><input {...rest} className={`h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-950 outline-none placeholder:text-zinc-400 focus:border-lime-500 ${className || ''}`} /></label>;
-};
-
-export const ThreadzwOnboarding: React.FC = () => {
-  const navigate = useNavigate();
-  const { refreshShop, shop } = useShopContext();
-  const [step, setStep] = useState(() => {
-    const saved = Number(localStorage.getItem('threadzw_onboarding_step') || 1);
-    return Number.isFinite(saved) && saved >= 1 && saved <= TOTAL_STEPS ? saved : 1;
-  });
-  const [category, setCategory] = useState(localStorage.getItem('threadzw_onboarding_category') || 'Clothing');
-  const [city, setCity] = useState(localStorage.getItem('threadzw_onboarding_city') || '');
-  const [otherCity, setOtherCity] = useState('');
-  const [shopName, setShopName] = useState(localStorage.getItem('threadzw_onboarding_shop_name') || '');
-  const [shopHandle, setShopHandle] = useState(localStorage.getItem('threadzw_onboarding_handle') || '');
-  const [handleTouched, setHandleTouched] = useState(Boolean(localStorage.getItem('threadzw_onboarding_handle')));
-  const [handleStatus, setHandleStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState('');
-  const [phone, setPhone] = useState(localStorage.getItem('threadzw_onboarding_phone') || '+263 ');
-  const [ownerName, setOwnerName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [createdShopId, setCreatedShopId] = useState(localStorage.getItem('threadzw_onboarding_shop_id') || '');
-  const [shopSlug, setShopSlug] = useState(localStorage.getItem('threadzw_onboarding_shop_slug') || '');
-  const [copied, setCopied] = useState(false);
-
-  const slug = useMemo(() => (shopHandle || shopName).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), [shopName, shopHandle]);
-
-  useEffect(() => {
-    if (!handleTouched) setShopHandle(shopName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-  }, [shopName, handleTouched]);
-
-  useEffect(() => {
-    const candidate = slug;
-    if (candidate.length < 3) { setHandleStatus('idle'); return; }
-    setHandleStatus('checking');
-    const timer = window.setTimeout(async () => {
-      try {
-        const { data, error: rpcError } = await supabase.rpc('is_shop_slug_available', { p_slug: candidate });
-        if (rpcError) throw rpcError;
-        setHandleStatus(data ? 'available' : 'taken');
-      } catch {
-        setHandleStatus('error');
-      }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [slug]);
-  const selectedCity = city === 'Other' ? otherCity.trim() : city;
-  const phoneDigits = phone.replace(/\D/g, '').replace(/^263/, '');
-  const validPhone = phoneDigits.length >= 8 && phoneDigits.length <= 9;
-  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const validPassword = password.length >= 6;
-  const shopUrl = shopSlug ? `${window.location.origin}/${shopSlug}` : '';
-
-  useEffect(() => { localStorage.setItem('threadzw_onboarding_step', String(step)); }, [step]);
-  useEffect(() => {
-    localStorage.setItem('threadzw_onboarding_category', category);
-    localStorage.setItem('threadzw_onboarding_city', city);
-    localStorage.setItem('threadzw_onboarding_shop_name', shopName);
-    localStorage.setItem('threadzw_onboarding_handle', shopHandle);
-    localStorage.setItem('threadzw_onboarding_phone', phone);
-  }, [category, city, shopName, shopHandle, phone]);
-
-  const go = (next: number) => { setError(''); setStep(Math.max(1, Math.min(TOTAL_STEPS, next))); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const formatPhone = (value: string) => {
-    const digits = value.replace(/\D/g, '').replace(/^263/, '').slice(0, 9);
-    setPhone('+263 ' + [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 9)].filter(Boolean).join(' '));
-  };
-
-  const createAccountAndShop = async () => {
-    if (!ownerName.trim()) return setError('Enter your name to continue.');
-    if (!validEmail) return setError('Enter a valid email address.');
-    if (!validPassword) return setError('Use a password with at least 6 characters.');
-    if (shopName.trim().length < 2) return setError('Enter a shop name with at least 2 characters.');
-    if (!selectedCity) return setError('Choose your city or enter it under Other.');
-    if (!validPhone) return setError('Enter a valid Zimbabwe WhatsApp number.');
-    setLoading(true); setError('');
-    try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(), password,
-        options: { data: { full_name: ownerName.trim(), phone_number: phone.trim() } },
-      });
-      const alreadyRegistered = signUpError?.message?.toLowerCase().includes('already registered') ||
-        signUpError?.message?.toLowerCase().includes('already exists') ||
-        (!!data.user && !data.session && Array.isArray(data.user.identities) && data.user.identities.length === 0);
-      if (alreadyRegistered) throw new Error('An account with this email already exists. Sign in instead.');
-      if (signUpError) throw signUpError;
-      if (!data.session || !data.user) throw new Error('Your account was created, but email confirmation is required. Confirm your email, then sign in to finish creating your shop.');
-      let logoUrl: string | null = null;
-      if (avatarFile) {
-        logoUrl = await uploadImage({ supabase, file: avatarFile, bucket: 'shop-avatars', folder: 'shop-avatar', userId: data.user.id });
-      }
-      const shopCategory = category === 'Clothing' ? 'clothing' : 'general';
-      const { data: newShopId, error: shopError } = await supabase.rpc('create_shop_from_onboarding', {
-        p_shop: {
-          name: shopName.trim(), slug: slug || `shop-${Date.now().toString(36)}`,
-          description: `${shopName.trim()} storefront on ThreadZW.`, bio: null,
-          whatsapp_number: phone.trim(), city: selectedCity, page_type: shopCategory,
-          categories: [category], logo_url: logoUrl,
-        },
-      });
-      if (shopError) throw shopError;
-      if (!newShopId) throw new Error('Your account was created, but the shop was not returned by the server. Please sign in and try again.');
-      setCreatedShopId(String(newShopId));
-      const { data: savedShop } = await supabase.from('shops').select('slug').eq('id', newShopId).maybeSingle();
-      const savedSlug = savedShop?.slug || slug;
-      setShopSlug(savedSlug);
-      localStorage.setItem('threadzw_onboarding_shop_id', String(newShopId));
-      localStorage.setItem('threadzw_onboarding_shop_slug', savedSlug);
-      localStorage.setItem('threadzw_onboarding_completed', 'true');
-      localStorage.setItem('threadzw_logged_in', 'true');
-      localStorage.setItem('supabase_logged_in_user_id', data.user.id);
-      await refreshShop();
-      toast.success('Your shop has been created and your 3-day unlimited trial has started.');
-      go(4);
-    } catch (e: any) {
-      setError(e?.message || 'We could not create your account and shop. Please try again.');
-    } finally { setLoading(false); }
-  };
-
-  const signInWithGoogle = async () => {
-    setLoading(true); setError('');
-    try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
-      });
-      if (authError) throw authError;
-    } catch (e: any) { setError(e?.message || 'Google sign-in is unavailable right now.'); setLoading(false); }
-  };
-
-  const copyLink = async () => {
-    if (!shopUrl) return;
-    try { await navigator.clipboard.writeText(shopUrl); setCopied(true); toast.success('Shop link copied.'); }
-    catch { toast.error('Could not copy the link. You can select and copy it manually.'); }
-  };
-
-  const renderError = error ? <div role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle size={18} className="shrink-0" /><span>{error}</span></div> : null;
-
-  const renderStep = () => {
-    if (step === 1) return <>
-      <section className="relative -mx-5 -mt-5 mb-6 overflow-hidden rounded-b-[1.75rem] bg-[#24233D] px-5 pb-6 pt-5 text-white">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border-[28px] border-white/[0.05]"/>
-        <div className="pointer-events-none absolute -right-4 bottom-0 h-28 w-28 rounded-full bg-[#B9F329]/10 blur-2xl"/>
-        <div className="relative">
-          <div className="mb-5 flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#B9F329] text-sm font-black text-[#24233D]">T</span><span className="text-sm font-black tracking-tight">ThreadZW</span><span className="ml-auto rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-bold tracking-wide text-white/70">MADE FOR ZIM SELLERS</span></div>
-          <div className="grid grid-cols-[1fr_100px] items-end gap-3">
-            <div><p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.22em] text-[#B9F329]">Your business, online</p><h1 className="max-w-[260px] text-[2.45rem] font-black leading-[.98] tracking-[-.065em]">Make your<br/>brand <span className="text-[#B9F329]">stand out.</span></h1><p className="mt-3 max-w-[250px] text-xs leading-5 text-white/70">A beautiful storefront. Products in one place. Orders straight to WhatsApp.</p></div>
-            <div className="relative h-[132px] overflow-hidden rounded-2xl border border-white/10 bg-white/10"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=500&q=80" alt="Fashion clothing on display" className="h-full w-full object-cover"/><span className="absolute bottom-2 left-2 rounded-lg bg-[#B9F329] px-2 py-1 text-[9px] font-black uppercase tracking-wide text-[#24233D]">Your label</span></div>
-          </div>
-          <div className="mt-5 flex items-center gap-2 text-[10px] font-semibold text-white/75"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10"><Store size={12}/></span> Your own shop link <span className="mx-1 h-1 w-1 rounded-full bg-[#B9F329]"/><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10"><MessageCircle size={12}/></span> WhatsApp orders</div>
-        </div>
-      </section>
-      <div className="mb-5"><h2 className="text-[1.65rem] font-black leading-tight tracking-[-.055em]">Let’s get you set up.</h2><p className="mt-1.5 text-sm leading-5 text-[#777687]">Create your seller account to start building your shop.</p></div>
-      <div className="mt-6 space-y-4">
-        <Field label="Your name" value={ownerName} onChange={e => setOwnerName(e.target.value)} placeholder="Your name" autoComplete="name" />
-        <Field label="Email address" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
-        <label className="block space-y-1.5"><span className="text-xs font-semibold text-zinc-800">Password</span><div className="relative"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="At least 6 characters" className="h-12 w-full rounded-xl border border-zinc-200 px-3 pr-12 text-sm outline-none focus:border-lime-500" /><button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-2 top-2 rounded-lg p-2 text-zinc-500">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-        {renderError}
-        <Button onClick={() => { setError(''); if (!ownerName.trim() || !validEmail || !validPassword) { setError('Enter your name, a valid email, and a password of at least 6 characters.'); return; } go(2); }}>Continue with email <ArrowRight size={16} /></Button>
-        <div className="flex items-center gap-3 text-xs text-zinc-400"><span className="h-px flex-1 bg-zinc-200" />or<span className="h-px flex-1 bg-zinc-200" /></div>
-        <Button secondary onClick={signInWithGoogle} disabled={loading}><span className="font-bold text-blue-600">G</span> Continue with Google</Button>
-        <p className="text-center text-xs text-zinc-500">Already have an account? <button onClick={() => navigate('/login')} className="font-bold text-zinc-900 underline">Sign in</button></p>
-      </div>
-    </>;
-    if (step === 2) return <>
-      <h1 className="text-[1.9rem] font-black tracking-[-.055em]">Getting started</h1>
-      <p className="mt-2 text-sm leading-6 text-[#777687]">What do you sell? Choose the category that best describes your shop.</p>
-      <div className="mt-5 grid grid-cols-2 gap-3">{CATEGORIES.map(item => <button key={item.name} type="button" onClick={() => setCategory(item.name)} aria-pressed={category === item.name} className={`group relative min-h-44 overflow-hidden rounded-2xl border text-left transition ${category === item.name ? 'border-[#C6FF00] ring-2 ring-[#C6FF00]' : 'border-zinc-200'}`}><img src={item.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"/><div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/5"/><span className={`absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full ${category === item.name ? 'bg-[#C6FF00] text-zinc-950' : 'border border-white/70 bg-black/20 text-transparent'}`}><Check size={14}/></span><span className="absolute inset-x-3 bottom-3 text-white"><span className="block text-base font-extrabold">{item.name}</span><span className="mt-0.5 block text-[11px] leading-4 text-white/80">{item.hint}</span></span></button>)}</div>
-      <div className="mt-6"><label className="block space-y-2"><span className="text-xs font-semibold">City</span><select value={city} onChange={e => setCity(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm"><option value="">Choose your city</option>{CITIES.map(c => <option key={c}>{c}</option>)}</select></label>{city === 'Other' && <div className="mt-3"><Field label="Your city or town" value={otherCity} onChange={e => setOtherCity(e.target.value)} placeholder="Enter city or town" /></div>}</div>
-      <p className="mt-4 text-xs text-zinc-500">You can update your shop details later in your dashboard.</p>
-    </>;
-    if (step === 3) return <>
-      <h1 className="text-3xl font-extrabold tracking-tight">Create your shop</h1><p className="mt-2 text-sm leading-6 text-[#777687]">Add the details customers will use to recognise your shop and contact you.</p>
-      <div className="mt-5 space-y-4"><div className="flex flex-col items-center rounded-2xl border border-dashed border-zinc-300 bg-white p-5"><input id="threadzw-shop-avatar" type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => { const file = e.target.files?.[0]; if (!file) return; if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { setError('Choose a JPG, PNG or WebP image.'); return; } if (file.size > 5 * 1024 * 1024) { setError('Choose an image smaller than 5MB.'); return; } setAvatarFile(file); setAvatarPreview(URL.createObjectURL(file)); setError(''); }} /><label htmlFor="threadzw-shop-avatar" className="group flex cursor-pointer flex-col items-center gap-2"><span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-zinc-100 text-zinc-500">{avatarPreview ? <img src={avatarPreview} alt="Shop logo preview" className="h-full w-full object-cover"/> : <Camera size={25}/>}</span><span className="text-sm font-bold">{avatarFile ? 'Change shop photo' : 'Add shop photo'}</span><span className="text-xs text-zinc-500">Optional · JPG, PNG or WebP · Max 5MB</span></label></div><Field label="Shop name" value={shopName} onChange={e => setShopName(e.target.value)} placeholder="Your shop name" autoComplete="organization" maxLength={60}/><Field label="WhatsApp order number" value={phone} onChange={e => formatPhone(e.target.value)} placeholder="+263 77 123 4567" inputMode="tel" type="tel" autoComplete="tel"/>
-      <div className="space-y-3"><Field label="Shop username / handle" value={shopHandle} onChange={e => { setHandleTouched(true); setShopHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-')); }} placeholder="your-shop-name" autoComplete="off" maxLength={40}/><div className="flex items-center gap-2 text-xs">{handleStatus === 'checking' && <><Loader2 size={13} className="animate-spin"/><span className="text-zinc-500">Checking availability…</span></>}{handleStatus === 'available' && <><Check size={13} className="text-emerald-600"/><span className="text-emerald-700">This username is available</span></>}{handleStatus === 'taken' && <><AlertCircle size={13} className="text-red-600"/><span className="text-red-700">This username is already taken</span></>}{handleStatus === 'error' && <span className="text-zinc-500">Availability check unavailable; we’ll confirm when saving.</span>}{handleStatus === 'idle' && <span className="text-zinc-500">Use at least 3 letters or numbers.</span>}</div><div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"><p className="text-[11px] font-semibold text-zinc-500">YOUR STOREFRONT LINK</p><p className="mt-1 break-all text-sm font-semibold">{slug ? `${window.location.origin}/${slug}` : 'Your link will be based on your username'}</p><p className="mt-1 text-xs text-zinc-500">Your final link is confirmed after your shop is saved.</p></div></div></div>
-      {renderError}
-    </>;
-    if (step === 4) return <>
-      <section className="relative -mx-5 -mt-6 mb-5 min-h-[250px] overflow-hidden bg-zinc-950 text-white">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85" alt="Fashion boutique shopping" className="absolute inset-0 h-full w-full object-cover opacity-65"/>
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5"/>
-        <div className="relative flex min-h-[250px] flex-col justify-end p-5"><span className="mb-3 w-fit rounded-full bg-[#C6FF00] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-zinc-950">3 days on us</span><h1 className="max-w-xs text-3xl font-black leading-tight">Your shop. Your style. Your next sale.</h1><p className="mt-2 max-w-sm text-sm leading-5 text-white/85">Explore everything ThreadZW can do for your business.</p></div>
-      </section>
-      <h2 className="text-xl font-extrabold tracking-tight">Your free trial starts now</h2><p className="mt-1 text-sm text-zinc-500">No payment required to get started.</p>
-      <div className="mt-4 space-y-3">{[{title:'Your own storefront',desc:'A shareable shop link for your brand',icon:<Store size={19}/>},{title:'Unlimited products',desc:'Add photos, prices, sizes and stock during your trial',icon:<ShoppingBag size={19}/>},{title:'WhatsApp enquiries',desc:'Let customers contact you directly',icon:<MessageCircle size={19}/>}].map(item => <div key={item.title} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FBD0] text-zinc-900">{item.icon}</span><span><span className="block text-sm font-bold">{item.title}</span><span className="mt-0.5 block text-xs leading-4 text-zinc-500">{item.desc}</span></span><Check size={17} className="ml-auto shrink-0 text-lime-700"/></div>)}</div>
-      <div className="mt-4 rounded-2xl bg-zinc-100 p-4"><p className="text-sm font-bold">After your 3-day trial</p><p className="mt-1 text-sm leading-5 text-zinc-600">ThreadZW Pro is $1.59/month. Your storefront remains viewable, while editing is paused until payment is verified.</p></div>
-      {renderError}
-    </>;
-    if (step === 5) return <>
-      <h1 className="text-3xl font-extrabold tracking-tight">Add your products</h1><p className="mt-2 text-sm leading-6 text-[#777687]">Your shop is created. Add products with photos, prices, and stock using ThreadZW’s product editor.</p>
-      <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-4"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-lime-100"><ShoppingBag size={20}/></div><div className="flex-1"><p className="font-bold">Product details and photos</p><p className="mt-1 text-xs text-zinc-500">Use the existing product editor to save and publish products.</p></div></div><div className="mt-4"><Button onClick={() => { localStorage.setItem('threadzw_onboarding_return_to_ready', 'true'); navigate('/add-product'); }}>Open product editor <ArrowRight size={16}/></Button></div></div>
-      <p className="mt-4 text-xs leading-5 text-zinc-500">You can also add products later from your dashboard. Product setup is optional for now.</p>
-    </>;
-    const realUrl = shopUrl || (shop?.slug ? `${window.location.origin}/${shop.slug}` : '');
-    return <>
-      <h1 className="text-2xl font-extrabold tracking-tight">Preview your storefront</h1>
-      <p className="mt-1 text-sm text-zinc-500">This is how customers can recognise and contact your shop.</p>
-      <div className="mt-4 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
-        <div className="relative h-28 bg-zinc-900"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80" alt="" className="h-full w-full object-cover opacity-65"/><div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"/></div>
-        <div className="px-4 pb-4"><div className="-mt-8 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-zinc-100 text-zinc-600">{avatarPreview ? <img src={avatarPreview} alt="" className="h-full w-full object-cover"/> : <Store size={25}/>}</div><h2 className="mt-2 text-lg font-extrabold">{shopName || shop?.name || 'Your shop name'}</h2><p className="text-xs text-zinc-500">@{shopSlug || slug || 'your-shop'} · {selectedCity || shop?.city || 'Zimbabwe'}</p><span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#F0FBD0] px-3 py-2 text-xs font-bold"><MessageCircle size={14}/> WhatsApp enquiries</span><div className="mt-4 grid grid-cols-2 gap-2"><div className="h-20 rounded-xl bg-zinc-100 p-3"><Shirt size={17} className="text-zinc-400"/><p className="mt-2 text-[10px] text-zinc-500">Your products appear here</p></div><div className="h-20 rounded-xl bg-zinc-100 p-3"><ShoppingBag size={17} className="text-zinc-400"/><p className="mt-2 text-[10px] text-zinc-500">Add products to get started</p></div></div></div>
-      </div>
-      <div className="mx-auto mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-lime-100 text-lime-700"><Check size={28}/></div>
-      <h1 className="mt-3 text-center text-2xl font-extrabold tracking-tight">Your shop is ready!</h1>
-      <p className="mt-2 text-center text-sm text-zinc-500">Share your storefront and invite customers to browse products and contact you on WhatsApp.</p>
-      {realUrl ? <div className="mt-5 rounded-xl border border-zinc-200 p-3"><p className="break-all text-sm font-semibold">{realUrl}</p><div className="mt-3 grid grid-cols-2 gap-2"><Button secondary onClick={copyLink}><Copy size={15}/>{copied ? 'Copied' : 'Copy link'}</Button><Button secondary onClick={() => window.open(realUrl, '_blank', 'noopener,noreferrer')}><ExternalLink size={15}/>Visit shop</Button></div><Button onClick={() => { const message = encodeURIComponent(`Check out my ThreadZW shop: ${realUrl}`); window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer'); }}><MessageCircle size={16}/>Share on WhatsApp</Button></div> : <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Your shop link is not available yet. Please open your dashboard to confirm your shop was saved.</div>}
-      <div className="mt-4"><Button onClick={() => { localStorage.removeItem('threadzw_onboarding_step'); localStorage.removeItem('threadzw_onboarding_return_to_ready'); navigate('/dashboard', { replace: true }); }}>Go to dashboard <ArrowRight size={16}/></Button></div>
-    </>;
-  };
-
-  const next = async () => {
-    setError('');
-    if (step === 2 && (!selectedCity || (city === 'Other' && !otherCity.trim()))) { setError('Choose or enter your city to continue.'); return; }
-    if (step === 3) {
-      if (shopHandle.trim().length < 3) { setError('Choose a username with at least 3 characters.'); return; }
-      if (handleStatus === 'taken') { setError('That shop username is already taken. Try another one.'); return; }
-      await createAccountAndShop(); return;
-    }
-    if (step === 4) { go(5); return; }
-    if (step === 5) { go(6); return; }
-    if (step < TOTAL_STEPS) go(step + 1);
-  };
-
-  return <div className="fixed inset-0 z-[45] overflow-y-auto bg-[#F6F5F0] font-sans text-[#191925]">
-    <div className="mx-auto flex min-h-full w-full max-w-md flex-col overflow-hidden bg-[#F6F5F0] sm:my-4 sm:min-h-[calc(100%-2rem)] sm:rounded-[2rem] sm:border sm:border-black/[0.06] sm:shadow-[0_24px_90px_rgba(31,30,50,0.10)]">
-      <div className="h-1.5 w-full bg-[#E6E4DD]" aria-label={`Step ${step} of ${TOTAL_STEPS}`}><div className="h-full rounded-r-full bg-[#B9F329] transition-[width] duration-300" style={{width:`${(step / TOTAL_STEPS) * 100}%`}}/></div>
-      <header className="sticky top-0 z-10 border-b border-black/[0.05] bg-[#F6F5F0]/95 px-5 pb-3 pt-4 backdrop-blur-xl">
-        <div className="flex items-center justify-between"><button type="button" onClick={() => step > 1 ? go(step - 1) : navigate('/')} aria-label="Go back" className="flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.07] bg-white transition hover:bg-zinc-50"><ArrowLeft size={17}/></button><span className="text-[17px] font-black tracking-[-0.06em]">Thread<span className="text-[#719600]">ZW</span><span className="ml-2 rounded-full bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-zinc-500">Seller setup</span></span><span className="text-[11px] font-bold tabular-nums text-zinc-500">{String(step).padStart(2,'0')} <span className="text-zinc-300">/</span> {String(TOTAL_STEPS).padStart(2,'0')}</span></div>
-      </header>
-      <main className="flex flex-1 flex-col px-5 pb-7 pt-5">
-        <AnimatePresence mode="wait"><motion.div key={step} initial={{opacity:0,x:12}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-12}} transition={{duration:.16}} className="flex flex-1 flex-col">
-          <div className="flex-1">{renderStep()}</div>
-          {step !== 1 && step !== 6 && <div className="mt-5">{renderError}</div>}
-          {step !== 1 && step !== 6 && <div className="mt-5"><Button onClick={next} disabled={loading}>{loading ? <Loader2 size={17} className="animate-spin"/> : null}{step === 3 ? 'Create shop' : step === 4 ? 'Continue with trial' : 'Continue'} <ArrowRight size={16}/></Button></div>}
-          {step === 5 && <button type="button" onClick={() => go(6)} className="mt-3 min-h-10 text-sm font-medium text-zinc-500 underline">I’ll do this later</button>}
-          {step === 6 && <div className="mt-auto pt-5"><Button onClick={() => { localStorage.removeItem('threadzw_onboarding_step'); navigate('/dashboard', {replace:true}); }}>Go to dashboard <ArrowRight size={16}/></Button></div>}
-        </motion.div></AnimatePresence>
-      </main>
-    </div>
-  </div>;
+ const render=()=>{
+  if(step===1)return <div className="flex min-h-[calc(100dvh-190px)] flex-col justify-center"><div className="relative mx-auto mb-8 flex h-[300px] w-full max-w-[340px] items-center justify-center"><div className="absolute h-64 w-64 rounded-full bg-[#A9CF8E]/35 blur-3xl"/><div className="relative h-[280px] w-[170px] rotate-[-5deg] rounded-[34px] border-[7px] border-[#151515] bg-[#111] p-2 shadow-[0_25px_55px_rgba(0,0,0,.18)]"><div className="h-full overflow-hidden rounded-[25px] bg-white"><div className="h-7 bg-[#5E9E48]"/><img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=85" alt="Clothing storefront" className="h-[120px] w-full object-cover"/><div className="px-3 py-3"><div className="h-2 w-16 rounded-full bg-[#111]"/><div className="mt-2 grid grid-cols-2 gap-2"><div className="h-14 rounded-lg bg-[#F1F1F1]"/><div className="h-14 rounded-lg bg-[#F1F1F1]"/></div><div className="mt-3 h-7 rounded-full bg-[#111]"/></div></div><div className="absolute -right-5 top-12 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg"><ShoppingBag size={19}/></div><div className="absolute -bottom-3 -left-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-lg"><MessageCircle size={19}/></div></div></div><div className="text-center"><h1 className="text-[30px] font-medium leading-[1.08] tracking-[-.045em] text-[#111]">Your drip shop,<br/>online in 2 minutes</h1><p className="mx-auto mt-3 max-w-[290px] text-[14px] leading-6 text-[#858585]">A clean storefront for your clothes, sneakers and accessories. Orders go straight to WhatsApp.</p></div></div>;
+  if(step===2)return <><h1 className="threadzw-qa-title">What do you sell?</h1><p className="threadzw-qa-subtitle">Choose the closest match for your shop.</p><div className="mt-7 space-y-3">{categories.map(o=><Option key={o.label} label={o.label} sub={o.sub} icon={o.icon} selected={answers.category===o.label} onClick={()=>update({category:o.label})}/>)}</div></>;
+  if(step===3)return <><h1 className="threadzw-qa-title">Where do you sell now?</h1><p className="threadzw-qa-subtitle">Select all the places customers find you.</p><div className="mt-7 space-y-3">{channels.map(o=><Option key={o.label} label={o.label} icon={o.icon} selected={answers.sellingChannels.includes(o.label)} onClick={()=>toggle('sellingChannels',o.label)}/>)}</div></>;
+  if(step===4)return <><h1 className="threadzw-qa-title">How many items do you have?</h1><p className="threadzw-qa-subtitle">A rough estimate is perfect.</p><div className="mt-7 space-y-3">{ranges.map(v=><Option key={v} label={v} selected={answers.inventoryRange===v} onClick={()=>update({inventoryRange:v})}/>)}</div></>;
+  if(step===5)return <div className="flex min-h-[55vh] flex-col justify-center"><h1 className="threadzw-qa-title text-center">Stop answering<br/>“price?” in your DMs.</h1><p className="threadzw-qa-subtitle text-center">Give every item a home customers can browse anytime.</p><div className="mt-8 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-white p-3 shadow-sm"><div className="mb-3 flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#E78C8C]"/><span className="text-[10px] text-[#999]">DMs</span></div><div className="space-y-2"><div className="ml-auto max-w-[90%] rounded-xl rounded-br-sm bg-[#F1F1F1] p-2 text-[10px]">How much?</div><div className="max-w-[90%] rounded-xl rounded-bl-sm bg-[#E9F3E3] p-2 text-[10px]">Which one?</div><div className="ml-auto max-w-[90%] rounded-xl rounded-br-sm bg-[#F1F1F1] p-2 text-[10px]">Price please</div></div><p className="mt-3 text-center text-[11px] text-[#888]">The messy chat</p></div><div className="rounded-2xl bg-white p-3 shadow-sm"><div className="mb-3 flex items-center gap-1.5"><Store size={13} className="text-[#5E9E48]"/><span className="text-[10px] text-[#777]">Your store</span></div><img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=400&q=80" alt="Online clothing store" className="h-14 w-full rounded-xl object-cover"/><div className="mt-2 h-2 w-3/4 rounded-full bg-[#222]"/><div className="mt-2 grid grid-cols-2 gap-1.5"><div className="h-10 rounded-lg bg-[#F1F1F1]"/><div className="h-10 rounded-lg bg-[#F1F1F1]"/></div><div className="mt-2 flex items-center justify-center gap-1 rounded-full bg-[#111] py-2 text-[9px] text-white"><MessageCircle size={10}/> Order on WhatsApp</div><p className="mt-3 text-center text-[11px] text-[#888]">A clean storefront</p></div></div></div>;
+  if(step===6)return <><h1 className="threadzw-qa-title">What’s stopping you from selling more?</h1><p className="threadzw-qa-subtitle">What feels like the biggest headache right now?</p><div className="mt-7 space-y-3">{blockers.map(v=><Option key={v} label={v} selected={answers.sellingBlocker===v} onClick={()=>update({sellingBlocker:v})}/>)}</div></>;
+  if(step===7)return <><h1 className="threadzw-qa-title">How do customers pay?</h1><p className="threadzw-qa-subtitle">Choose every payment method you accept.</p><div className="mt-7 space-y-3">{payments.map(o=><Option key={o.label} label={o.label} icon={o.icon} selected={answers.paymentMethods.includes(o.label)} onClick={()=>toggle('paymentMethods',o.label)}/>)}</div></>;
+  if(step===8)return <><h1 className="threadzw-qa-title">How do you deliver?</h1><p className="threadzw-qa-subtitle">Select all the ways customers can get their order.</p><div className="mt-7 space-y-3">{deliveries.map(o=><Option key={o.label} label={o.label} icon={o.icon} selected={answers.deliveryMethods.includes(o.label)} onClick={()=>toggle('deliveryMethods',o.label)}/>)}</div></>;
+  if(step===9)return <><h1 className="threadzw-qa-title">Where did you hear about us?</h1><p className="threadzw-qa-subtitle">We’d love to know how you found ThreadZW.</p><div className="mt-7 space-y-3">{sources.map(o=><Option key={o.label} label={o.label} icon={o.icon} selected={answers.discoverySource===o.label} onClick={()=>update({discoverySource:o.label})}/>)}</div></>;
+  if(step===10)return <><h1 className="threadzw-qa-title">Name your shop.</h1><p className="threadzw-qa-subtitle">This is how customers will recognise your brand.</p><div className="mt-8 space-y-5"><Field label="Shop name" value={answers.shopName} onChange={e=>update({shopName:e.target.value})} placeholder="e.g. Drip District" maxLength={60}/><Field label="Your store link" value={answers.slug} onChange={e=>{setSlugEdited(true);update({slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'').replace(/-+/g,'-')});}} placeholder="drip-district" autoCapitalize="none" autoCorrect="off"/><div className="flex items-center gap-2 text-[12px]"><span className={slugStatus==='available'?'text-[#5E9E48]':slugStatus==='taken'?'text-red-500':'text-[#888]'}>{renderStatus}</span></div><div className="rounded-2xl bg-white px-4 py-3 text-[13px] text-[#777]"><span className="text-[11px] text-[#999]">YOUR LINK</span><p className="mt-1 break-all font-medium text-[#222]">{url||'your-shop.threadzw.com'}</p></div></div></>;
+  if(step===11)return <><h1 className="threadzw-qa-title">Your WhatsApp.</h1><p className="threadzw-qa-subtitle">Orders and customer messages will come straight to you.</p><div className="mt-8 space-y-5"><Field label="WhatsApp number" value={answers.whatsappNumber} onChange={e=>formatPhone(e.target.value)} type="tel" inputMode="tel" placeholder="+263 77 123 4567"/><Field label="Your city or town" value={answers.city} onChange={e=>update({city:e.target.value})} placeholder="e.g. Harare"/><p className="text-[12px] leading-5 text-[#929292]">Use the number customers should message to place an order.</p></div></>;
+  if(step===12)return <div className="flex min-h-[55vh] flex-col items-center justify-center text-center"><div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[28px] bg-[#EAF3E4] text-[#5E9E48]"><ShieldCheck size={38} strokeWidth={1.5}/></div><h1 className="threadzw-qa-title">Thank you for trusting us.</h1><p className="threadzw-qa-subtitle mt-3 max-w-[300px]">Your shop details stay yours. We use them to help customers find and contact your business.</p><div className="mt-7 w-full rounded-2xl bg-white p-5 text-left"><div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAF3E4] text-[#5E9E48]"><MessageCircle size={20}/></span><p className="text-[14px] font-semibold text-[#111]">Orders go straight to your WhatsApp</p></div></div></div>;
+  if(step===13)return <><h1 className="threadzw-qa-title">Get notified when someone orders.</h1><p className="threadzw-qa-subtitle">Know when a customer wants to buy, even when you’re away from ThreadZW.</p><div className="mt-8 space-y-3"><Option label="Allow notifications" sub="Get order alerts on this device" icon={Bell} selected={answers.notifications==='Allow'} onClick={()=>void requestPush('Allow')}/><Option label="Not now" sub="You can turn these on later" icon={X} selected={answers.notifications==='Not now'} onClick={()=>void requestPush('Not now')}/></div></>;
+  if(step===14)return <div className="flex min-h-[60vh] flex-col items-center justify-center text-center"><div className="relative mb-7 flex h-40 w-40 items-center justify-center rounded-full bg-white shadow-lg"><div className="absolute inset-3 rounded-full border-[5px] border-[#EAF1E6]"/><svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full -rotate-90"><circle cx="60" cy="60" r="52" fill="none" stroke="#78A95B" strokeWidth="5" strokeDasharray="327" strokeDashoffset={327-(327*percent/100)} strokeLinecap="round"/></svg><span className="text-[38px] font-semibold text-[#111] tabular-nums">{percent}%</span></div><h1 className="threadzw-qa-title">Getting your store ready.</h1><p className="threadzw-qa-subtitle mt-2">Putting the pieces in place for your shop.</p><div className="mt-7 w-full max-w-[300px] space-y-3 text-left">{['Store link','WhatsApp button','Categories','Order flow'].map((item,i)=><div key={item} className="flex items-center gap-3 rounded-xl bg-white px-4 py-3"><span className={'flex h-6 w-6 items-center justify-center rounded-full '+(i<checkedTasks?'bg-[#EAF3E4] text-[#5E9E48]':'bg-[#F3F3F3] text-[#B8B8B8]')}>{i<checkedTasks?<Check size={14}/>:<span className="h-1.5 w-1.5 rounded-full bg-current"/>}</span><span className="text-[13px] font-medium text-[#333]">{item}</span></div>)}</div></div>;
+  if(step===15)return <div className="flex flex-col items-center text-center"><div className="mb-5 flex h-16 w-16 items-center justify-center rounded-[22px] bg-[#EAF3E4] text-[#5E9E48]"><Check size={32}/></div><h1 className="threadzw-qa-title">Your store is ready!</h1><p className="threadzw-qa-subtitle mt-2">Here’s a first look at your ThreadZW shop.</p><div className="mt-7 w-full space-y-3 text-left"><div className="rounded-2xl bg-white p-4"><div className="flex items-center gap-2 text-[11px] text-[#999]"><Link2 size={14}/> STORE LINK</div><p className="mt-2 break-all text-[14px] font-semibold text-[#111]">{url}</p></div><div className="rounded-2xl bg-white p-4"><div className="flex items-center gap-2 text-[11px] text-[#999]"><MessageCircle size={14}/> WHATSAPP</div><p className="mt-2 text-[14px] font-semibold text-[#111]">{answers.whatsappNumber}</p></div><div className="grid grid-cols-2 gap-3"><div className="rounded-2xl bg-white p-4"><p className="text-[11px] text-[#999]">CATEGORY</p><p className="mt-2 text-[14px] font-semibold text-[#111]">{answers.category}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-[11px] text-[#999]">PAYMENT METHODS</p><p className="mt-2 text-[13px] font-semibold text-[#111]">{answers.paymentMethods.join(', ')}</p></div></div></div></div>;
+  return <><div className="mb-6 text-center"><h1 className="threadzw-qa-title">Save your progress.</h1><p className="threadzw-qa-subtitle mt-2">Create your seller account and your shop will be waiting for you.</p></div>{hasSession?<div className="rounded-2xl bg-white p-5"><p className="text-[13px] font-medium text-[#777]">Signed in as</p><p className="mt-1 text-[16px] font-semibold text-[#111]">{authEmail}</p><p className="mt-3 text-[12px] text-[#888]">Finish saving your shop to continue.</p></div>:<><button type="button" onClick={googleSignup} disabled={busy} className="flex h-[56px] w-full items-center justify-center gap-3 rounded-full border border-[#E8E8E8] bg-white text-[14px] font-semibold text-[#111] disabled:opacity-50"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F5F5F5] font-bold">G</span> Sign in with Google</button><div className="my-5 flex items-center gap-3 text-[11px] text-[#999]"><span className="h-px flex-1 bg-[#E7E7E7]"/>or use email<span className="h-px flex-1 bg-[#E7E7E7]"/></div><div className="space-y-3"><Field label="Email address" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/><Field label="Password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password"/></div></>}{error&&<div role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-[12px] text-red-700">{error}</div>}</>;
+ };
+ const isWelcome=step===1,loadingScreen=step===14;
+ return <div className="threadzw-qa-onboarding fixed inset-0 z-[60] overflow-y-auto bg-[#F4F4F4] text-[#111]"><div className="threadzw-qa-glow pointer-events-none absolute inset-x-0 top-0 h-[36vh]"/><div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[480px] flex-col px-5">
+  <header className="flex h-[68px] shrink-0 items-center justify-between"><button type="button" onClick={()=>step>1?move(step-1):navigate('/')} aria-label="Go back" className={'flex h-10 w-10 items-center justify-center rounded-full bg-white/80 '+(isWelcome?'invisible':'')}><ArrowLeft size={19}/></button><span className="text-[15px] font-semibold tracking-[-.04em]">ThreadZW</span><span className="w-10 text-right text-[11px] font-medium text-[#888]">{isWelcome||loadingScreen?'':step+'/16'}</span></header>
+  {!isWelcome&&<div className="h-[3px] w-full overflow-hidden rounded-full bg-[#E6E6E6]"><div className="h-full rounded-full bg-[#5E9E48] transition-all duration-300" style={{width:(step/16*100)+'%'}}/></div>}
+  <main className={'relative flex flex-1 flex-col pt-6 '+(isWelcome?'pt-0':'')+(loadingScreen?' pb-8':' pb-28')}><AnimatePresence mode="wait"><motion.div key={step} initial={{opacity:0,x:24}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-24}} transition={{duration:.22,ease:'easeOut'}} className="flex flex-1 flex-col">{render()}</motion.div></AnimatePresence></main>
+  {!loadingScreen&&<footer className="fixed bottom-0 left-1/2 z-[70] w-full max-w-[480px] -translate-x-1/2 px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3">{isWelcome&&<p className="mb-3 text-center text-[12px] text-[#858585]">Already have an account? <button onClick={()=>navigate('/login')} className="font-semibold text-[#111] underline underline-offset-2">Sign in</button></p>}{step===13&&<p className="mb-2 text-center text-[11px] text-[#888]">You can change this anytime in Settings.</p>}<button type="button" onClick={()=>void next()} disabled={!canContinue||busy} className="flex h-[56px] w-full items-center justify-center gap-2 rounded-full bg-[#111] text-[14px] font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-[#D8D8D8] disabled:text-[#999]">{busy?<Loader2 size={18} className="animate-spin"/>:null}{step===1?'Get Started':step===15?'Add your first product':step===16?(hasSession?'Finish setup':'Create my account'):'Continue'}{!busy&&<ArrowRight size={17}/>}</button>{step===16&&!hasSession&&<p className="mt-3 text-center text-[11px] text-[#929292]">By continuing, you agree to ThreadZW’s terms and privacy policy.</p>}</footer>}
+ </div></div>;
 };
