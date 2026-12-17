@@ -856,7 +856,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
   };
 
   const renderPolicyPage = (title: string, bodyText: string) => (
-    <div className="space-y-6 px-5 pb-16 text-left select-none bg-white min-h-screen pt-6">
+    <div className="tw-inner-page space-y-6 px-5 pb-16 text-left select-none bg-white min-h-screen pt-6">
       <div className="space-y-1">
         <span className="text-[10px] font-bold uppercase tracking-[0.1em] store-accent-text font-sans">Brand Policy</span>
         <h2 className="font-sans text-xl font-bold tracking-tight text-zinc-900">{title}</h2>
@@ -874,7 +874,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
   );
 
   const render404Page = () => (
-    <div className="py-24 text-center px-5 space-y-4 select-none bg-white min-h-screen">
+    <div className="tw-inner-page py-24 text-center px-5 space-y-4 select-none bg-white min-h-screen">
       <h3 className="font-sans text-5xl font-extrabold store-accent-text tracking-tighter leading-none">404</h3>
       <div className="space-y-1">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 font-sans">Page Not Found</span>
