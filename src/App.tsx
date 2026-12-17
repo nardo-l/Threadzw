@@ -424,8 +424,8 @@ function AppContent() {
             console.log("[ROUTER] Waiting for shop restoration before resolving onboarding route.");
             return;
           }
-          if (hasShop) {
-            console.log("[ROUTER] Existing merchant refreshed onboarding URL. Redirecting to dashboard.");
+          if (hasShop && shop?.onboarding_completed === true) {
+            console.log("[ROUTER] Completed merchant refreshed onboarding URL. Redirecting to dashboard.");
             setAppStage('dashboard');
             return;
           }
@@ -444,8 +444,8 @@ function AppContent() {
           return;
         }
 
-        if (hasShop) {
-          console.log("[ROUTER] User has shop on /login route. Transitioning to dashboard.");
+        if (hasShop && shop?.onboarding_completed === true) {
+          console.log("[ROUTER] Completed merchant has shop on /login route. Transitioning to dashboard.");
           setAppStage('dashboard');
         } else {
           console.log("[ROUTER] User has no shop on /login route. Transitioning to onboarding.");
@@ -491,8 +491,8 @@ function AppContent() {
       }
 
       console.log("[ROUTER] User is logged in and shop is done loading. Current stage:", appStageRef.current);
-      if (!hasShop) {
-        // If logged in but does not have a shop, protect from dashboard subpaths and redirect to onboarding!
+      if (!hasShop || shop?.onboarding_completed !== true) {
+        // Merchants without completed seller setup continue through onboarding.
         console.log("[ROUTER] User is logged in on protected route but has no shop. Transitioning to onboarding.");
         setAppStage('onboarding');
         return;
