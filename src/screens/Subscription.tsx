@@ -1,10 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Clock, ExternalLink, Loader2, RefreshCw, Shirt } from 'lucide-react';
+import { ArrowLeft, Check, Clock, ExternalLink, Loader2, RefreshCw, Shirt, ReceiptText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../hooks/useShop';
 import { toast } from 'sonner';
 import { subscriptionClient, THREADZW_NARDOPAY_MONTHLY_LINK, THREADZW_PREMIUM_PRICE, SubscriptionStatusResponse } from '../services/subscriptionClient';
+
+const is2090OrLater = (value?: string | null) => {
+  if (!value) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.getUTCFullYear() >= 2090;
+};
+
+const paymentMethod = (provider?: string | null) => {
+  const value = String(provider || 'manual').toLowerCase();
+  if (value.includes('ecocash')) return 'EcoCash';
+  if (value.includes('cash')) return 'Cash';
+  return 'Manual';
+};
 
 export const Subscription: React.FC = () => {
   const navigate = useNavigate();
@@ -15,7 +28,7 @@ export const Subscription: React.FC = () => {
   const [paying, setPaying] = useState(false);
 
   const loadStatus = async () => {
-    if (!user || !shop?.id) return;
+    if (!user || !shop?.id) { setLoading(false); return; }
     setLoading(true);
     try { setStatus(await subscriptionClient.getStatus(shop.id)); }
     catch (error: any) { console.warn('[SUBSCRIPTION] status:', error?.message); }
@@ -23,6 +36,11 @@ export const Subscription: React.FC = () => {
   };
 
   useEffect(() => { if (user && shop?.id) loadStatus(); }, [user?.id, shop?.id]);
+
+  const lifetime = shop?.founding_member === true
+    || status?.lifetime === true
+    || is2090OrLater(shop?.subscription_ends_at)
+    || is2090OrLater(status?.currentPeriodEnd);
 
   const pro = status ? status.plan === 'premium' : shop?.plan === 'premium' || shop?.plan === 'pro';
   const pending = status?.paymentVerificationStatus === 'pending' || status?.status === 'pending' || shop?.account_status === 'pending_payment';
@@ -33,13 +51,41 @@ export const Subscription: React.FC = () => {
   const startPayment = () => {
     if (!shop?.id) return toast.error('Shop details could not be loaded.');
     setPaying(true);
-    // Use the merchant's current fixed NardoPay subscription link. Configure its post-payment redirect to /subscription/success.
     window.location.assign(THREADZW_NARDOPAY_MONTHLY_LINK);
   };
 
   const refresh = async () => { await refreshShop(); await loadStatus(); };
 
   if (loading || shopLoading) return <div className="min-h-screen flex items-center justify-center bg-[#F8F9FA]"><Loader2 className="animate-spin" /></div>;
+
+  if (lifetime) {
+    const receipt = status?.lifetimePayment;
+    const paidAt = receipt?.paidAt ? new Date(receipt.paidAt) : null;
+    const paidDate = paidAt && Number.isFinite(paidAt.getTime())
+      ? paidAt.toLocaleDateString('en-ZW', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '—';
+    return (
+      <div className="min-h-screen bg-[#F8F9FA] p-4 sm:p-8 font-sans">
+        <div className="w-full max-w-xl mx-auto">
+          <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-xs font-bold text-zinc-600 mb-6"><ArrowLeft size={16} /> Back to Dashboard</button>
+          <div className="bg-white border border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-2 text-emerald-700 text-[10px] font-black uppercase tracking-wider"><ReceiptText size={15} /> Payment receipt</div>
+            <h1 className="mt-3 text-2xl font-black text-zinc-950">ThreadZW Pro · Founding Member</h1>
+            <div className="mt-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Lifetime</div>
+            <div className="mt-6 divide-y divide-zinc-100">
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Plan</span><span className="text-right font-semibold text-zinc-900">ThreadZW Pro · Founding Member</span></div>
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Access</span><span className="font-semibold text-zinc-900">Lifetime</span></div>
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Amount paid</span><span className="font-semibold text-zinc-900">$10 USD</span></div>
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Date paid</span><span className="text-right font-semibold text-zinc-900">{paidDate}</span></div>
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Payment method</span><span className="font-semibold text-zinc-900">{paymentMethod(receipt?.provider)}</span></div>
+              <div className="flex justify-between gap-4 py-4 text-sm"><span className="text-zinc-500">Reference</span><span className="max-w-[65%] break-all text-right font-semibold text-zinc-900">{receipt?.reference || '—'}</span></div>
+            </div>
+            <div className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">Your founding membership is active. Paid once, never expires.</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] p-4 sm:p-8 font-sans">
