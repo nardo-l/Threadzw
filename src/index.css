@@ -1589,3 +1589,6 @@ select:-webkit-autofill {
     padding: 0 48px;
   }
 }
+
+.storefront-root .tw-product-back-row { min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #FFFFFF; }
+.storefront-root .tw-product-back-row button { min-height: 40px !important; padding: 0 8px !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #FFFFFF !important; border: 0 !important; color: #111111 !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: .1em !important; }
