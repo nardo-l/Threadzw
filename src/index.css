@@ -1630,7 +1630,7 @@ select:-webkit-autofill {
   overflow: hidden;
   color: #FFFFFF;
   font-family: 'Inter', sans-serif;
-  font-size: clamp(30px, 10.25vw, 40px);
+  font-size: 40px;
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: .01em;
@@ -1707,13 +1707,10 @@ select:-webkit-autofill {
   gap: 22px 12px;
   padding: 0 20px;
 }
+.storefront-root .tw-storefront-home .tw-hero-copy h1.is-long { font-size: 34px; }
+.storefront-root .tw-storefront-home .tw-hero-copy h1.is-extra-long { font-size: 28px; }
 @media (max-width: 374px) {
-  .storefront-root .tw-storefront-home .tw-hero-copy h1 {
-    font-size: 36px;
-  }
-  .storefront-root .tw-storefront-home .tw-home-section-heading h2 {
-    font-size: 36px;
-  }
+  .storefront-root .tw-storefront-home .tw-home-section-heading h2 { font-size: 36px; }
 }
 @media (min-width: 640px) {
   .storefront-root .tw-storefront-home .tw-hero {
@@ -1726,6 +1723,8 @@ select:-webkit-autofill {
     max-width: 100%;
     font-size: 64px;
   }
+  .storefront-root .tw-storefront-home .tw-hero-copy h1.is-long { font-size: 56px; }
+  .storefront-root .tw-storefront-home .tw-hero-copy h1.is-extra-long { font-size: 48px; }
   .storefront-root .tw-storefront-home .tw-products-area { padding-top: 38px; }
   .storefront-root .tw-storefront-home .tw-product-grid.tw-home-featured-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
