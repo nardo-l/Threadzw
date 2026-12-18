@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { ShopLogo, resolveImageUrl } from '../ui/ShopImage';
+import { resolveImageUrl } from '../ui/ShopImage';
 import { StorefrontAnnouncementBar, StorefrontHeader, StorefrontFooter, StorefrontProductCard } from './StorefrontChrome';
 import { trackWhatsAppClick, trackMapOpen } from '../../lib/analytics';
 
