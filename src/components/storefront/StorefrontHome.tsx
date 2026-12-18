@@ -43,6 +43,8 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
   const newIn = useMemo(() => { const recent = sortedProducts.filter(product => daysAgo(product.created_at,30)); return recent.length ? recent : sortedProducts.slice(0,10); }, [sortedProducts]);
   const smallCatalog = mainProducts.length < 8;
   const featuredProducts = smallCatalog ? sortedProducts.slice(0,4) : newIn.slice(0,4);
+  const heroNameLength = String(shop.name || '').trim().length;
+  const heroNameClass = heroNameLength > 28 ? 'is-extra-long' : heroNameLength > 18 ? 'is-long' : '';
   const whatsapp = (shop.whatsapp_number || shop.whatsapp || '').toString().replace(/\D/g,'');
   const bio = shop.description || ''; const address = shop.location || shop.landmark || shop.suburb || shop.area || '';
   const mapUrl = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, shop.city].filter(Boolean).join(', '))}` : ''; const hasDirections = Boolean(mapUrl || address);
@@ -57,7 +59,7 @@ export const StorefrontHome: React.FC<StorefrontHomeProps> = ({ shop, products, 
     <StorefrontHeader shop={shop} cartCount={cartCount} onOpenMenu={onOpenMenu} onOpenSearch={onOpenSearch} onOpenBag={onOpenBag} isHome isScrolled={scrolled}/>
     <section className={`tw-hero ${heroImage?'has-image':'no-image'}`}>
       {heroImage && <img src={heroImage} alt="" className="tw-hero-image" fetchPriority="high" loading="eager" decoding="async" />}
-      <div className="tw-hero-copy"><p className="tw-hero-location">{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1>{shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-hero-shop-button">SHOP NOW</button></div>
+      <div className="tw-hero-copy"><p className="tw-hero-location">{shop.city || shop.category || 'THREADZW COLLECTION'}</p><h1 className={heroNameClass}>{shop.name}</h1><button type="button" onClick={scrollToProducts} className="tw-hero-shop-button">SHOP NOW</button></div>
     </section>
     <div id="storefront-products" className="tw-products-area">
       {mainProducts.length===0?<section className="tw-empty-state"><p className="tw-section-kicker">THE COLLECTION</p><h2>New drops coming soon</h2><p>There’s nothing in the shop just yet. Check back soon or chat with us.</p>{chatUrl&&<a className="tw-pill tw-pill-black" href={chatUrl} target="_blank" rel="noreferrer" onClick={chat}><MessageCircle size={17}/>Chat on WhatsApp</a>}</section>
