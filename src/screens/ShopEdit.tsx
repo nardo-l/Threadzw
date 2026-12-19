@@ -441,7 +441,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
   }
 
   return (
-    <div className="min-h-screen bg-white text-black font-sans pb-28 selection:bg-[#C6FF00]">
+    <div className="seller-tab-content min-h-screen bg-white text-black font-sans pb-28 selection:bg-[#C6FF00]">
       
       {/* Hidden File Inputs */}
       <input
