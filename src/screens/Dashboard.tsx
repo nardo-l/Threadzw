@@ -276,7 +276,7 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      <main className="seller-dashboard-main mx-auto max-w-4xl px-4 pb-10">
+      <main className="seller-dashboard-main seller-tab-content mx-auto max-w-4xl px-4 pb-10">
         <div className="mb-3 flex items-end justify-between gap-3"><div className="min-w-0"><p className="text-[13px] font-medium text-[#8A8A8A]">{greetingText},</p><h2 className="mt-1 truncate text-[28px] font-medium leading-tight tracking-[-0.045em] text-[#111]">{shop.name || 'Your shop'}</h2><p className="mt-1 text-[13px] text-[#777]">Here's what's happening with your shop.</p></div><button onClick={() => navigate('/settings')} className="seller-dashboard-icon-button mb-1 shrink-0" aria-label="Open settings"><Edit3 size={18} /></button></div>
         <ShopSetupChecklist shop={shop} productsCount={productsCount} isShopPaidAndActive={isShopPaidAndActive} />
         <div className="mt-3"><DashboardPlanCard shop={shop} productsCount={productsCount} liveProductsCount={liveProductsCount} lifetimeUniqueVisitors={lifetimeUniqueVisitors} lifetimeInterestEvents={lifetimeInterestEvents} /></div>
