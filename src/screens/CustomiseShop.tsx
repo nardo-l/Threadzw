@@ -22,7 +22,7 @@ export const CustomiseShop: React.FC = () => {
         <div><h1 className="text-lg font-black tracking-tight">Customise Shop</h1><p className="text-[11px] text-zinc-500">Make your storefront feel like your brand.</p></div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-5 px-4 py-5">
+      <main className="seller-tab-content mx-auto max-w-4xl space-y-5 px-4 py-5">
         <section className="rounded-2xl border border-zinc-200/70 bg-white p-5">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.18em] text-[#85B800]"><Palette size={14} /> Storefront appearance</div>
           <h2 className="mt-2 text-base font-black">Choose your style</h2>
