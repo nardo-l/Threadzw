@@ -27,7 +27,7 @@ export const BottomNavBar: React.FC = () => {
   }, []);
 
   const activeTab =
-    pathname === '/' || pathname.replace(/\\/$/, '') === '/dashboard'
+    pathname === '/' || (pathname.endsWith('/') ? pathname.slice(0, -1) : pathname)) === '/dashboard'
       ? 'home'
       : pathname.startsWith('/inventory') || pathname.startsWith('/products')
         ? 'products'
