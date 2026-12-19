@@ -204,7 +204,7 @@ export const Settings: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-md mx-auto px-6 pt-8 space-y-8">
+      <main className="seller-tab-content max-w-md mx-auto px-6 pt-8 space-y-8">
         
         {/* SECTION 1: Profile Details */}
         <section className="space-y-4">
