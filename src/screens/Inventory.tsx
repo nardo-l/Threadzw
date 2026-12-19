@@ -287,7 +287,7 @@ export const Inventory: React.FC = () => {
       </header>
 
       {/* Main Catalog View Column */}
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-6 space-y-6 text-left">
+      <main className="seller-tab-content max-w-6xl mx-auto px-4 md:px-6 py-6 space-y-6 text-left">
         {shop?.page_type === 'vehicles' ? (
           <VehicleInventoryView shop={shop} />
         ) : (
