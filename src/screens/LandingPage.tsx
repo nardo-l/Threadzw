@@ -163,7 +163,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
             </article>
             <article className="landing-feature-card landing-feature-insights">
               <span className="landing-chip">INSIGHTS</span>
-              <div className="landing-stat-mock"><div><Eye/><b>128</b><small>Store visits</small></div><div><MessageCircle/><b>24</b><small>WhatsApp taps</small></div></div>
+              <div className="landing-stat-mock"><div><Eye/><b>—</b><small>Store visits</small></div><div><MessageCircle/><b>—</b><small>WhatsApp taps</small></div></div>
               <h3>See who visits<br/><span>your store.</span></h3>
             </article>
             <article className="landing-feature-card landing-feature-alerts">
