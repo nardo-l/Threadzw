@@ -123,7 +123,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
               const isToday = index === current.length - 1;
               return <g key={day.fullDate} role="button" tabIndex={0} aria-label={`${dateLabel(day.fullDate)}: ${value} ${metric === 'visits' ? 'visits' : metric === 'productViews' ? 'product views' : 'WhatsApp taps'}`} onClick={() => setSelected(selected === index ? null : index)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(index); } }}>
                 <rect x={x} y={plotTop} width={slotWidth} height={plotHeight + 5} fill="transparent" />
-                <rect className="tw-activity-bar" x={x + (slotWidth - barWidth) / 2} y={y} width={barWidth} height={barHeight} rx="6" fill={value === 0 ? '#E5E5E5' : isToday ? '#5E9E48' : '#A9CF8E'} style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }} />
+                <rect className="tw-activity-bar" x={x} y={y} width={barWidth} height={barHeight} rx="6" fill={value === 0 ? '#E5E5E5' : isToday ? '#5E9E48' : '#A9CF8E'} style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }} />
               </g>;
             })}
           </svg>
