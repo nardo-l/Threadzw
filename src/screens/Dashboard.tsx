@@ -70,7 +70,7 @@ export const Dashboard: React.FC = () => {
       try {
         const key = `threadzw_seen_activity_${shop.id}`;
         const existing: string[] = JSON.parse(localStorage.getItem(key) || '[]');
-        const nextIds = recentActivity.map(item => item.id);
+        const nextIds = recentActivity.slice(0, 5).map(item => item.id);
         localStorage.setItem(key, JSON.stringify([...new Set([...existing, ...nextIds])].slice(-200)));
       } catch { /* local storage is optional */ }
       observer.disconnect();
