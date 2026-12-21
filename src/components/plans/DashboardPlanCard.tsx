@@ -27,7 +27,7 @@ const formatDate = (value?: string | null) => {
     : '';
 };
 
-export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, liveProductsCount }) => {
+export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, productsCount, liveProductsCount }) => {
   const navigate = useNavigate();
   const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatusResponse | null>(null);
   const freePlan = PLANS_CONFIG.clothing.free;
@@ -86,7 +86,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
     && (!endMs || endMs > Date.now());
 
   if (expired) {
-    const hiddenProducts = Math.max(0, liveProductsCount - (freePlan.maxActiveListings || 0));
+    const hiddenProducts = Math.max(0, productsCount - (freePlan.maxActiveListings || 0));
     return (
       <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner block w-full rounded-[22px] border border-[#F0CACA] bg-[#FFF3F3] p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.04)]">
         <div className="flex items-center justify-between gap-3">
@@ -121,9 +121,9 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
   }
 
   const limit = freePlan.maxActiveListings || 0;
-  const used = Math.min(liveProductsCount, limit);
-  const reached = liveProductsCount >= limit;
-  const progress = limit > 0 ? Math.min(100, (liveProductsCount / limit) * 100) : 0;
+  const used = Math.min(productsCount, limit);
+  const reached = productsCount >= limit;
+  const progress = limit > 0 ? Math.min(100, (productsCount / limit) * 100) : 0;
   return (
     <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner block w-full rounded-[22px] border border-[#E5E5E5] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
       <div className="flex items-center gap-3">
