@@ -1,19 +1,19 @@
-import { getUserSupabaseClient, serverSupabase } from '../middleware/auth.js';
-import { resolveServerSellerCategory } from './planResolver.js';
+import { serverSupabase } from '../middleware/auth.js';
+import { PLANS_CONFIG } from '../../src/config/plans.js';
+import { resolveServerSellerCategory, resolveProPlanForShop } from './planResolver.js';
 import { nardopayClient } from '../lib/nardopayClient.js';
 
 const SUCCESS_REDIRECT = 'https://threadzw.vercel.app/subscription/success';
-const PREMIUM_AMOUNT = 1.59;
 
 export class SubscriptionService {
-  public async createPaymentLink(params: { userId: string; shopId: string; origin?: string }) {
+  public async createPaymentLink(params: { userId: string; shopId: string; origin?: string; billingCycle?: 'monthly' | 'yearly' }) {
     const { userId, shopId } = params;
     if (!userId) throw new Error('UNAUTHORIZED: Authentication is required');
     if (!shopId) throw new Error('INVALID_SHOP: shopId is required');
 
     const { data: shop, error: shopError } = await serverSupabase
       .from('shops')
-      .select('id, owner_id, name, page_type, plan, account_status, trial_ends_at, subscription_status, payment_verification_status')
+      .select('id, owner_id, name, page_type')
       .eq('id', shopId)
       .maybeSingle();
     if (shopError || !shop) throw new Error('INVALID_SHOP: Shop not found');
@@ -21,21 +21,8 @@ export class SubscriptionService {
 
     const category = resolveServerSellerCategory(shop.page_type);
     if (category !== 'clothing') throw new Error('UNSUPPORTED_CATEGORY: Clothing subscriptions are currently supported here');
-    const { data: currentSub } = await serverSupabase
-      .from('subscriptions')
-      .select('status, current_period_end')
-      .eq('shop_id', shop.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const periodEnd = currentSub?.current_period_end ? new Date(currentSub.current_period_end).getTime() : 0;
-    const hasUnexpiredPro = ['premium', 'pro'].includes(String(shop.plan || '').toLowerCase())
-      && shop.account_status === 'active'
-      && (!currentSub?.current_period_end || periodEnd > Date.now());
-    if (hasUnexpiredPro) throw new Error('ALREADY_SUBSCRIBED: This shop already has an active Pro month');
-
+    const plan = resolveProPlanForShop({ id: shop.id, page_type: shop.page_type }, params.billingCycle || 'monthly');
     const now = new Date().toISOString();
-    const internalReference = `NP-${shop.id.slice(0, 8).toUpperCase()}-${Date.now()}`;
 
     let { data: existingSubscription, error: existingError } = await serverSupabase
       .from('subscriptions')
@@ -59,9 +46,9 @@ export class SubscriptionService {
       shop_id: shop.id,
       category: 'clothing',
       plan: 'premium',
-      billing_cycle: 'monthly',
-      amount: PREMIUM_AMOUNT,
-      currency: 'USD',
+      billing_cycle: plan.billing_cycle,
+      amount: plan.amount,
+      currency: plan.currency,
       status: 'pending',
       provider: 'nardopay',
       nardopay_link_code: null,
@@ -92,11 +79,11 @@ export class SubscriptionService {
     const redirectUrl = `${appOrigin}/subscription/success?shopId=${encodeURIComponent(shop.id)}`;
     const webhookUrl = `${appOrigin}/api/subscriptions/webhook`;
     const paymentLink = await nardopayClient.createPaymentLink({
-      link_type: 'subscription',
+      link_type: 'payment',
       product_name: 'ThreadZW Pro',
-      amount: PREMIUM_AMOUNT,
-      currency: 'USD',
-      description: 'ThreadZW Pro — one month of unlimited clothing products and premium storefront tools',
+      amount: plan.amount,
+      currency: plan.currency,
+      description: plan.description,
       webhook_url: webhookUrl,
       redirect_url: redirectUrl,
       metadata: {
@@ -104,12 +91,12 @@ export class SubscriptionService {
         shop_id: shop.id,
         subscription_id: subscriptionId,
         category: 'clothing',
-        billing_cycle: 'monthly',
-        amount: String(PREMIUM_AMOUNT),
-        currency: 'USD'
+        billing_cycle: plan.billing_cycle,
+        amount: String(plan.amount),
+        currency: plan.currency
       },
       plan_name: 'ThreadZW Pro',
-      billing_cycle: 'monthly'
+      billing_cycle: plan.billing_cycle as 'monthly' | 'yearly'
     });
 
     const { error: linkSaveError } = await serverSupabase
@@ -119,7 +106,7 @@ export class SubscriptionService {
     if (linkSaveError) throw new Error(`SUBSCRIPTION_ATTEMPT_FAILED: Could not save payment link reference: ${linkSaveError.message}`);
     const { error: referenceSaveError } = await serverSupabase
       .from('shops')
-      .update({ payment_reference: paymentLink.link_code, payment_amount: PREMIUM_AMOUNT, payment_currency: 'USD', updated_at: new Date().toISOString() })
+      .update({ payment_reference: paymentLink.link_code, payment_amount: plan.amount, payment_currency: plan.currency, updated_at: new Date().toISOString() })
       .eq('id', shop.id);
     if (referenceSaveError) throw new Error(`SUBSCRIPTION_ATTEMPT_FAILED: Could not save shop payment reference: ${referenceSaveError.message}`);
 
@@ -128,12 +115,12 @@ export class SubscriptionService {
       url: paymentLink.url,
       linkCode: paymentLink.link_code,
       subscriptionId,
-      amount: PREMIUM_AMOUNT,
-      currency: 'USD',
-      billingCycle: 'monthly' as const,
+      amount: plan.amount,
+      currency: plan.currency,
+      billingCycle: plan.billing_cycle,
       category: 'clothing' as const,
       redirectUrl,
-      message: 'Payment link created. After payment, your shop will enter pending verification until an admin approves it.'
+      message: 'Prepaid checkout created. Pro access is extended after NardoPay confirms payment.'
     };
   }
 
@@ -204,9 +191,86 @@ export class SubscriptionService {
     return { success: true, message: 'Payment submitted. Your shop is pending verification.' };
   }
 
-  /** Manual admin verification is authoritative for the fixed NardoPay link flow. */
-  public async handleWebhook(_params: { rawBody: string; signatureHeader?: string | string[] | null; payload: any }) {
-    return { success: true, ignored: true, reason: 'MANUAL_VERIFICATION_REQUIRED' };
+  /** Activate prepaid Pro only for a signed, amount-matched NardoPay payment event. */
+  public async handleWebhook(params: { rawBody: string; signatureHeader?: string | string[] | null; payload: any }) {
+    if (!nardopayClient.verifyWebhookSignature(params.rawBody, params.signatureHeader)) {
+      throw new Error('INVALID_SIGNATURE');
+    }
+
+    const payload = params.payload || {};
+    const data = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+    const metadata = data.metadata || payload.metadata || data.payment?.metadata || {};
+    const eventName = String(payload.event_type || payload.type || payload.event || data.event_type || '').toLowerCase();
+    const paymentStatus = String(data.payment_status || data.status || data.payment?.status || '').toLowerCase();
+    const paidStatuses = ['paid', 'successful', 'succeeded', 'completed', 'success'];
+    const confirmed = paidStatuses.includes(paymentStatus)
+      || (!paymentStatus && paidStatuses.some(value => eventName.endsWith(value) || eventName.includes(`payment.${value}`)));
+    if (!confirmed) return { success: true, ignored: true, reason: 'PAYMENT_NOT_CONFIRMED' };
+
+    const subscriptionId = String(metadata.subscription_id || data.subscription_id || data.payment?.subscription_id || '');
+    const linkCode = String(data.link_code || data.payment_link_code || data.link?.link_code || metadata.link_code || '');
+    if (!subscriptionId || !linkCode) return { success: true, ignored: true, reason: 'MISSING_PAYMENT_REFERENCE' };
+
+    const { data: subscription, error: subscriptionError } = await serverSupabase
+      .from('subscriptions')
+      .select('id, shop_id, amount, currency, billing_cycle, status, nardopay_link_code, current_period_end')
+      .eq('id', subscriptionId)
+      .maybeSingle();
+    if (subscriptionError) throw new Error(`SUBSCRIPTION_LOOKUP_FAILED: ${subscriptionError.message}`);
+    if (!subscription || subscription.nardopay_link_code !== linkCode || subscription.status !== 'pending') {
+      return { success: true, ignored: true, reason: 'PAYMENT_LINK_NOT_PENDING' };
+    }
+
+    const paidAmount = Number(data.amount_paid ?? data.amount ?? data.total_amount ?? data.payment?.amount);
+    const paidCurrency = String(data.currency || data.payment?.currency || metadata.currency || '').toUpperCase();
+    if (!Number.isFinite(paidAmount) || paidAmount !== Number(subscription.amount) || paidCurrency !== String(subscription.currency || 'USD').toUpperCase()) {
+      return { success: true, ignored: true, reason: 'PAYMENT_AMOUNT_MISMATCH' };
+    }
+
+    const now = new Date();
+    const currentEnd = subscription.current_period_end ? new Date(subscription.current_period_end) : null;
+    const base = currentEnd && Number.isFinite(currentEnd.getTime()) && currentEnd.getTime() > now.getTime() ? currentEnd : now;
+    const nextEnd = new Date(base);
+    if (subscription.billing_cycle === 'yearly') nextEnd.setFullYear(nextEnd.getFullYear() + 1);
+    else nextEnd.setMonth(nextEnd.getMonth() + 1);
+    const nowIso = now.toISOString();
+    const endIso = nextEnd.toISOString();
+
+    const { error: updateSubscriptionError } = await serverSupabase
+      .from('subscriptions')
+      .update({
+        status: 'active',
+        current_period_start: nowIso,
+        current_period_end: endIso,
+        nardopay_link_code: null,
+        updated_at: nowIso
+      })
+      .eq('id', subscription.id)
+      .eq('nardopay_link_code', linkCode);
+    if (updateSubscriptionError) throw new Error(`SUBSCRIPTION_ACTIVATION_FAILED: ${updateSubscriptionError.message}`);
+
+    const { error: updateShopError } = await serverSupabase
+      .from('shops')
+      .update({
+        plan: 'premium',
+        account_status: 'active',
+        subscription_status: 'active',
+        subscription_ends_at: endIso,
+        payment_status: 'paid',
+        payment_required: false,
+        payment_verification_status: 'approved',
+        payment_verified_at: nowIso,
+        payment_submitted_at: nowIso,
+        payment_reference: linkCode,
+        payment_amount: paidAmount,
+        payment_currency: paidCurrency,
+        product_limit: null,
+        updated_at: nowIso
+      })
+      .eq('id', subscription.shop_id);
+    if (updateShopError) throw new Error(`SHOP_ACTIVATION_FAILED: ${updateShopError.message}`);
+
+    return { success: true, activated: true, shopId: subscription.shop_id, currentPeriodEnd: endIso };
   }
 
   public async redeemPromoCode(params: { userId: string; shopId: string; code: string; accessToken?: string }) {
@@ -248,10 +312,9 @@ export class SubscriptionService {
 
   public async getStatus(params: { userId: string; shopId: string }) {
     const { userId, shopId } = params;
-
     const { data: shop, error: shopError } = await serverSupabase
       .from('shops')
-      .select('id, owner_id, plan, account_status, trial_started_at, trial_ends_at, subscription_status, subscription_ends_at, founding_member, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at, payment_required')
+      .select('id, owner_id, plan, account_status, subscription_status, subscription_ends_at, founding_member, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at, payment_required')
       .eq('id', shopId).maybeSingle();
     if (shopError || !shop) throw new Error('INVALID_SHOP: Shop not found');
     if (shop.owner_id !== userId) throw new Error('UNAUTHORIZED: Shop access denied');
@@ -261,7 +324,6 @@ export class SubscriptionService {
       .select('id, plan, status, amount, currency, billing_cycle, current_period_start, current_period_end, grace_period_end, cancelled_at, nardopay_link_code, provider')
       .eq('shop_id', shopId).order('created_at', { ascending: false }).limit(1).maybeSingle();
 
-    // The newest payment is the receipt source for manually granted founding access.
     const { data: latestShopPayment } = await serverSupabase
       .from('shop_payments')
       .select('*')
@@ -281,22 +343,15 @@ export class SubscriptionService {
       || (String(latestShopPayment?.plan || '').toLowerCase() === 'lifetime'
         && String(latestShopPayment?.status || '').toLowerCase() === 'paid');
 
-    const nowMs = Date.now();
-    const trialEndMs = shop.trial_ends_at ? new Date(shop.trial_ends_at).getTime() : 0;
     const periodEndMs = subscription?.current_period_end ? new Date(subscription.current_period_end).getTime() : 0;
     const isProPlan = ['premium', 'pro'].includes(String(shop.plan || '').toLowerCase());
     const isPaidPeriodActive = isProPlan && shop.account_status === 'active'
-      && (!subscription?.current_period_end || periodEndMs > nowMs);
-    const isTrialActive = !isProPlan && Boolean(shop.trial_ends_at) && trialEndMs > nowMs
-      && ['trial', 'free'].includes(String(shop.account_status || '').toLowerCase())
-      && !['pending', 'rejected'].includes(String(shop.payment_verification_status || '').toLowerCase());
+      && (!subscription?.current_period_end || periodEndMs > Date.now());
     const computedStatus = shop.payment_verification_status === 'pending'
       ? 'pending'
       : isPaidPeriodActive
         ? 'active'
-        : isTrialActive
-          ? 'trial'
-          : 'expired';
+        : 'expired';
 
     return {
       success: true,
@@ -311,13 +366,13 @@ export class SubscriptionService {
         reference: latestShopPayment.reference || latestShopPayment.payment_reference || latestShopPayment.transaction_reference || null,
       } : null,
       category: resolveServerSellerCategory(shop.page_type),
-      plan: isPaidPeriodActive ? 'premium' : isTrialActive ? 'trial' : 'inactive',
+      plan: isPaidPeriodActive ? 'premium' : 'free',
       status: computedStatus,
-      amount: subscription?.amount ?? PREMIUM_AMOUNT,
+      amount: subscription?.amount ?? PLANS_CONFIG.clothing.premium.price,
       currency: subscription?.currency || 'USD',
       billingCycle: subscription?.billing_cycle || 'monthly',
       currentPeriodStart: subscription?.current_period_start || null,
-      currentPeriodEnd: subscription?.current_period_end || null,
+      currentPeriodEnd: subscription?.current_period_end || shop.subscription_ends_at || null,
       gracePeriodEnd: subscription?.grace_period_end || null,
       cancelledAt: subscription?.cancelled_at || null,
       nardopayLinkCode: subscription?.nardopay_link_code || null,
@@ -325,16 +380,10 @@ export class SubscriptionService {
       paymentSubmittedAt: shop.payment_submitted_at || null,
       paymentVerifiedAt: shop.payment_verified_at || null,
       paymentRequired: !isPaidPeriodActive,
-      trialStartedAt: shop.trial_started_at || null,
-      trialEndsAt: shop.trial_ends_at || null,
-      trialDays: 3,
-      viewOnly: computedStatus === 'expired' || computedStatus === 'pending',
     };
   }
 
-  public async verifyPaymentFallback(params?: { userId?: string; shopId?: string; linkCode?: string }) {
-    return { verified: false, reason: 'MANUAL_ADMIN_VERIFICATION_REQUIRED', shopId: params?.shopId || null };
-  }
+
 }
 
 export const subscriptionService = new SubscriptionService();
