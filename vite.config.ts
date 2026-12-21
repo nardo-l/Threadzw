@@ -12,6 +12,7 @@ export default defineConfig(({mode}) => {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY),
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(env.VITE_SUPABASE_URL || process.env.VITE_SUPABASE_URL),
       'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY),
+      'import.meta.env.NEXT_PUBLIC_ADMIN_WHATSAPP': JSON.stringify(env.NEXT_PUBLIC_ADMIN_WHATSAPP || env.VITE_ADMIN_WHATSAPP || process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || ''),
     },
     resolve: {
       alias: {
