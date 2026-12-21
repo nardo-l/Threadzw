@@ -142,7 +142,7 @@ export const Dashboard: React.FC = () => {
   if (shopLoading || authLoading || dashboardLoading) {
     return (
       <div className="min-h-screen bg-[#F8F9FA] text-black flex flex-col items-center justify-center font-sans">
-        <Loader2 className="animate-spin text-[#A1DF00] w-8 h-8" />
+        <Loader2 className="animate-spin text-[#5E9E48] w-8 h-8" />
         <span className="text-xs text-zinc-400 mt-4 font-medium">Loading store dashboard...</span>
       </div>
     );
@@ -151,7 +151,7 @@ export const Dashboard: React.FC = () => {
   if (!shop) {
     return (
       <div className="min-h-screen bg-[#F8F9FA] flex flex-col items-center justify-center text-black p-8 space-y-6 text-center font-sans">
-        <div className="w-16 h-16 rounded-2xl bg-[#CCFF00] flex items-center justify-center text-black shadow-sm">
+        <div className="w-16 h-16 rounded-2xl bg-[#5E9E48] flex items-center justify-center text-black shadow-sm">
           <ShoppingBag size={28} />
         </div>
         <div className="space-y-2 max-w-sm">
@@ -162,7 +162,7 @@ export const Dashboard: React.FC = () => {
         </div>
         <button 
           onClick={() => navigate('/setup')} 
-          className="px-8 py-3.5 bg-[#CCFF00] text-black font-bold text-xs uppercase tracking-wider rounded-xl hover:opacity-90 transition-all cursor-pointer shadow-sm"
+          className="px-8 py-3.5 bg-[#5E9E48] text-black font-bold text-xs uppercase tracking-wider rounded-xl hover:opacity-90 transition-all cursor-pointer shadow-sm"
         >
           Create Shop
         </button>
@@ -188,11 +188,11 @@ export const Dashboard: React.FC = () => {
           <button type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-black/45 backdrop-blur-[2px]" />
           <aside className="absolute left-0 top-0 flex h-full w-[min(82vw,320px)] flex-col bg-white p-5 shadow-2xl animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-5">
-              <div className="text-xl font-black tracking-tight">Thread<span className="text-[#96D100]">ZW</span><p className="mt-1 text-[10px] font-bold uppercase tracking-[.18em] text-zinc-400">Merchant menu</p></div>
+              <div className="text-xl font-black tracking-tight">Thread<span className="text-[#5E9E48]">ZW</span><p className="mt-1 text-[10px] font-bold uppercase tracking-[.18em] text-zinc-400">Merchant menu</p></div>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="rounded-xl bg-zinc-100 p-2 text-zinc-700 hover:bg-zinc-200"><X size={19} /></button>
             </div>
             <nav className="mt-6 space-y-2">
-              <button type="button" onClick={() => { setMenuOpen(false); navigate('/customise-shop'); }} className="flex w-full items-center gap-3 rounded-2xl bg-[#CCFF00] px-4 py-4 text-left text-sm font-black text-black shadow-sm">
+              <button type="button" onClick={() => { setMenuOpen(false); navigate('/customise-shop'); }} className="flex w-full items-center gap-3 rounded-2xl bg-[#5E9E48] px-4 py-4 text-left text-sm font-black text-black shadow-sm">
                 <Store size={19} /><span className="flex-1">Customise Shop</span><ArrowRight size={16} />
               </button>
               <button type="button" onClick={() => { setMenuOpen(false); navigate('/settings'); }} className="flex w-full items-center gap-3 rounded-2xl px-4 py-4 text-left text-sm font-bold text-zinc-800 transition hover:bg-zinc-100">
