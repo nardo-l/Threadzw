@@ -10,16 +10,16 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* New ThreadZW Brand Colors */
-  --color-page-bg: #0B0B0B;
-  --color-card-bg: #151515;
-  --color-ele-bg: #1A1A1A;
-  --color-border: #2A2A2A;
-  --color-neon: #bef715;
-  --color-neon-text: #000000;
-  --color-secondary-text: #A0A0A0;
-  --color-success: #bef715;
+  --color-page-bg: #F4F4F5;
+  --color-card-bg: #FFFFFF;
+  --color-ele-bg: #FFFFFF;
+  --color-border: #E5E5E5;
+  --color-neon: #5E9E48;
+  --color-neon-text: #FFFFFF;
+  --color-secondary-text: #6B6B6B;
+  --color-success: #5E9E48;
   --color-error: #EF4444;
-  --color-warm: #bef715;
+  --color-warm: #5E9E48;
 }
 
 :root {
@@ -27,10 +27,10 @@
   --card-radius: 14px;
   --chip-radius: 8px;
   --input-radius: 10px;
-  --color-lime: #bef715;
-  --color-bg: #0a0a0a;
-  --color-text: #ffffff;
-  --color-subtext: rgba(255,255,255,0.5);
+  --color-lime: #5E9E48;
+  --color-bg: #F4F4F5;
+  --color-text: #111111;
+  --color-subtext: #6B6B6B;
   --font-wordmark: Courier, 'Courier New', monospace;
   --font-body: 'Inter', 'Plus Jakarta Sans', ui-sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -236,7 +236,7 @@ div.rounded-full, img.rounded-full {
     font-family: Courier, 'Courier New', monospace !important;
     font-weight: 950 !important;
     letter-spacing: -0.05em !important;
-    color: #bef715 !important;
+    color: #5E9E48 !important;
     text-transform: none !important;
   }
 
@@ -2042,3 +2042,36 @@ select:-webkit-autofill {
 .landing-sticker-hanger svg path:first-child { stroke:#111111; }
 .landing-sticker-drop svg rect { fill:#111111; }
 .landing-sticker-sold svg circle { fill:#E97861; }
+
+
+/* White browser chrome and safe-area clearance across every app route. */
+html, body {
+  background: #FFFFFF !important;
+  color: #111111;
+}
+body {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+}
+#root {
+  min-height: 100vh;
+  background: #FFFFFF;
+}
+.seller-bottom-nav {
+  background: #FFFFFF !important;
+  border-top: 1px solid #E5E5E5 !important;
+  color: #111111 !important;
+}
+.pricing-page,
+.pricing-page h1,
+.pricing-page h2,
+.pricing-page h3,
+.pricing-page p,
+.pricing-page span,
+.pricing-page li {
+  color: inherit;
+}
+.pricing-page h1,
+.pricing-page h2,
+.pricing-page h3 {
+  color: #111111 !important;
+}
