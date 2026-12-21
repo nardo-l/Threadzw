@@ -1,7 +1,7 @@
 {
   "name": "ThreadZW",
   "short_name": "ThreadZW",
-  "description": "Build your clothing storefront in Zimbabwe. Start with 3 days of unlimited Pro access, then $1.59/month.",
+  "description": "Create your clothing shop link in Zimbabwe and receive orders on WhatsApp. Start free with ThreadZW.",
   "id": "/",
   "start_url": "/login",
   "scope": "/",
@@ -10,8 +10,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#F8F9FA",
-  "theme_color": "#CCFF00",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "orientation": "portrait",
   "icons": [
     {
