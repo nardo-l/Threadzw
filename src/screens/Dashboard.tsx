@@ -119,7 +119,7 @@ export const Dashboard: React.FC = () => {
     return 'Good evening';
   }, []);
 
-  if (shopLoading || authLoading || dashboardLoading) {
+  if (shopLoading || authLoading) {
     return (
       <div className="min-h-screen bg-[#F8F9FA] text-black flex flex-col items-center justify-center font-sans">
         <Loader2 className="animate-spin text-[#5E9E48] w-8 h-8" />
