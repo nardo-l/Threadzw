@@ -592,7 +592,7 @@ html {
 /* Primary storefront button styling. The theme variables are supplied by StorefrontPage. */
 .storefront-root .btn-primary,
 .storefront-root .store-accent-bg {
-  background-color: var(--store-accent, #bef715) !important;
+  background-color: var(--store-accent, #5E9E48) !important;
   color: var(--store-accent-text, #000000) !important;
   border: none !important;
   border-radius: 9999px !important;
@@ -664,9 +664,9 @@ html {
 /* Boutique Horizontal Category Capsules */
 .storefront-root button.store-accent-bg[class*="rounded-full"],
 .storefront-root button.store-accent-bg[class*="text-black"] {
-  background-color: var(--store-accent, #bef715) !important;
+  background-color: var(--store-accent, #5E9E48) !important;
   color: var(--store-accent-text, #000000) !important;
-  border: 1px solid var(--store-accent-strong, #bef715) !important;
+  border: 1px solid var(--store-accent-strong, #5E9E48) !important;
   font-family: 'Space Grotesk', sans-serif !important;
   font-weight: 700 !important;
   font-size: 11px !important;
@@ -712,7 +712,7 @@ html {
 .storefront-root input:focus,
 .storefront-root select:focus,
 .storefront-root textarea:focus {
-  border-color: var(--store-accent-strong, #bef715) !important;
+  border-color: var(--store-accent-strong, #5E9E48) !important;
   background-color: #ffffff !important;
   outline: none !important;
   box-shadow: 0 0 0 3px rgba(var(--store-accent-rgb, 190, 247, 21), 0.16) !important;
@@ -767,7 +767,7 @@ html {
 }
 
 .storefront-root ::selection {
-  background-color: var(--store-accent, #bef715) !important;
+  background-color: var(--store-accent, #5E9E48) !important;
   color: var(--store-accent-text, #000000) !important;
 }
 
