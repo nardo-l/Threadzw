@@ -5,13 +5,27 @@ export { resolveSellerCategory };
 export type SellerPlan = 'free' | 'premium';
 export type BillingCycle = 'none' | 'monthly' | 'yearly';
 
-export interface PlanConfig { id: SellerPlan; name: string; category: SellerCategory; price: number; currency: 'USD'; billingCycle: BillingCycle; maxActiveListings: number | null; maxImagesPerListing: number; features: string[]; badge?: string; description: string; popular?: boolean; }
+export interface PlanConfig {
+  id: SellerPlan;
+  name: string;
+  category: SellerCategory;
+  price: number;
+  yearlyPrice?: number;
+  currency: 'USD';
+  billingCycle: BillingCycle;
+  maxActiveListings: number | null;
+  maxImagesPerListing: number;
+  features: string[];
+  badge?: string;
+  description: string;
+  popular?: boolean;
+}
 export interface ShopEntitlements { category: SellerCategory; plan: SellerPlan; isPro: boolean; maxActiveProducts: number | null; maxActiveVehicles: number | null; maxImagesPerVehicle: number; canAddMoreProducts: boolean; canAddMoreVehicles: boolean; canUseCustomBranding: boolean; canRemoveBranding: boolean; canViewAnalytics: boolean; canUseAdvancedFiltering: boolean; canFeatureListings: boolean; activeProductsCount: number; activeVehiclesCount: number; productLimitReached: boolean; vehicleLimitReached: boolean; }
 
 export const PLANS_CONFIG: Record<SellerCategory, Record<SellerPlan, PlanConfig>> = {
   clothing: {
-    free: { id:'free', name:'Trial / View-only', category:'clothing', price:0, currency:'USD', billingCycle:'none', maxActiveListings:0, maxImagesPerListing:5, description:'Enjoy 3 days of unlimited Pro access. After the trial, your storefront stays online in view-only mode until your $1.59 monthly payment is verified.', features:['3-day unlimited trial','Storefront remains online after trial','View-only access while payment is pending','Admin-verified monthly Pro'] },
-    premium: { id:'premium', name:'ThreadZW Pro', category:'clothing', price:1.59, currency:'USD', billingCycle:'monthly', maxActiveListings:null, maxImagesPerListing:10, badge:'Monthly', popular:true, description:'Unlimited products and Pro tools for $1.59 per month, activated after admin payment verification.', features:['Unlimited active products','$1.59 USD per month','All clothing storefront templates','Custom storefront colours & branding','Remove ThreadZW branding','Featured products promotion','Advanced order & inventory tracking','Storefront visitor analytics'] }
+    free: { id:'free', name:'ThreadZW Free', category:'clothing', price:0, currency:'USD', billingCycle:'none', maxActiveListings:3, maxImagesPerListing:2, description:'A simple place to share your clothes and receive orders on WhatsApp.', features:['Up to 3 products','2 photos per product','WhatsApp ordering','Visit stats'] },
+    premium: { id:'premium', name:'ThreadZW Pro', category:'clothing', price:2, yearlyPrice:10, currency:'USD', billingCycle:'monthly', maxActiveListings:null, maxImagesPerListing:6, badge:'Best value', popular:true, description:'More room for every new drop with unlimited products and extra photos.', features:['Unlimited products','6 photos per product','WhatsApp ordering','Visit stats'] }
   },
   vehicles: {
     free: { id:'free', name:'Vehicle Free', category:'vehicles', price:0, currency:'USD', billingCycle:'none', maxActiveListings:1, maxImagesPerListing:8, description:'Test drive ThreadZW for your car dealership', features:['1 active vehicle in showroom'] },
@@ -19,7 +33,7 @@ export const PLANS_CONFIG: Record<SellerCategory, Record<SellerPlan, PlanConfig>
   },
   general: {
     free: { id:'free', name:'General Free', category:'general', price:0, currency:'USD', billingCycle:'none', maxActiveListings:3, maxImagesPerListing:8, description:'Essential tools to sell products of any kind', features:['Up to 3 active products'] },
-    premium: { id:'premium', name:'General Pro', category:'general', price:9, currency:'USD', billingCycle:'none', maxActiveListings:null, maxImagesPerListing:10, description:'Unlimited catalog and custom seller branding for $1.59/month', features:['Unlimited active products','$1.59 USD per month'] }
+    premium: { id:'premium', name:'General Pro', category:'general', price:9, currency:'USD', billingCycle:'none', maxActiveListings:null, maxImagesPerListing:10, badge:'Pro', popular:true, description:'Unlimited catalog and custom seller branding.', features:['Unlimited active products'] }
   }
 };
 
@@ -42,23 +56,30 @@ export function isShopViewOnly(shop: Shop | null | undefined): boolean {
     || String(shop.subscription_status || '').toLowerCase() === 'expired') return true;
   if (isTrialActive(shop) || isPro(shop)) return false;
   if (shop.trial_ends_at && new Date(shop.trial_ends_at).getTime() <= Date.now()) return true;
-  return resolveSellerCategory(shop.page_type) === 'clothing';
+  return false;
 }
 
 export function getProductLimit(shop: Shop | null | undefined): number | null {
   if (isPro(shop) || isTrialActive(shop)) return null;
   const category=resolveSellerCategory(shop?.page_type);
-  if(category==='clothing') return 0;
-  return 9;
+  return getPlanForCategory(category, 'free').maxActiveListings;
 }
 export function getVehicleLimit(shop: Shop | null | undefined): number | null { if(resolveSellerCategory(shop?.page_type)!=='vehicles') return null; return isPro(shop)?20:1; }
 export function getVehicleImageLimit(shop: Shop | null | undefined): number { return isPro(shop)?20:8; }
-export function getProductImageLimit(shop: Shop | null | undefined): number { return isPro(shop) || isTrialActive(shop) ? 10 : 5; }
+export function getProductImageLimit(shop: Shop | null | undefined): number {
+  const category = resolveSellerCategory(shop?.page_type);
+  return getPlanForCategory(category, isPro(shop) || isTrialActive(shop) ? 'premium' : 'free').maxImagesPerListing;
+}
 export function isProductActive(product:{is_published?:boolean;status?:string;total_stock?:number}):boolean { if(product.is_published===false) return false; return !['draft','paused','archived'].includes(product.status||''); }
 export function isVehicleActive(vehicle:{status?:string}):boolean { const status=vehicle.status?.toLowerCase(); return status==='available'||status==='reserved'; }
 export function getActiveProductCount(products:Product[]):number { return products.filter(isProductActive).length; }
 export function getActiveVehicleCount(vehicles:Vehicle[]):number { return vehicles.filter(isVehicleActive).length; }
-export function canAddProduct(shop:Shop|null|undefined,currentActiveCount:number) { const limit=getProductLimit(shop); if(limit===null) return {allowed:true,limit:null,count:currentActiveCount}; const allowed=currentActiveCount<limit; return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`Your current access is view-only after the 3-day trial. Pay $1.59/month and wait for admin verification to restore editing.`}; }
+export function canAddProduct(shop:Shop|null|undefined,currentActiveCount:number) {
+  const limit=getProductLimit(shop);
+  if(limit===null) return {allowed:true,limit:null,count:currentActiveCount};
+  const allowed=currentActiveCount<limit;
+  return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`You've reached your ${limit}-product Free plan limit. Go Pro for unlimited products.`};
+}
 export function canAddVehicle(shop:Shop|null|undefined,currentActiveCount:number) { const limit=getVehicleLimit(shop)??1; const allowed=currentActiveCount<limit; return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`You've reached the ${limit}-vehicle limit.`}; }
 export function canUseCustomBranding(shop:Shop|null|undefined):boolean { return isPro(shop) || isTrialActive(shop); }
 export function canRemoveBranding(shop:Shop|null|undefined):boolean { return isPro(shop) || isTrialActive(shop); }
