@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock3, Package, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Package, Sparkles } from 'lucide-react';
 import { Shop } from '../../types';
-import { PLANS_CONFIG, isPro } from '../../config/plans';
+import { PLANS_CONFIG, isPro, resolveSellerCategory } from '../../config/plans';
 import { useNavigate } from 'react-router-dom';
 import { subscriptionClient, SubscriptionStatusResponse } from '../../services/subscriptionClient';
 
@@ -51,7 +51,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
     || is2090OrLater(shop?.subscription_ends_at)
     || is2090OrLater(subscriptionStatus?.currentPeriodEnd);
 
-  if (!shop) return null;
+  if (!shop || resolveSellerCategory(shop.page_type) !== 'clothing') return null;
 
   if (lifetime) {
     return (
