@@ -73,11 +73,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const plans = PLANS_CONFIG.clothing;
-  const freeLimit = plans.free.maxActiveListings ?? 3;
+  const freeLimit = plans.free.maxActiveListings as number;
   const freePhotos = plans.free.maxImagesPerListing;
   const proPhotos = plans.premium.maxImagesPerListing;
   const monthlyPrice = plans.premium.price;
-  const yearlyPrice = plans.premium.yearlyPrice ?? 10;
+  const yearlyPrice = plans.premium.yearlyPrice as number;
   const monthlyPerYear = monthlyPrice * 12;
   const savings = Math.round((1 - yearlyPrice / monthlyPerYear) * 100);
   const monthlyEquivalent = (yearlyPrice / 12).toFixed(2);
