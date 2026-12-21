@@ -27,19 +27,19 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
       {/* Floating Confetti / Particles Animation/Visual Elements */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Subtle Lime Diamonds & Confetti Strips */}
-        <div className="w-2 h-2 rounded-xs bg-[#C6FF00] absolute top-8 left-8 rotate-12 opacity-80" />
+        <div className="w-2 h-2 rounded-xs bg-[#5E9E48] absolute top-8 left-8 rotate-12 opacity-80" />
         <div className="w-1.5 h-3 rounded-full bg-zinc-300 absolute top-12 left-6 -rotate-45" />
-        <div className="w-2.5 h-2.5 rounded-full bg-[#C6FF00] absolute top-7 right-10 opacity-75" />
+        <div className="w-2.5 h-2.5 rounded-full bg-[#5E9E48] absolute top-7 right-10 opacity-75" />
         <div className="w-1.5 h-3 bg-zinc-400/50 absolute top-16 right-6 rotate-45 rounded-xs" />
-        <div className="w-2 h-2 rounded-full bg-[#C6FF00] absolute top-28 left-4 opacity-70" />
-        <div className="w-2 h-2 rounded-xs bg-[#C6FF00] absolute top-32 right-8 -rotate-12 opacity-80" />
+        <div className="w-2 h-2 rounded-full bg-[#5E9E48] absolute top-28 left-4 opacity-70" />
+        <div className="w-2 h-2 rounded-xs bg-[#5E9E48] absolute top-32 right-8 -rotate-12 opacity-80" />
       </div>
 
       {/* Top Centerpiece Success Checkmark & Headline */}
       <div className="pt-3 px-1 text-center flex flex-col items-center space-y-2 relative z-10">
         
         {/* Large Lime Check Circle */}
-        <div className="w-13 h-13 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shadow-sm">
+        <div className="w-13 h-13 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shadow-sm">
           <Check size={26} className="stroke-[3.5]" />
         </div>
 
@@ -67,35 +67,35 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
           <div className="space-y-2 text-xs font-semibold text-zinc-700">
             
             <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-4 h-4 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">Unlimited products</span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-4 h-4 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">{PLANS_CONFIG.clothing.premium.maxImagesPerListing} photos per product</span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-4 h-4 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">Advanced analytics</span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-4 h-4 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">Remove ThreadZW branding</span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-4 h-4 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">Featured products</span>
@@ -109,7 +109,7 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
       <div className="pt-2 px-1">
         <button
           onClick={onGoToDashboard}
-          className={`w-full bg-[#C6FF00] hover:bg-[#b5eb00] active:scale-[0.98] text-black font-black text-xs uppercase tracking-wider py-3.5 px-5 rounded-2xl flex items-center justify-between transition-all shadow-sm ${
+          className={`w-full bg-[#5E9E48] hover:bg-[#b5eb00] active:scale-[0.98] text-black font-black text-xs uppercase tracking-wider py-3.5 px-5 rounded-2xl flex items-center justify-between transition-all shadow-sm ${
             interactive ? 'cursor-pointer' : 'cursor-default'
           }`}
         >
@@ -130,7 +130,7 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
           <PlusCircle size={17} />
         </div>
         <div className="flex flex-col items-center text-black">
-          <div className="w-6 h-6 rounded-md bg-[#C6FF00] flex items-center justify-center text-black shadow-2xs">
+          <div className="w-6 h-6 rounded-md bg-[#5E9E48] flex items-center justify-center text-black shadow-2xs">
             <BarChart2 size={14} className="stroke-[2.5]" />
           </div>
         </div>
