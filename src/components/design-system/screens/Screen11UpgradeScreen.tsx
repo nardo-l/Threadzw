@@ -30,7 +30,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
   const proPlan = PLANS_CONFIG.clothing.premium;
   const yearlySavings = Math.round((1 - (proPlan.yearlyPrice || 0) / (proPlan.price * 12)) * 100);
   const proPrice = billingCycle === 'monthly' ? `${proPlan.price}` : `${proPlan.yearlyPrice}`;
-  const proPeriod = billingCycle === 'monthly' ? '/month' : '/year';
+  const proPeriod = billingCycle === 'monthly' ? (proPlan.billingCycle === 'monthly' ? '/month' : '/year') : (proPlan.yearlyPeriodMonths ? '/year' : '/month');
 
   return (
     <div className="flex-1 flex flex-col justify-between select-none font-sans text-black -mx-1">
@@ -100,7 +100,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
                 Free
               </span>
               <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-xl font-black text-black">$0</span>
+                <span className="text-xl font-black text-black">{`${freePlan.price}`}</span>
                 <span className="text-[10px] text-zinc-400 font-medium">{proPeriod}</span>
               </div>
             </div>
