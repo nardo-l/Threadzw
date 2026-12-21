@@ -133,6 +133,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
             <div className="landing-phone">
               <div className="landing-phone-island" />
               {storeMock}
+              <div className="landing-phone-order"><MessageCircle size={14}/> Order on WhatsApp</div>
             </div>
             {stickers.map((type, index) => <div key={type} className={`landing-sticker landing-sticker-${type}`} aria-hidden="true"><StickerArt type={type}/></div>)}
           </div>
@@ -208,7 +209,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
         <section className="landing-as-used" hidden aria-hidden="true"><h2>As used by</h2></section>
       </main>
 
-      <footer className="landing-footer"><a className="landing-logo" href="/" aria-label="ThreadZW home"><span>THREAD</span><b>ZW</b></a><span>© 2026 ThreadZW</span></footer>
+      <footer className="landing-footer"><a className="landing-logo" href="/" aria-label="ThreadZW home"><span>THREAD</span><b>ZW</b></a><a className="landing-footer-whatsapp" href="https://wa.me/263776223144?text=Hi%20ThreadZW%20Support%21" target="_blank" rel="noreferrer">Chat on WhatsApp</a><span>© 2026 ThreadZW</span></footer>
     </div>
   );
 };
