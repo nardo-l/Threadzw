@@ -2066,3 +2066,26 @@ body {
 .pricing-page h3 {
   color: #111111 !important;
 }
+
+
+/* Plan surfaces opt out of the legacy uppercase, square-button defaults. */
+.pricing-page button {
+  border-radius: 999px !important;
+  text-transform: none !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
+.threadzw-plan-banner {
+  border-radius: 22px !important;
+  text-transform: none !important;
+  font-family: 'Inter', sans-serif !important;
+  letter-spacing: normal !important;
+}
+.threadzw-plan-banner-action {
+  border-radius: 999px !important;
+  text-transform: none !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
