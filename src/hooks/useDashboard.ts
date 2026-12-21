@@ -26,12 +26,21 @@ export interface ActivityItem {
   timeAgo: string;
   type: 'view' | 'whatsapp' | 'visit' | 'product_update' | 'product_publish';
   date: string;
+  isNew: boolean;
 }
 
 export interface DailyVisitPoint {
   day: string;
   visits: number;
   fullDate: string;
+}
+
+export interface DailyActivityPoint {
+  day: string;
+  fullDate: string;
+  visits: number;
+  productViews: number;
+  whatsappTaps: number;
 }
 
 export interface DashboardData {
@@ -61,6 +70,7 @@ export interface DashboardData {
   storeHealth: StoreHealthStats;
   recentActivity: ActivityItem[];
   dailyVisitsChart: DailyVisitPoint[];
+  dailyActivity: DailyActivityPoint[];
   
   loading: boolean;
   error: string | null;
@@ -106,7 +116,8 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
       lowStock: 0
     },
     recentActivity: [],
-    dailyVisitsChart: []
+    dailyVisitsChart: [],
+    dailyActivity: []
   });
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -149,7 +160,8 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
       if (analyticsRes.error) throw analyticsRes.error;
 
       let products = productsRes.data || [];
-      const events = analyticsRes.data || [];
+      const { data: { user: owner } } = await supabase.auth.getUser();
+      const events = (analyticsRes.data || []).filter(e => !owner?.id || e.visitor_id !== owner.id);
       const vehicles = vehiclesList || [];
 
       // If shop has vehicles and no standard products, map vehicles into products structure for metrics
@@ -298,33 +310,45 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
         );
       }
 
-      // 5. RECENT ACTIVITY CHRONOLOGICAL EVENTS FROM REAL EVENTS
-      const recentActivity: ActivityItem[] = events.slice(0, 10).map((e, idx) => {
-        let title = 'Store activity recorded.';
-        let type: ActivityItem['type'] = 'view';
-        if (e.event_type === 'whatsapp_click') {
-          title = `Someone clicked WhatsApp (${e.metadata?.product_name || 'Product'}).`;
-          type = 'whatsapp';
-        } else if (e.event_type === 'map_open') {
-          title = 'Someone clicked Visit Shop.';
-          type = 'visit';
-        } else if (e.event_type === 'product_view') {
-          title = `Someone viewed ${e.metadata?.product_name || 'a product'}.`;
-          type = 'view';
-        } else if (e.event_type === 'shop_visit') {
-          title = 'Someone visited your storefront.';
-          type = 'view';
-        }
-        return {
-          id: e.id || String(idx),
-          title,
-          timeAgo: getTimeAgo(e.created_at),
-          type,
-          date: e.created_at
-        };
+      // 5. Recent customer activity and per-shop seen state.
+      const recentEvents = events.filter(e => ['shop_visit', 'product_view', 'whatsapp_click'].includes(e.event_type))
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5);
+      const seenKey = `threadzw_seen_activity_${shopId}`;
+      let seenIds: string[] = [];
+      try { seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch { seenIds = []; }
+      const recentActivity: ActivityItem[] = recentEvents.map((e, idx) => {
+        const productName = e.metadata?.product_name || 'a product';
+        const title = e.event_type === 'whatsapp_click' ? `Someone tapped WhatsApp on ${productName}`
+          : e.event_type === 'product_view' ? `Someone viewed ${productName}` : 'Someone visited your store';
+        const ageMs = Date.now() - new Date(e.created_at).getTime();
+        return { id: e.id || `${e.created_at}-${idx}`, title, timeAgo: getTimeAgo(e.created_at),
+          type: e.event_type === 'whatsapp_click' ? 'whatsapp' : 'view', date: e.created_at,
+          isNew: ageMs >= 0 && ageMs <= 24 * 60 * 60 * 1000 && !seenIds.includes(e.id) };
       });
+      try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...seenIds, ...recentEvents.map(e => e.id).filter(Boolean)])].slice(-200))); } catch { /* optional */ }
 
-      // 6. REAL 7-DAY SHOP VISITS CHART DATA (Unique Visitors per day)
+      // 6. Build complete Harare calendar days (Zimbabwe is UTC+2).
+      const harareDayKey = (value: string | Date) => new Date(new Date(value).getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const todayHarare = harareDayKey(new Date());
+      const [year, month, day] = todayHarare.split('-').map(Number);
+      const todayUtc = new Date(Date.UTC(year, month - 1, day));
+      const dailyActivity: DailyActivityPoint[] = [];
+      for (let offset = 59; offset >= 0; offset--) {
+        const date = new Date(todayUtc);
+        date.setUTCDate(todayUtc.getUTCDate() - offset);
+        const fullDate = date.toISOString().slice(0, 10);
+        const dayEvents = events.filter(e => e.created_at && harareDayKey(e.created_at) === fullDate);
+        const visitors = new Set(dayEvents.filter(e => e.event_type === 'shop_visit' && e.visitor_id).map(e => e.visitor_id));
+        dailyActivity.push({
+          fullDate,
+          day: date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }),
+          visits: visitors.size,
+          productViews: dayEvents.filter(e => e.event_type === 'product_view').length,
+          whatsappTaps: dayEvents.filter(e => e.event_type === 'whatsapp_click').length
+        });
+      }
+
+            // 6. REAL 7-DAY SHOP VISITS CHART DATA (Unique Visitors per day)
       const dailyVisitsChart: DailyVisitPoint[] = [];
       for (let i = 6; i >= 0; i--) {
         const targetDate = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
@@ -375,7 +399,8 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
           lowStock
         },
         recentActivity,
-        dailyVisitsChart
+        dailyVisitsChart,
+        dailyActivity
       });
 
     } catch (err: any) {
