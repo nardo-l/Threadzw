@@ -1,6 +1,7 @@
 // src/components/design-system/screens/Screen11UpgradeScreen.tsx
 
 import React, { useState } from 'react';
+import { PLANS_CONFIG } from '../../../config/plans';
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -25,8 +26,11 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
 }) => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
-  const proPrice = billingCycle === 'monthly' ? '$1.59' : '$1.27';
-  const proPeriod = '/month';
+  const freePlan = PLANS_CONFIG.clothing.free;
+  const proPlan = PLANS_CONFIG.clothing.premium;
+  const yearlySavings = Math.round((1 - (proPlan.yearlyPrice || 0) / (proPlan.price * 12)) * 100);
+  const proPrice = billingCycle === 'monthly' ? `${proPlan.price}` : `${proPlan.yearlyPrice}`;
+  const proPeriod = billingCycle === 'monthly' ? '/month' : '/year';
 
   return (
     <div className="flex-1 flex flex-col justify-between select-none font-sans text-black -mx-1">
@@ -79,7 +83,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
           >
             <span>Yearly</span>
             <span className="text-[9px] bg-black text-[#C6FF00] px-1.5 py-0.2 rounded-full uppercase font-black tracking-tight">
-              Save 20%
+              Save {yearlySavings}%
             </span>
           </button>
         </div>
@@ -105,11 +109,11 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
             <div className="space-y-1.5 pt-1 text-[10px] font-medium text-zinc-600">
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
-                <span>2 Products</span>
+                <span>{freePlan.maxActiveListings} Products</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
-                <span>5 Photos per product</span>
+                <span>{freePlan.maxImagesPerListing} Photos per product</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
@@ -151,7 +155,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
               </div>
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
-                <span>10 Photos per product</span>
+                <span>{proPlan.maxImagesPerListing} Photos per product</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
@@ -164,10 +168,6 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
               <div className="flex items-center gap-1.5">
                 <Check size={11} className="text-black stroke-[3] shrink-0" />
                 <span>Featured products</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Check size={11} className="text-black stroke-[3] shrink-0" />
-                <span>Priority support</span>
               </div>
             </div>
           </div>
