@@ -642,7 +642,7 @@ function AppContent() {
   }
 
   if (appStage === 'pricing' || cleanPath === '/pricing') {
-    return <Navigate to="/onboarding" replace />;
+    return <Subscription />;
   }
   if (appStage === 'setup-success' || cleanPath === '/setup-success') {
     return <Navigate to="/dashboard" replace />;
