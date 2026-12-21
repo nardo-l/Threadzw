@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Eye, MessageCircle, Share2, Users } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
 import type { DailyActivityPoint } from '../../hooks/useDashboard';
 
 type Metric = 'visits' | 'productViews' | 'whatsappTaps';
@@ -24,8 +25,9 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
   const [range, setRange] = useState<Range>(7);
   const [metric, setMetric] = useState<Metric>('visits');
   const [selected, setSelected] = useState<number | null>(null);
-  const chartRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const node = chartRef.current;
@@ -39,6 +41,14 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+
   const current = useMemo(() => days.slice(-range), [days, range]);
   const previous = useMemo(() => days.slice(-(range * 2), -range), [days, range]);
   const total = (list: DailyActivityPoint[], key: Metric) => list.reduce((sum, day) => sum + day[key], 0);
@@ -47,15 +57,11 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
   const allZero = current.every(day => day.visits === 0 && day.productViews === 0 && day.whatsappTaps === 0);
   const values = current.map(day => day[metric]);
   const maxValue = Math.max(4, ...values);
-  const plotHeight = 126;
-  const plotTop = 8;
-  const plotBottom = plotTop + plotHeight;
-  const svgHeight = 158;
-  const leftPad = 26;
-  const chartWidth = Math.max(120, width - leftPad);
-  const slotWidth = chartWidth / Math.max(1, current.length);
-  const barWidth = Math.max(4, slotWidth * 0.6);
   const gridValues = [maxValue, Math.round(maxValue / 2), 0];
+  const chartLeft = 26;
+  const chartRight = 4;
+  const slotWidth = (width - chartLeft - chartRight) / Math.max(1, current.length);
+  const barWidth = Math.max(4, slotWidth * 0.6);
   const selectedDay = selected === null ? null : current[selected];
   const rangeLabel = range === 7 ? 'last 7 days' : 'last 30 days';
   const insight = useMemo(() => {
@@ -108,30 +114,20 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
         <p className="mt-3 text-[13px] font-medium text-[#333]">No visits yet. Share your link to get your first one.</p>
         <button type="button" onClick={onShare} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">Share link <ArrowRight size={14} /></button>
       </div> : <div className="mt-4">
-        <div ref={chartRef} className="relative w-full" onKeyDown={event => { if (event.key === 'Escape') setSelected(null); }}>
-          <svg width={width} height={svgHeight} viewBox={`0 0 ${width} ${svgHeight}`} role="img" aria-label={`${metrics.find(item => item.key === metric)?.label} over the last ${range} days`}>
-            {gridValues.map((value, index) => {
-              const y = plotBottom - (value / maxValue) * plotHeight;
-              return <g key={value}><line x1={leftPad} x2={width} y1={y} y2={y} stroke="#EEEEEE" strokeWidth="1" />{index < gridValues.length && <text x={leftPad - 7} y={y + 3.5} textAnchor="end" fontSize="10" fill="#8A8A8A">{value}</text>}</g>;
-            })}
-            {current.map((day, index) => {
-              const value = day[metric];
-              const barHeight = value === 0 ? 4 : Math.max(4, (value / maxValue) * plotHeight);
-              const x = leftPad + index * slotWidth + (slotWidth - barWidth) / 2;
-              const y = plotBottom - barHeight;
-              const isToday = index === current.length - 1;
-              return <g key={day.fullDate} role="button" tabIndex={0} aria-label={`${dateLabel(day.fullDate)}: ${value} ${metric === 'visits' ? 'visits' : metric === 'productViews' ? 'product views' : 'WhatsApp taps'}`} onClick={() => setSelected(selected === index ? null : index)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(index); } }}>
-                <rect x={leftPad + index * slotWidth} y={plotTop} width={slotWidth} height={plotHeight + 5} fill="transparent" />
-                <rect className="tw-activity-bar" x={x} y={y} width={barWidth} height={barHeight} rx="6" fill={value === 0 ? '#E5E5E5' : isToday ? '#5E9E48' : '#A9CF8E'} style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }} />
-              </g>;
-            })}
-          </svg>
-          {selectedDay && <div className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-[#111] px-2.5 py-1.5 text-[10px] font-medium text-white shadow-lg" style={{ left: Math.max(48, Math.min(width - 48, leftPad + (selected! + .5) * slotWidth)) }}>
+        <div ref={chartRef} className="relative w-full">
+          <BarChart width={Math.max(1, width)} height={158} data={current} margin={{ top: 8, right: chartRight, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke="#EEEEEE" vertical={false} />
+            <XAxis dataKey="fullDate" height={20} axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#8A8A8A' }} interval={0}
+              tickFormatter={(value, index) => range === 7 ? (current[index]?.day || '') : (index % 5 === 0 || index === current.length - 1 ? new Date(`${value}T12:00:00Z`).getUTCDate().toString() : '')} />
+            <YAxis width={chartLeft} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#8A8A8A' }} domain={[0, maxValue]} ticks={gridValues} allowDecimals={false} />
+            <Bar dataKey={metric} barSize={barWidth} minPointSize={4} radius={[6, 6, 0, 0]} isAnimationActive={!reduceMotion} animationDuration={420} animationEasing="ease-out"
+              onClick={(_, index) => setSelected(typeof index === 'number' ? index : null)}>
+              {current.map((day, index) => <Cell key={day.fullDate} fill={day[metric] === 0 ? '#E5E5E5' : index === current.length - 1 ? '#5E9E48' : '#A9CF8E'} />)}
+            </Bar>
+          </BarChart>
+          {selectedDay && <div className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-[#111] px-2.5 py-1.5 text-[10px] font-medium text-white shadow-lg" style={{ left: Math.max(48, Math.min(width - 48, chartLeft + (selected! + .5) * slotWidth)) }}>
             {dateLabel(selectedDay.fullDate)} · {selectedDay[metric]} {metric === 'visits' ? (selectedDay[metric] === 1 ? 'visit' : 'visits') : metric === 'productViews' ? (selectedDay[metric] === 1 ? 'product view' : 'product views') : (selectedDay[metric] === 1 ? 'WhatsApp tap' : 'WhatsApp taps')}
           </div>}
-        </div>
-        <div className="mt-1 grid text-[9px] text-[#8A8A8A]" style={{ gridTemplateColumns: `repeat(${current.length}, minmax(0, 1fr))` }}>
-          {current.map((day, index) => <span key={day.fullDate} className={`text-center ${range === 30 && index % 5 !== 0 && index !== current.length - 1 ? 'invisible' : ''}`}>{range === 7 ? day.day : new Date(`${day.fullDate}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', timeZone: 'UTC' })}</span>)}
         </div>
         {insight && <p className="mt-3 text-[12px] leading-5 text-[#6B6B6B]">{insight}</p>}
       </div>}
