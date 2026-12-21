@@ -164,8 +164,14 @@ export class SubscriptionService {
     const currentEnd = subscription.current_period_end ? new Date(subscription.current_period_end) : null;
     const base = currentEnd && Number.isFinite(currentEnd.getTime()) && currentEnd.getTime() > now.getTime() ? currentEnd : now;
     const nextEnd = new Date(base);
-    if (subscription.billing_cycle === 'yearly') nextEnd.setFullYear(nextEnd.getFullYear() + 1);
-    else nextEnd.setMonth(nextEnd.getMonth() + 1);
+    const proPlan = PLANS_CONFIG.clothing.premium;
+    const periodMonths = subscription.billing_cycle === 'yearly' ? proPlan.yearlyPeriodMonths : proPlan.billingPeriodMonths;
+    if (!periodMonths) throw new Error('PLAN_PERIOD_CONFIGURATION_MISSING');
+    const targetDay = nextEnd.getDate();
+    nextEnd.setDate(1);
+    nextEnd.setMonth(nextEnd.getMonth() + periodMonths);
+    const finalDay = new Date(nextEnd.getFullYear(), nextEnd.getMonth() + 1, 0).getDate();
+    nextEnd.setDate(Math.min(targetDay, finalDay));
     const nowIso = now.toISOString();
     const endIso = nextEnd.toISOString();
 
