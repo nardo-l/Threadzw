@@ -1,6 +1,6 @@
 // src/screens/Dashboard.tsx
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Loader2, 
@@ -34,6 +34,7 @@ export const Dashboard: React.FC = () => {
   const { user, session, loading: authLoading } = useAuth();
   const { shop, loading: shopLoading, refreshShop } = useShopContext();
   const [menuOpen, setMenuOpen] = useState(false);
+  const activitySectionRef = useRef<HTMLElement | null>(null);
 
 
 
@@ -60,6 +61,23 @@ export const Dashboard: React.FC = () => {
     dailyActivity,
     loading: dashboardLoading
   } = useDashboard(shop?.id);
+
+  useEffect(() => {
+    const node = activitySectionRef.current;
+    if (!node || recentActivity.length === 0 || !shop?.id) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      try {
+        const key = `threadzw_seen_activity_${shop.id}`;
+        const existing: string[] = JSON.parse(localStorage.getItem(key) || '[]');
+        const nextIds = recentActivity.map(item => item.id);
+        localStorage.setItem(key, JSON.stringify([...new Set([...existing, ...nextIds])].slice(-200)));
+      } catch { /* local storage is optional */ }
+      observer.disconnect();
+    }, { threshold: 0.2 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shop?.id, recentActivity]);
 
   useEffect(() => {
     if (!authLoading && !session) {
@@ -175,7 +193,7 @@ export const Dashboard: React.FC = () => {
         <section className="mt-6"><div className="mb-3 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">Quick actions</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">Manage your shop</p></div><button onClick={() => setMenuOpen(true)} aria-label="More quick actions" className="seller-dashboard-more">•••</button></div><div className="grid grid-cols-4 gap-2"><button onClick={() => navigate(shop?.page_type === 'vehicles' ? '/add-vehicle' : '/add-product')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Plus size={19} /></span><span>Add product</span></button><button onClick={handleCopyShopLink} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Share2 size={19} /></span><span>Share link</span></button><button onClick={() => navigate('/inventory')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Package size={19} /></span><span>Inventory</span></button><button onClick={() => navigate('/analytics')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><TrendingUp size={19} /></span><span>Analytics</span></button></div></section>
         <StoreActivityCard days={dailyActivity} loading={dashboardLoading} onShare={handleCopyShopLink} />
 
-        <section className="seller-dashboard-card mt-6 rounded-[22px] bg-white p-5 shadow-[0_5px_22px_rgba(17,17,17,.045)]">
+        <section ref={activitySectionRef} className="seller-dashboard-card mt-6 rounded-[22px] bg-white p-5 shadow-[0_5px_22px_rgba(17,17,17,.045)]">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-[16px] font-semibold tracking-tight text-[#111]">Recent customer activity</h3>
