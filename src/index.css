@@ -1931,6 +1931,8 @@ body { background: var(--bg); color: var(--ink); }
 .landing-final-cta .landing-eyebrow { color:var(--accent-soft); }
 .landing-final-cta h2 { max-width:760px; margin:0 auto; font-size:clamp(36px,6vw,62px); line-height:1.02; letter-spacing:-.05em; }
 .landing-final-cta .landing-button { margin-top:28px; }
+.landing-footer-whatsapp { color:var(--muted); text-decoration:none; }
+.landing-footer-whatsapp:hover { color:var(--ink); }
 .landing-footer { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:25px max(28px,calc((100vw - 1120px)/2)); background:var(--bg); color:var(--muted); font-size:12px; }
 .landing-as-used[hidden] { display:none !important; }
 @media (max-width: 767px) {
