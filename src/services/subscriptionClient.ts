@@ -3,7 +3,6 @@ import { SubscriptionStatus, BillingCycle, SellerCategory, SellerPlan } from '..
 
 export const THREADZW_NARDOPAY_MONTHLY_LINK = 'https://threadzw.nardopay.com/pay/threadwsubscription';
 export const THREADZW_NARDOPAY_SUCCESS_REDIRECT = 'https://threadzw.vercel.app/subscription/success';
-export const THREADZW_PREMIUM_PRICE = 1.59;
 
 export interface CreatePaymentLinkResponse {
   success: boolean;
@@ -46,10 +45,6 @@ export interface SubscriptionStatusResponse {
   paymentSubmittedAt?: string | null;
   paymentVerifiedAt?: string | null;
   paymentRequired?: boolean;
-  trialStartedAt?: string | null;
-  trialEndsAt?: string | null;
-  trialProvider?: string | null;
-  promoCode?: string | null;
   error?: string;
 }
 
@@ -59,44 +54,18 @@ class SubscriptionClientService {
     return session?.access_token || null;
   }
 
-  /** Legacy API retained for compatibility; checkout uses THREADZW_NARDOPAY_MONTHLY_LINK. */
-  public async createPaymentLink(shopId: string): Promise<CreatePaymentLinkResponse> {
+  /** Creates a server-priced NardoPay checkout for the selected prepaid period. */
+  public async createPaymentLink(shopId: string, billingCycle: 'monthly' | 'yearly' = 'monthly'): Promise<CreatePaymentLinkResponse> {
     const token = await this.getAuthToken();
     if (!token) throw new Error('Please sign in to upgrade your shop.');
     const response = await fetch('/api/subscriptions/create-payment-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ shopId })
+      body: JSON.stringify({ shopId, billingCycle })
     });
     const data = await response.json();
     if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Failed to start payment');
     return data as CreatePaymentLinkResponse;
-  }
-
-  public async markPaymentSubmitted(shopId: string): Promise<{ success: boolean; message?: string }> {
-    const token = await this.getAuthToken();
-    if (!token) throw new Error('Please sign in to submit your payment.');
-    const response = await fetch('/api/subscriptions/mark-payment-submitted', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ shopId })
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Could not update payment status');
-    return data;
-  }
-
-  public async redeemPromoCode(shopId: string, code: string): Promise<{ success: boolean; code: string; trialDays: number; trialStartedAt: string; trialEndsAt: string; redemptionsRemaining: number }> {
-    const token = await this.getAuthToken();
-    if (!token) throw new Error('Authentication required');
-    const response = await fetch('/api/subscriptions/redeem-promo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ shopId, code })
-    });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Could not redeem promo code');
-    return data;
   }
 
   public async getStatus(shopId: string): Promise<SubscriptionStatusResponse> {
@@ -110,16 +79,7 @@ class SubscriptionClientService {
     return data as SubscriptionStatusResponse;
   }
 
-  public async verifyFallback(shopId: string, linkCode?: string): Promise<{ verified: boolean; plan?: string; reason?: string }> {
-    const token = await this.getAuthToken();
-    if (!token) throw new Error('Authentication required');
-    const response = await fetch('/api/subscriptions/verify-fallback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ shopId, linkCode })
-    });
-    return await response.json();
-  }
+
 }
 
 export const subscriptionClient = new SubscriptionClientService();
