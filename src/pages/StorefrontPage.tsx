@@ -33,6 +33,7 @@ import { CartItem, StorefrontPageType } from '../components/storefront/types';
 import { ShopLogo } from '../components/ui/ShopImage';
 import { StorefrontAnnouncementBar, StorefrontHeader, StorefrontFooter, StorefrontMenu, StorefrontSearchOverlay, StorefrontBagDrawer } from '../components/storefront/StorefrontChrome';
 import { getAbsoluteShopUrl } from '../utils/shopUrl';
+import { getProductLimit } from '../config/plans';
 import { getImageUrl } from '../utils/imageUrl';
 import { DEFAULT_STOREFRONT_THEME, extractLogoTheme } from '../utils/storefrontTheme';
 
@@ -264,7 +265,16 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
         total_stock: p.stock !== undefined ? p.stock : (p.total_stock || 0)
       }));
 
-      setProducts(mapped);
+      // Keep every product in the database, but only expose the current plan's allowance publicly.
+      // Featured products take priority, then the newest listings fill the remaining slots.
+      const productLimit = getProductLimit(shopResult);
+      const storefrontProducts = productLimit === null
+        ? mapped
+        : [...mapped]
+            .sort((a, b) => Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured))
+              || new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+            .slice(0, productLimit);
+      setProducts(storefrontProducts);
 
       // Sync local storage Cart
       const storedCart = localStorage.getItem(`threadzw_cart_${shopResult.id}`);
