@@ -43,13 +43,6 @@ export function getPlanForCategory(category: SellerCategory, plan: SellerPlan='f
 export function getPlansForCategory(category: SellerCategory): PlanConfig[] { if(category==='general') return [PLANS_CONFIG.general.free]; return [PLANS_CONFIG[category].free,PLANS_CONFIG[category].premium]; }
 export function getPlanConfig(shop: Shop | null | undefined): PlanConfig { return getPlanForCategory(resolveSellerCategory(shop?.page_type),normalizePlan(shop?.plan)); }
 
-export function isShopViewOnly(shop: Shop | null | undefined): boolean {
-  if (!shop) return false;
-  if (shop.payment_verification_status === 'pending' || shop.account_status === 'pending_payment') return true;
-  if (String(shop.account_status || '').toLowerCase() === 'suspended') return true;
-  return false;
-}
-
 export function getProductLimit(shop: Shop | null | undefined): number | null {
   if (isPro(shop)) return null;
   const category=resolveSellerCategory(shop?.page_type);
@@ -73,7 +66,7 @@ export function canAddProduct(shop:Shop|null|undefined,currentActiveCount:number
 }
 export function canAddVehicle(shop:Shop|null|undefined,currentActiveCount:number) { const limit=getVehicleLimit(shop)??1; const allowed=currentActiveCount<limit; return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`You've reached the ${limit}-vehicle limit.`}; }
 export function canUseCustomBranding(shop:Shop|null|undefined):boolean { return isPro(shop); }
-export function canRemoveBranding(shop:Shop|null|undefined):boolean { return isPro(shop) || isTrialActive(shop); }
+export function canRemoveBranding(shop:Shop|null|undefined):boolean { return isPro(shop); }
 export function canViewAnalytics(_shop:Shop|null|undefined):boolean { return true; }
 export function canUseTemplate(shop:Shop|null|undefined,templateId:string):boolean { return isPro(shop) || ['default','basic','minimal'].includes(templateId); }
 export function getEntitlements(shop:Shop|null|undefined,counts?:{products?:number;vehicles?:number}):ShopEntitlements { const category=resolveSellerCategory(shop?.page_type); const plan=normalizePlan(shop?.plan); const pro=isPro(shop); const activeProducts=counts?.products??0; const activeVehicles=counts?.vehicles??0; const maxProducts=getProductLimit(shop); const maxVehicles=getVehicleLimit(shop); const productCheck=canAddProduct(shop,activeProducts); const vehicleCheck=canAddVehicle(shop,activeVehicles); return {category,plan,isPro:pro,maxActiveProducts:maxProducts,maxActiveVehicles:maxVehicles,maxImagesPerVehicle:getVehicleImageLimit(shop),canAddMoreProducts:productCheck.allowed,canAddMoreVehicles:vehicleCheck.allowed,canUseCustomBranding:canUseCustomBranding(shop),canRemoveBranding:canRemoveBranding(shop),canViewAnalytics:canViewAnalytics(shop),canUseAdvancedFiltering:pro,canFeatureListings:pro,activeProductsCount:activeProducts,activeVehiclesCount:activeVehicles,productLimitReached:!productCheck.allowed,vehicleLimitReached:!vehicleCheck.allowed}; }
