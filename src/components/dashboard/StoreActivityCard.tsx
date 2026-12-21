@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BarChart3, Eye, MessageCircle, Share2, Users } from 'lucide-react';
+import { ArrowRight, Eye, MessageCircle, Share2, Users } from 'lucide-react';
 import type { DailyActivityPoint } from '../../hooks/useDashboard';
 
 type Metric = 'visits' | 'productViews' | 'whatsappTaps';
@@ -11,10 +11,10 @@ interface Props {
   onShare: () => void;
 }
 
-const metrics: { key: Metric; label: string; icon: React.ReactNode }[] = [
-  { key: 'visits', label: 'Visits', icon: <Users size={14} /> },
-  { key: 'productViews', label: 'Product views', icon: <Eye size={14} /> },
-  { key: 'whatsappTaps', label: 'WhatsApp taps', icon: <MessageCircle size={14} /> }
+const metrics: { key: Metric; label: string }[] = [
+  { key: 'visits', label: 'Visits' },
+  { key: 'productViews', label: 'Product views' },
+  { key: 'whatsappTaps', label: 'WhatsApp taps' }
 ];
 
 const number = (value: number) => new Intl.NumberFormat('en').format(value);
