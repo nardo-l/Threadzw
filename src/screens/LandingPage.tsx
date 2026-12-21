@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, MessageCircle, Bell, Eye, ShoppingBag } from 'lucide-react';
 import { trackLandingPageView } from '../lib/analytics';
@@ -85,22 +85,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
   useEffect(() => { trackLandingPageView(); }, []);
 
   const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const phoneFrameRef = useRef<HTMLDivElement>(null);
+  const [phoneScale, setPhoneScale] = useState(1);
+  useEffect(() => {
+    const frame = phoneFrameRef.current;
+    if (!frame) return;
+    const updateScale = () => setPhoneScale(Math.min(1, Math.max(0.1, (frame.clientWidth - 16) / 390)));
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
   const storeMock = useMemo(() => (
-    <div className="landing-phone-screen">
-      <StorefrontHome
-        shop={sampleShop}
-        products={sampleProducts}
-        categories={[]}
-        wishlist={[]}
-        onToggleWishlist={() => undefined}
-        onNavigateToPage={() => undefined}
-        onAddToCart={() => undefined}
-        onOpenMenu={() => undefined}
-        onOpenSearch={() => undefined}
-        onOpenBag={() => undefined}
-      />
+    <div className="landing-phone-screen" aria-hidden="true">
+      <div className="landing-phone-scaled" style={{ width: 390 * phoneScale, height: 760 * phoneScale }}>
+        <div className="landing-phone-canvas" style={{ transform: `scale(${phoneScale})` }}>
+          <div className="landing-phone-status"><span>9:41</span><span className="landing-phone-status-icons"><i/><i/><b/></span></div>
+          <StorefrontHome
+            shop={sampleShop}
+            products={sampleProducts}
+            categories={[]}
+            wishlist={[]}
+            onToggleWishlist={() => undefined}
+            onNavigateToPage={() => undefined}
+            onAddToCart={() => undefined}
+            onOpenMenu={() => undefined}
+            onOpenSearch={() => undefined}
+            onOpenBag={() => undefined}
+          />
+        </div>
+      </div>
     </div>
-  ), []);
+  ), [phoneScale]);
 
   return (
     <div className="tw-landing">
@@ -126,11 +142,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
             <p className="landing-subtitle">Get your own store link for your bio. Customers browse your clothes and order on WhatsApp.</p>
             <button className="landing-button landing-button-dark landing-hero-cta" onClick={onStartFree}>Create your free store <ArrowRight size={18}/></button>
             <span className="landing-free-note">Free to start. {freeLimit} products. No card needed.</span>
-            <p className="landing-clarifier">Your store, your customers. Orders go straight to your WhatsApp.</p>
+            <p className="landing-clarifier">Your store, your customers. ThreadZW isn't a marketplace. Orders go straight to your WhatsApp.</p>
           </div>
 
           <div className="landing-hero-stage">
-            <div className="landing-phone">
+            <div className="landing-phone" ref={phoneFrameRef}>
               <div className="landing-phone-island" />
               {storeMock}
               <div className="landing-phone-order"><MessageCircle size={14}/> Order on WhatsApp</div>
