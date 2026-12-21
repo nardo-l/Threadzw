@@ -18,7 +18,7 @@ const metrics: { key: Metric; label: string; icon: React.ReactNode }[] = [
 ];
 
 const number = (value: number) => new Intl.NumberFormat('en').format(value);
-const dateLabel = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dateLabel = (value: string) => new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
 
 export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) => {
   const [range, setRange] = useState<Range>(7);
@@ -55,7 +55,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
   const chartWidth = Math.max(120, width - leftPad);
   const slotWidth = chartWidth / Math.max(1, current.length);
   const barWidth = Math.max(4, slotWidth * 0.6);
-  const gridValues = [...new Set([maxValue, Math.round(maxValue * 2 / 3), Math.round(maxValue / 3), 0])];
+  const gridValues = [maxValue, Math.round(maxValue / 2), 0];
   const selectedDay = selected === null ? null : current[selected];
   const delta = currentTotal - previousTotal;
   const rangeLabel = range === 7 ? 'last 7 days' : 'last 30 days';
@@ -122,7 +122,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
               const y = plotBottom - barHeight;
               const isToday = index === current.length - 1;
               return <g key={day.fullDate} role="button" tabIndex={0} aria-label={`${dateLabel(day.fullDate)}: ${value} ${metric === 'visits' ? 'visits' : metric === 'productViews' ? 'product views' : 'WhatsApp taps'}`} onClick={() => setSelected(selected === index ? null : index)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(index); } }}>
-                <rect x={x} y={plotTop} width={slotWidth} height={plotHeight + 5} fill="transparent" />
+                <rect x={leftPad + index * slotWidth} y={plotTop} width={slotWidth} height={plotHeight + 5} fill="transparent" />
                 <rect className="tw-activity-bar" x={x} y={y} width={barWidth} height={barHeight} rx="6" fill={value === 0 ? '#E5E5E5' : isToday ? '#5E9E48' : '#A9CF8E'} style={{ animationDelay: `${Math.min(index, 20) * 12}ms` }} />
               </g>;
             })}
