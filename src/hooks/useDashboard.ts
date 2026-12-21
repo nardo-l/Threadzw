@@ -325,7 +325,6 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
           type: e.event_type === 'whatsapp_click' ? 'whatsapp' : 'view', date: e.created_at,
           isNew: ageMs >= 0 && ageMs <= 24 * 60 * 60 * 1000 && !seenIds.includes(e.id) };
       });
-      try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...seenIds, ...recentEvents.map(e => e.id).filter(Boolean)])].slice(-200))); } catch { /* optional */ }
 
       // 6. Build complete Harare calendar days (Zimbabwe is UTC+2).
       const harareDayKey = (value: string | Date) => {
