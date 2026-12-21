@@ -67,7 +67,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
             onClick={() => interactive && setBillingCycle('monthly')}
             className={`flex-1 py-1.5 rounded-lg text-xs font-black transition-all ${
               billingCycle === 'monthly'
-                ? 'bg-[#C6FF00] text-black shadow-2xs'
+                ? 'bg-[#5E9E48] text-black shadow-2xs'
                 : 'text-zinc-500 hover:text-black font-semibold'
             } ${interactive ? 'cursor-pointer' : 'cursor-default'}`}
           >
@@ -77,12 +77,12 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
             onClick={() => interactive && setBillingCycle('yearly')}
             className={`flex-1 py-1.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
               billingCycle === 'yearly'
-                ? 'bg-[#C6FF00] text-black shadow-2xs'
+                ? 'bg-[#5E9E48] text-black shadow-2xs'
                 : 'text-zinc-500 hover:text-black font-semibold'
             } ${interactive ? 'cursor-pointer' : 'cursor-default'}`}
           >
             <span>Yearly</span>
-            <span className="text-[9px] bg-black text-[#C6FF00] px-1.5 py-0.2 rounded-full uppercase font-black tracking-tight">
+            <span className="text-[9px] bg-black text-[#5E9E48] px-1.5 py-0.2 rounded-full uppercase font-black tracking-tight">
               Save {yearlySavings}%
             </span>
           </button>
@@ -128,10 +128,10 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
         </div>
 
         {/* Pro Plan Card */}
-        <div className="p-3 rounded-2xl border-2 border-[#C6FF00] bg-white flex flex-col justify-between relative shadow-sm">
+        <div className="p-3 rounded-2xl border-2 border-[#5E9E48] bg-white flex flex-col justify-between relative shadow-sm">
           {/* Most Popular Badge */}
           <div className="absolute -top-2.5 right-3">
-            <span className="bg-[#C6FF00] text-black font-black text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-full shadow-2xs">
+            <span className="bg-[#5E9E48] text-black font-black text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-full shadow-2xs">
               Most Popular
             </span>
           </div>
@@ -179,7 +179,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
       <div className="space-y-1.5 pt-2 px-1">
         <button
           onClick={onUpgradeToPro}
-          className={`w-full bg-[#C6FF00] hover:bg-[#b5eb00] active:scale-[0.98] text-black font-black text-xs uppercase tracking-wider py-3.5 px-5 rounded-2xl flex items-center justify-between transition-all shadow-sm ${
+          className={`w-full bg-[#5E9E48] hover:bg-[#4F8B3D] active:scale-[0.98] text-black font-black text-xs uppercase tracking-wider py-3.5 px-5 rounded-2xl flex items-center justify-between transition-all shadow-sm ${
             interactive ? 'cursor-pointer' : 'cursor-default'
           }`}
         >
@@ -188,7 +188,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
         </button>
 
         <p className="text-[10px] text-zinc-400 font-medium text-center">
-          Cancel anytime. No hidden fees.
+          Prepaid plans. No automatic renewal.
         </p>
       </div>
 
@@ -204,7 +204,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
           <PlusCircle size={17} />
         </div>
         <div className="flex flex-col items-center text-black">
-          <div className="w-6 h-6 rounded-md bg-[#C6FF00] flex items-center justify-center text-black shadow-2xs">
+          <div className="w-6 h-6 rounded-md bg-[#5E9E48] flex items-center justify-center text-black shadow-2xs">
             <BarChart2 size={14} className="stroke-[2.5]" />
           </div>
         </div>
