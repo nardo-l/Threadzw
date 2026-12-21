@@ -55,7 +55,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
 
   if (lifetime) {
     return (
-      <button type="button" onClick={() => navigate('/pricing')} className="block w-full rounded-[22px] border border-[#B8DDB0] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
+      <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner block w-full rounded-[22px] border border-[#B8DDB0] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF5E7] text-[#5E9E48]"><Sparkles size={18} /></span>
@@ -88,7 +88,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
   if (expired) {
     const hiddenProducts = Math.max(0, liveProductsCount - (freePlan.maxActiveListings || 0));
     return (
-      <button type="button" onClick={() => navigate('/pricing')} className="block w-full rounded-[22px] border border-[#F0CACA] bg-[#FFF3F3] p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.04)]">
+      <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner block w-full rounded-[22px] border border-[#F0CACA] bg-[#FFF3F3] p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.04)]">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[10px] font-bold uppercase tracking-[.13em] text-[#B34A4A]">PRO EXPIRED</span>
           <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#111]">Renew</span>
@@ -104,7 +104,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
     const planName = cycle === 'yearly' ? 'Yearly' : 'Monthly';
     const endingSoon = daysRemaining !== null && daysRemaining > 0 && daysRemaining <= 7;
     return (
-      <div className={`rounded-[22px] border p-4 shadow-[0_5px_20px_rgba(17,17,17,.04)] ${endingSoon ? 'border-[#E9D49A] bg-[#FFF8E8]' : 'border-[#B8DDB0] bg-[#EAF5E7]'}`}>
+      <div className={`threadzw-plan-banner rounded-[22px] border p-4 shadow-[0_5px_20px_rgba(17,17,17,.04)] ${endingSoon ? 'border-[#E9D49A] bg-[#FFF8E8]' : 'border-[#B8DDB0] bg-[#EAF5E7]'}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${endingSoon ? 'bg-[#F8E9BE] text-[#946B17]' : 'bg-white text-[#5E9E48]'}`}><Sparkles size={18} /></span>
@@ -114,7 +114,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
               {!endingSoon && periodEnd && <span className="mt-0.5 block text-[11px] text-[#6B6B6B]">Active until {formatDate(periodEnd)}</span>}
             </span>
           </div>
-          <button type="button" onClick={() => navigate('/pricing')} className="shrink-0 rounded-full bg-[#111] px-3.5 py-2 text-[11px] font-semibold text-white">{endingSoon ? 'Renew' : 'Add time'}</button>
+          <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner-action shrink-0 rounded-full bg-[#111] px-3.5 py-2 text-[11px] font-semibold text-white">{endingSoon ? 'Renew' : 'Add time'}</button>
         </div>
       </div>
     );
@@ -125,7 +125,7 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
   const reached = liveProductsCount >= limit;
   const progress = limit > 0 ? Math.min(100, (liveProductsCount / limit) * 100) : 0;
   return (
-    <button type="button" onClick={() => navigate('/pricing')} className="block w-full rounded-[22px] border border-[#E5E5E5] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
+    <button type="button" onClick={() => navigate('/pricing')} className="threadzw-plan-banner block w-full rounded-[22px] border border-[#E5E5E5] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF5E7] text-[#5E9E48]"><Package size={18} /></span>
         <div className="min-w-0 flex-1">
