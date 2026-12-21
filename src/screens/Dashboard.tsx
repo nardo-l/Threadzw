@@ -206,32 +206,32 @@ export const Dashboard: React.FC = () => {
           </div>
         </section>
 
-        <section className="seller-dashboard-card mt-4 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p></div><button onClick={() => navigate('/inventory')} className="seller-dashboard-more" aria-label="View inventory"><ArrowRight size={16} /></button></div><div className="space-y-3">{realTopProducts && realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map((prod) => (<div key={prod.id} className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{prod.images && prod.images[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}<div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p></div></div><span className="shrink-0 text-[13px] font-semibold text-[#111]">${(prod.price || 0).toFixed(2)}</span></div>)) : <div className="py-6 text-center"><p className="text-[13px] text-[#777]">No products in your shop yet.</p><button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5        <section className="seller-dashboard-card mt-6 rounded-[22px] bg-white p-5 shadow-[0_5px_22px_rgba(17,17,17,.045)]">
-          <div className="mb-3 flex items-center justify-between gap-3">
+        <section className="seller-dashboard-card mt-4 rounded-[22px] bg-white p-5 shadow-[0_5px_22px_rgba(17,17,17,.045)]">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-[16px] font-semibold tracking-tight text-[#111]">Recent customer activity</h3>
-              <p className="mt-0.5 text-[12px] text-[#8A8A8A]">The latest activity from your store</p>
+              <h3 className="text-[16px] font-semibold tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3>
+              <p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p>
             </div>
-            <button onClick={() => navigate('/analytics')} className="seller-dashboard-more shrink-0" aria-label="See all customer activity"><ArrowRight size={16} /></button>
+            <button onClick={() => navigate('/inventory')} className="seller-dashboard-more shrink-0" aria-label="View inventory"><ArrowRight size={16} /></button>
           </div>
-          <div className="space-y-1">
-            {recentActivity.length > 0 ? recentActivity.slice(0, 5).map(act => (
-              <div key={act.id} className="flex items-start gap-3 rounded-[14px] px-2 py-3 transition-colors hover:bg-[#F7F8F6]">
-                <span className="seller-dashboard-icon-tile mt-0.5 shrink-0">{act.type === 'whatsapp' ? <MessageSquare size={17} /> : <Users size={17} />}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="whitespace-normal break-words text-[13px] font-medium leading-[1.4] text-[#222]">{act.title}</p>
-                  <p className="mt-1 text-[11px] text-[#8A8A8A]">{act.timeAgo}</p>
+          <div className="space-y-3">
+            {realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map(prod => (
+              <div key={prod.id} className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  {prod.images?.[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p>
+                    <p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p>
+                  </div>
                 </div>
-                {act.isNew && <span className="mt-0.5 shrink-0 rounded-full bg-[#EEF5E9] px-2.5 py-1 text-[10px] font-semibold text-[#5E8D46]">New</span>}
+                <span className="shrink-0 text-[13px] font-semibold text-[#111]">${(prod.price || 0).toFixed(2)}</span>
               </div>
-            )) : <div className="py-7 text-center">
-              <span className="seller-dashboard-icon-tile mx-auto"><MessageSquare size={19} /></span>
-              <p className="mt-3 text-[13px] font-medium text-[#333]">No recent activity yet</p>
-              <p className="mt-1 text-[12px] text-[#8A8A8A]">Share your store link to start reaching customers.</p>
+            )) : <div className="py-6 text-center">
+              <p className="text-[13px] text-[#777]">No products in your shop yet.</p>
+              <button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5E8D46]">Add your first product <ArrowRight size={13} className="inline" /></button>
             </div>}
           </div>
         </section>
-        <section className="seller-dashboard-card mt-4 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p></div><button onClick={() => navigate('/inventory')} className="seller-dashboard-more" aria-label="View inventory"><ArrowRight size={16} /></button></div><div className="space-y-3">{realTopProducts && realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map((prod) => (<div key={prod.id} className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{prod.images && prod.images[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}<div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p></div></div><span className="shrink-0 text-[13px] font-semibold text-[#111]">${(prod.price || 0).toFixed(2)}</span></div>)) : <div className="py-6 text-center"><p className="text-[13px] text-[#777]">No products in your shop yet.</p><button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5E8D46]">Add your first product <ArrowRight size={13} className="inline" /></button></div>}</div></section>
       </main>
 
       <BottomNavBar />
