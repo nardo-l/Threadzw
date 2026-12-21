@@ -135,7 +135,72 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Free</p>
-                  <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">{`${freePlan.price}`}</p>
+                  <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">{'</p>
+                </div>
+                {!proActive && <span className="rounded-full bg-[#EEF6EB] px-3 py-1.5 text-[11px] font-semibold text-[#397A31]">Your current plan</span>}
+              </div>
+              <ul className="mt-5 space-y-3">
+                {features.map(feature => <li key={feature} className="flex items-center gap-2.5 text-[13px] text-[#111]"><Check size={16} className="shrink-0 text-[#5E9E48]" />{feature}</li>)}
+              </ul>
+            </section>
+
+            <section className="mb-4 rounded-[22px] border border-[#E5E5E5] bg-white p-5 shadow-[0_8px_26px_rgba(17,17,17,.05)]">
+              <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Monthly</p>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">${proPlan.price}</span>
+                <span className="text-sm text-[#6B6B6B]">{`/ ${proPlan.billingCycle === "monthly" ? "month" : "year"}`}</span>
+              </div>
+              <ul className="mt-5 space-y-3">
+                {proFeatures.map(feature => <li key={feature} className="flex items-center gap-2.5 text-[13px] text-[#111]"><Check size={16} className="shrink-0 text-[#5E9E48]" />{feature}</li>)}
+              </ul>
+              <button type="button" onClick={() => startPayment('monthly')} disabled={loadingCycle !== null} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#111] px-5 py-3 text-[13px] font-semibold text-white disabled:opacity-60">
+                {loadingCycle === 'monthly' ? <Loader2 size={17} className="animate-spin" /> : proActive ? 'Add 1 month' : `Pay $${proPlan.price} with NardoPay`}
+              </button>
+            </section>
+
+            <section className="relative mb-4 rounded-[22px] border-2 border-[#5E9E48] bg-white p-5 shadow-[0_8px_26px_rgba(17,17,17,.06)]">
+              <span className="absolute -top-3 left-5 rounded-full bg-[#EAF5E7] px-3 py-1 text-[10px] font-bold text-[#397A31]">Best value, save {yearlySavings}%</span>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Yearly</p>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">${proPlan.yearlyPrice}</span>
+                <span className="text-sm text-[#6B6B6B]">{`/ ${proPlan.yearlyPeriodMonths ? "year" : "month"}`}</span>
+              </div>
+              <p className="mt-1 text-[12px] text-[#6B6B6B]">about ${yearlyMonthly} a month</p>
+              <ul className="mt-5 space-y-3">
+                {proFeatures.map(feature => <li key={feature} className="flex items-center gap-2.5 text-[13px] text-[#111]"><Check size={16} className="shrink-0 text-[#5E9E48]" />{feature}</li>)}
+              </ul>
+              <button type="button" onClick={() => startPayment('yearly')} disabled={loadingCycle !== null} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-[#111] px-5 py-3 text-[13px] font-semibold text-white disabled:opacity-60">
+                {loadingCycle === 'yearly' ? <Loader2 size={17} className="animate-spin" /> : proActive ? 'Add 1 year' : `Pay $${proPlan.yearlyPrice} with NardoPay`}
+              </button>
+            </section>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!whatsappUrl) {
+                  toast.error('WhatsApp payment details are not configured yet.');
+                  return;
+                }
+                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+              }}
+              className="mb-5 block w-full py-2 text-center text-[13px] font-semibold text-[#397A31] underline underline-offset-4"
+            >
+              Prefer EcoCash or cash? Pay on WhatsApp
+            </button>
+          </>
+        )}
+
+        {!lifetime && <div className="space-y-3 rounded-[18px] bg-white/70 p-4 text-[11px] leading-[1.65] text-[#6B6B6B]">
+          <p>Plans are prepaid and don't renew automatically. Pro starts as soon as your payment is confirmed. If you pay on WhatsApp, we switch it on once we've confirmed your payment.</p>
+          <p>If your plan ends, your shop goes back to Free. Nothing is deleted, and extra products are hidden until you renew.</p>
+        </div>}
+      </div>
+    </main>
+  );
+};
+
+export default PricingPlans;
+ + freePlan.price}</p>
                 </div>
                 {!proActive && <span className="rounded-full bg-[#EEF6EB] px-3 py-1.5 text-[11px] font-semibold text-[#397A31]">Your current plan</span>}
               </div>
