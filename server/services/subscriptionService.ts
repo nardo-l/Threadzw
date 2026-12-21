@@ -175,19 +175,6 @@ export class SubscriptionService {
     const nowIso = now.toISOString();
     const endIso = nextEnd.toISOString();
 
-    const { error: updateSubscriptionError } = await serverSupabase
-      .from('subscriptions')
-      .update({
-        status: 'active',
-        current_period_start: nowIso,
-        current_period_end: endIso,
-        nardopay_link_code: null,
-        updated_at: nowIso
-      })
-      .eq('id', subscription.id)
-      .eq('nardopay_link_code', linkCode);
-    if (updateSubscriptionError) throw new Error(`SUBSCRIPTION_ACTIVATION_FAILED: ${updateSubscriptionError.message}`);
-
     const { error: updateShopError } = await serverSupabase
       .from('shops')
       .update({
@@ -208,6 +195,19 @@ export class SubscriptionService {
       })
       .eq('id', subscription.shop_id);
     if (updateShopError) throw new Error(`SHOP_ACTIVATION_FAILED: ${updateShopError.message}`);
+
+    const { error: updateSubscriptionError } = await serverSupabase
+      .from('subscriptions')
+      .update({
+        status: 'active',
+        current_period_start: nowIso,
+        current_period_end: endIso,
+        nardopay_link_code: null,
+        updated_at: nowIso
+      })
+      .eq('id', subscription.id)
+      .eq('nardopay_link_code', linkCode);
+    if (updateSubscriptionError) throw new Error(`SUBSCRIPTION_ACTIVATION_FAILED: ${updateSubscriptionError.message}`);
 
     return { success: true, activated: true, shopId: subscription.shop_id, currentPeriodEnd: endIso };
   }
