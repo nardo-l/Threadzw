@@ -31,13 +31,12 @@ import { ShopSetupChecklist } from '../components/dashboard/ShopSetupChecklist';
 import { toast } from 'sonner';
 import { Paywall } from './Paywall';
 import { DashboardPlanCard } from '../components/plans/DashboardPlanCard';
+import { StoreActivityCard } from '../components/dashboard/StoreActivityCard';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, session, loading: authLoading } = useAuth();
   const { shop, loading: shopLoading, refreshShop } = useShopContext();
-  const [dateFilter, setDateFilter] = useState('May 20 – May 26');
-  const [chartFilter, setChartFilter] = useState('Last 7 days');
   const [menuOpen, setMenuOpen] = useState(false);
 
 
@@ -63,6 +62,7 @@ export const Dashboard: React.FC = () => {
     topProducts: realTopProducts,
     recentActivity,
     dailyVisitsChart,
+    dailyActivity,
     loading: dashboardLoading
   } = useDashboard(shop?.id);
 
@@ -105,39 +105,6 @@ export const Dashboard: React.FC = () => {
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
   }, []);
-
-  // Real 7-day shop visits chart calculation (Hook must be called unconditionally)
-  const maxVisitsScale = useMemo(() => {
-    if (!dailyVisitsChart || dailyVisitsChart.length === 0) return 10;
-    const maxVal = Math.max(...dailyVisitsChart.map(p => p.visits));
-    return maxVal > 0 ? maxVal : 5;
-  }, [dailyVisitsChart]);
-
-  const visitPoints = useMemo(() => {
-    if (!dailyVisitsChart || dailyVisitsChart.length === 0) {
-      return [
-        { day: 'Day 1', visits: 0, x: 10, y: 75 },
-        { day: 'Day 2', visits: 0, x: 23.3, y: 75 },
-        { day: 'Day 3', visits: 0, x: 36.6, y: 75 },
-        { day: 'Day 4', visits: 0, x: 50, y: 75 },
-        { day: 'Day 5', visits: 0, x: 63.3, y: 75 },
-        { day: 'Day 6', visits: 0, x: 76.6, y: 75 },
-        { day: 'Day 7', visits: 0, x: 90, y: 75 },
-      ];
-    }
-
-    return dailyVisitsChart.map((pt, idx) => {
-      const xPct = 10 + idx * 13.33;
-      const ratio = Math.min(1, Math.max(0, pt.visits / maxVisitsScale));
-      const yVal = 75 - ratio * 60;
-      return {
-        day: pt.day,
-        visits: pt.visits,
-        x: xPct,
-        y: yVal
-      };
-    });
-  }, [dailyVisitsChart, maxVisitsScale]);
 
   if (shopLoading || authLoading || dashboardLoading) {
     return (
@@ -211,78 +178,34 @@ export const Dashboard: React.FC = () => {
         <section className="seller-dashboard-cta mt-5"><div className="relative z-10 max-w-[250px]"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">Grow your reach</p><h3 className="mt-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.04em] text-white">Share your store</h3><p className="mt-2 text-[13px] leading-relaxed text-white/65">Put your shop in front of more customers across Zimbabwe.</p><button onClick={handleCopyShopLink} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] font-semibold text-[#111] normal-case tracking-normal">Get started <ArrowRight size={16} /></button></div><div className="seller-dashboard-cta-mark" aria-hidden="true"><Share2 size={34} strokeWidth={1.4} /></div></section>
         <section className="mt-6 grid grid-cols-2 gap-3"><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Unique visitors</p><span className="seller-dashboard-icon-tile"><Users size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{totalVisitors.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">Store visits</p></div><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Customer interests</p><span className="seller-dashboard-icon-tile"><MessageSquare size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{whatsappClicks.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">WhatsApp clicks</p></div></section>
         <section className="mt-6"><div className="mb-3 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">Quick actions</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">Manage your shop</p></div><button onClick={() => setMenuOpen(true)} aria-label="More quick actions" className="seller-dashboard-more">•••</button></div><div className="grid grid-cols-4 gap-2"><button onClick={() => navigate(shop?.page_type === 'vehicles' ? '/add-vehicle' : '/add-product')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Plus size={19} /></span><span>Add product</span></button><button onClick={handleCopyShopLink} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Share2 size={19} /></span><span>Share link</span></button><button onClick={() => navigate('/inventory')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><Package size={19} /></span><span>Inventory</span></button><button onClick={() => navigate('/analytics')} className="seller-dashboard-quick-action"><span className="seller-dashboard-icon-tile"><TrendingUp size={19} /></span><span>Analytics</span></button></div></section>
-        {/* Real Shop Visits Overview Chart Card */}
-        <div className="seller-dashboard-card p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-[15px] font-medium tracking-tight text-[#111]">Shop Visits Overview</h3>
-              <p className="text-[11px] text-zinc-400 font-normal">Real storefront visitors over the past 7 days</p>
-            </div>
-            <button 
-              onClick={() => setChartFilter(chartFilter === 'Last 7 days' ? 'Last 30 days' : 'Last 7 days')}
-              className="flex items-center gap-1.5 bg-[#F7F7F7] border border-[#EEEEEE] rounded-full px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs hover:border-zinc-300 transition-colors cursor-pointer"
-            >
-              <span>{chartFilter}</span>
-              <ChevronDown size={13} className="text-zinc-400" />
-            </button>
-          </div>
-
-          {/* SVG Line Chart */}
-          <div className="pt-2 pb-1 relative">
-            <div className="h-44 w-full flex items-end">
-              <svg className="w-full h-full overflow-visible" viewBox="0 0 350 85" preserveAspectRatio="none">
-                {/* Horizontal Gridlines */}
-                <line x1="0" y1="0" x2="350" y2="0" stroke="#F1F3F5" strokeWidth="1" />
-                <line x1="0" y1="20" x2="350" y2="20" stroke="#F1F3F5" strokeWidth="1" />
-                <line x1="0" y1="40" x2="350" y2="40" stroke="#F1F3F5" strokeWidth="1" />
-                <line x1="0" y1="60" x2="350" y2="60" stroke="#F1F3F5" strokeWidth="1" />
-                <line x1="0" y1="80" x2="350" y2="80" stroke="#F1F3F5" strokeWidth="1" strokeDasharray="2 2" />
-
-                {/* Electric Lime Green Trend Line */}
-                <polyline
-                  fill="none"
-                  stroke="#78A95B"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  points={polylinePoints}
-                />
-
-                {/* Plot Data Dots */}
-                {visitPoints.map((pt, i) => (
-                  <circle
-                    key={i}
-                    cx={pt.x * 3.5}
-                    cy={pt.y}
-                    r="4"
-                    fill="#78A95B"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.5"
-                  />
-                ))}
-              </svg>
-            </div>
-
-            {/* Y Axis Labels */}
-            <div className="absolute top-0 left-0 bottom-6 flex flex-col justify-between text-[10px] text-zinc-400 font-normal pointer-events-none">
-              <span>{maxVisitsScale}</span>
-              <span>{Math.round(maxVisitsScale * 0.75)}</span>
-              <span>{Math.round(maxVisitsScale * 0.5)}</span>
-              <span>{Math.round(maxVisitsScale * 0.25)}</span>
-              <span>0</span>
-            </div>
-
-            {/* X Axis Date Labels */}
-            <div className="flex justify-between items-center text-[10px] text-zinc-400 font-normal pt-3 px-1">
-              {visitPoints.map((pt) => (
-                <span key={pt.day}>{pt.day}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-
+        <StoreActivityCard days={dailyActivity} loading={dashboardLoading} onShare={handleCopyShopLink} />
 
         <section className="seller-dashboard-card mt-6 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Recent enquiries' : 'Recent customer activity'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">The latest activity from your store</p></div><button onClick={() => navigate('/analytics')} className="seller-dashboard-more" aria-label="View all activity"><ArrowRight size={16} /></button></div><div className="space-y-2">{recentActivity && recentActivity.length > 0 ? recentActivity.slice(0, 4).map((act) => (<div key={act.id} className="flex items-center justify-between gap-3 rounded-[16px] px-2 py-3 transition-colors hover:bg-[#F7F8F6]"><div className="flex min-w-0 items-center gap-3"><span className="seller-dashboard-icon-tile shrink-0">{act.type === 'whatsapp' ? <MessageSquare size={17} /> : <Users size={17} />}</span><div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{act.title}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{act.timeAgo}</p></div></div><span className="shrink-0 rounded-full bg-[#EEF5E9] px-3 py-1 text-[10px] font-medium text-[#5E8D46]">New</span></div>)) : <div className="py-7 text-center"><span className="seller-dashboard-icon-tile mx-auto"><MessageSquare size={19} /></span><p className="mt-3 text-[13px] font-medium text-[#333]">No recent activity yet</p><p className="mt-1 text-[12px] text-[#8A8A8A]">Share your store link to start reaching customers.</p></div>}</div></section>
+        <section className="seller-dashboard-card mt-4 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p></div><button onClick={() => navigate('/inventory')} className="seller-dashboard-more" aria-label="View inventory"><ArrowRight size={16} /></button></div><div className="space-y-3">{realTopProducts && realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map((prod) => (<div key={prod.id} className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{prod.images && prod.images[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}<div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p></div></div><span className="shrink-0 text-[13px] font-semibold text-[#111]">${(prod.price || 0).toFixed(2)}</span></div>)) : <div className="py-6 text-center"><p className="text-[13px] text-[#777]">No products in your shop yet.</p><button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5        <section className="seller-dashboard-card mt-6 rounded-[22px] bg-white p-5 shadow-[0_5px_22px_rgba(17,17,17,.045)]">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-[16px] font-semibold tracking-tight text-[#111]">Recent customer activity</h3>
+              <p className="mt-0.5 text-[12px] text-[#8A8A8A]">The latest activity from your store</p>
+            </div>
+            <button onClick={() => navigate('/analytics')} className="seller-dashboard-more shrink-0" aria-label="See all customer activity"><ArrowRight size={16} /></button>
+          </div>
+          <div className="space-y-1">
+            {recentActivity.length > 0 ? recentActivity.slice(0, 5).map(act => (
+              <div key={act.id} className="flex items-start gap-3 rounded-[14px] px-2 py-3 transition-colors hover:bg-[#F7F8F6]">
+                <span className="seller-dashboard-icon-tile mt-0.5 shrink-0">{act.type === 'whatsapp' ? <MessageSquare size={17} /> : <Users size={17} />}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="whitespace-normal break-words text-[13px] font-medium leading-[1.4] text-[#222]">{act.title}</p>
+                  <p className="mt-1 text-[11px] text-[#8A8A8A]">{act.timeAgo}</p>
+                </div>
+                {act.isNew && <span className="mt-0.5 shrink-0 rounded-full bg-[#EEF5E9] px-2.5 py-1 text-[10px] font-semibold text-[#5E8D46]">New</span>}
+              </div>
+            )) : <div className="py-7 text-center">
+              <span className="seller-dashboard-icon-tile mx-auto"><MessageSquare size={19} /></span>
+              <p className="mt-3 text-[13px] font-medium text-[#333]">No recent activity yet</p>
+              <p className="mt-1 text-[12px] text-[#8A8A8A]">Share your store link to start reaching customers.</p>
+            </div>}
+          </div>
+        </section>
         <section className="seller-dashboard-card mt-4 p-[18px]"><div className="mb-4 flex items-center justify-between"><div><h3 className="text-[16px] font-medium tracking-tight text-[#111]">{shop?.page_type === 'vehicles' ? 'Popular listings' : 'Top products'}</h3><p className="mt-0.5 text-[12px] text-[#8A8A8A]">What customers are viewing</p></div><button onClick={() => navigate('/inventory')} className="seller-dashboard-more" aria-label="View inventory"><ArrowRight size={16} /></button></div><div className="space-y-3">{realTopProducts && realTopProducts.length > 0 ? realTopProducts.slice(0, 4).map((prod) => (<div key={prod.id} className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">{prod.images && prod.images[0] ? <img src={prod.images[0]} alt={prod.name} className="h-12 w-12 shrink-0 rounded-[14px] bg-[#F1F1F1] object-cover" referrerPolicy="no-referrer" /> : <span className="seller-dashboard-icon-tile h-12 w-12 shrink-0"><Package size={19} /></span>}<div className="min-w-0"><p className="truncate text-[13px] font-medium text-[#222]">{prod.name}</p><p className="mt-1 text-[11px] text-[#8A8A8A]">{prod.whatsapp_clicks || 0} WhatsApp clicks</p></div></div><span className="shrink-0 text-[13px] font-semibold text-[#111]">${(prod.price || 0).toFixed(2)}</span></div>)) : <div className="py-6 text-center"><p className="text-[13px] text-[#777]">No products in your shop yet.</p><button onClick={() => navigate('/add-product')} className="mt-2 text-[12px] font-semibold text-[#5E8D46]">Add your first product <ArrowRight size={13} className="inline" /></button></div>}</div></section>
       </main>
 
