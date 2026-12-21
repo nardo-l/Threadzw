@@ -2061,15 +2061,6 @@ body {
   border-top: 1px solid #E5E5E5 !important;
   color: #111111 !important;
 }
-.pricing-page,
-.pricing-page h1,
-.pricing-page h2,
-.pricing-page h3,
-.pricing-page p,
-.pricing-page span,
-.pricing-page li {
-  color: inherit;
-}
 .pricing-page h1,
 .pricing-page h2,
 .pricing-page h3 {
