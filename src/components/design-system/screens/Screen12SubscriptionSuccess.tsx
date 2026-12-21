@@ -1,6 +1,7 @@
 // src/components/design-system/screens/Screen12SubscriptionSuccess.tsx
 
 import React from 'react';
+import { PLANS_CONFIG } from '../../../config/plans';
 import { 
   Check, 
   ArrowRight, 
@@ -76,7 +77,7 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
               <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
                 <Check size={10} className="stroke-[3.5]" />
               </div>
-              <span className="text-[11px] font-medium text-black">10 photos per product</span>
+              <span className="text-[11px] font-medium text-black">{PLANS_CONFIG.clothing.premium.maxImagesPerListing} photos per product</span>
             </div>
 
             <div className="flex items-center gap-2.5">
@@ -98,13 +99,6 @@ export const Screen12SubscriptionSuccess: React.FC<Screen12SubscriptionSuccessPr
                 <Check size={10} className="stroke-[3.5]" />
               </div>
               <span className="text-[11px] font-medium text-black">Featured products</span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="w-4 h-4 rounded-full bg-[#C6FF00] text-black flex items-center justify-center shrink-0 shadow-2xs">
-                <Check size={10} className="stroke-[3.5]" />
-              </div>
-              <span className="text-[11px] font-medium text-black">Priority support</span>
             </div>
 
           </div>
