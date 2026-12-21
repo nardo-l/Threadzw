@@ -135,7 +135,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Free</p>
-                  <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">$0</p>
+                  <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">{`${freePlan.price}`}</p>
                 </div>
                 {!proActive && <span className="rounded-full bg-[#EEF6EB] px-3 py-1.5 text-[11px] font-semibold text-[#397A31]">Your current plan</span>}
               </div>
@@ -148,7 +148,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
               <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Monthly</p>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">${proPlan.price}</span>
-                <span className="text-sm text-[#6B6B6B]">/ month</span>
+                <span className="text-sm text-[#6B6B6B]">{`/ ${proPlan.billingCycle === "monthly" ? "month" : "year"}`}</span>
               </div>
               <ul className="mt-5 space-y-3">
                 {proFeatures.map(feature => <li key={feature} className="flex items-center gap-2.5 text-[13px] text-[#111]"><Check size={16} className="shrink-0 text-[#5E9E48]" />{feature}</li>)}
@@ -163,7 +163,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
               <p className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-[#6B6B6B]">Yearly</p>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-[34px] font-semibold leading-none tracking-[-.05em] text-[#111]">${proPlan.yearlyPrice}</span>
-                <span className="text-sm text-[#6B6B6B]">/ year</span>
+                <span className="text-sm text-[#6B6B6B]">{`/ ${proPlan.yearlyPeriodMonths ? "year" : "month"}`}</span>
               </div>
               <p className="mt-1 text-[12px] text-[#6B6B6B]">about ${yearlyMonthly} a month</p>
               <ul className="mt-5 space-y-3">
