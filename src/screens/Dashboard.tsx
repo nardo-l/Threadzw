@@ -20,7 +20,6 @@ import {
   ArrowRight,
   Clock,
   ExternalLink,
-  TicketPercent,
   X
 } from 'lucide-react';
 import { useShopContext } from '../context/ShopContext';
@@ -32,37 +31,16 @@ import { ShopSetupChecklist } from '../components/dashboard/ShopSetupChecklist';
 import { toast } from 'sonner';
 import { Paywall } from './Paywall';
 import { DashboardPlanCard } from '../components/plans/DashboardPlanCard';
-import { subscriptionClient } from '../services/subscriptionClient';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { user, session, loading: authLoading, subscription } = useAuth();
+  const { user, session, loading: authLoading } = useAuth();
   const { shop, loading: shopLoading, refreshShop } = useShopContext();
   const [dateFilter, setDateFilter] = useState('May 20 – May 26');
   const [chartFilter, setChartFilter] = useState('Last 7 days');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [promoOpen, setPromoOpen] = useState(false);
-  const [promoCode, setPromoCode] = useState('');
-  const [promoRedeeming, setPromoRedeeming] = useState(false);
-  const [lifetimeStatusChecked, setLifetimeStatusChecked] = useState(false);
-  const [isLifetimeShop, setIsLifetimeShop] = useState(shop?.founding_member === true);
 
-  useEffect(() => {
-    let active = true;
-    if (!shop?.id) { setLifetimeStatusChecked(true); return; }
-    setLifetimeStatusChecked(false);
-    setIsLifetimeShop(false);
-    if (shop.founding_member === true) {
-      setIsLifetimeShop(true);
-      setLifetimeStatusChecked(true);
-      return;
-    }
-    subscriptionClient.getStatus(shop.id)
-      .then(status => { if (active && status.lifetime) setIsLifetimeShop(true); })
-      .catch(() => undefined)
-      .finally(() => { if (active) setLifetimeStatusChecked(true); });
-    return () => { active = false; };
-  }, [shop?.id, shop?.founding_member]);
+
 
   // Force refresh shop record on mount to guarantee fresh Supabase state
   useEffect(() => {
@@ -96,41 +74,7 @@ export const Dashboard: React.FC = () => {
     }
   }, [session, shop, authLoading, shopLoading, navigate]);
 
-  useEffect(() => {
-    if (!lifetimeStatusChecked) return;
-    if (isLifetimeShop) {
-      setPromoOpen(false);
-      return;
-    }
-    if (user?.id && shop?.id && !shop.plan?.toLowerCase().includes('premium') && !shop.plan?.toLowerCase().includes('pro')) {
-      const key = `threadzw_promo_prompt_seen_${user.id}`;
-      if (!localStorage.getItem(key)) setPromoOpen(true);
-    }
-  }, [user?.id, shop?.id, shop?.plan, lifetimeStatusChecked, isLifetimeShop]);
 
-  const redeemDashboardPromo = async () => {
-    if (!shop?.id || !promoCode.trim()) return;
-    setPromoRedeeming(true);
-    try {
-      const result = await subscriptionClient.redeemPromoCode(shop.id, promoCode.trim().toUpperCase());
-      localStorage.setItem(`threadzw_promo_prompt_seen_${user?.id}`, 'true');
-      setPromoOpen(false);
-      setPromoCode('');
-      await refreshShop();
-      toast.success(`Promo applied — ${result.trialDays} days of Pro are active.`);
-    } catch (error: any) {
-      toast.error(error?.message || 'Could not redeem promo code.');
-    } finally {
-      setPromoRedeeming(false);
-    }
-  };
-
-  useEffect(() => {
-    if (localStorage.getItem('threadzw_just_subscribed') === 'true') {
-      localStorage.removeItem('threadzw_just_subscribed');
-      toast.success('Premium access is active. Welcome to ThreadZW.');
-    }
-  }, []);
 
   const isShopPaidAndActive = useMemo(() => {
     if (!session || !user) return false;
@@ -232,23 +176,7 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="seller-dashboard-root min-h-screen pb-28">
-      {promoOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-5">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F05A00]/10 text-[#F05A00]"><TicketPercent size={21} /></div>
-              <button onClick={() => { localStorage.setItem(`threadzw_promo_prompt_seen_${user?.id}`, 'true'); setPromoOpen(false); }} className="rounded-xl p-2 text-zinc-400 hover:bg-zinc-100"><X size={18} /></button>
-            </div>
-            <h2 className="mt-5 text-2xl font-black tracking-tight">Got a ThreadZW promo code?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500">Enter your promo code to unlock the special Pro promotion. This is separate from the normal Free plan.</p>
-            <input value={promoCode} onChange={e => setPromoCode(e.target.value.toUpperCase())} onKeyDown={e => { if (e.key === 'Enter') redeemDashboardPromo(); }} placeholder="ENTER PROMO CODE" maxLength={32} autoFocus className="mt-5 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 text-sm font-black tracking-wider outline-none focus:border-[#F05A00]" />
-            <button onClick={redeemDashboardPromo} disabled={promoRedeeming} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-950 py-3.5 text-sm font-black text-white disabled:opacity-60">
-              {promoRedeeming ? <Loader2 size={17} className="animate-spin" /> : <TicketPercent size={17} />} Redeem Promo
-            </button>
-            <button onClick={() => { localStorage.setItem(`threadzw_promo_prompt_seen_${user?.id}`, 'true'); setPromoOpen(false); }} className="mt-3 w-full py-2 text-xs font-bold text-zinc-400">Maybe later</button>
-          </div>
-        </div>
-      )}
+
 
       {/* Store identity header */}
       <header className="seller-dashboard-header"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 pt-7 pb-9"><button onClick={() => setMenuOpen(true)} aria-label="Open navigation menu" className="seller-dashboard-icon-button"><Menu size={20} /></button><div className="min-w-0 flex-1 px-4 text-center"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-black/50">Your shop</p><h1 className="mt-1 truncate text-[25px] font-medium tracking-[-0.045em] text-[#111]">{shop?.name || shop?.shop_name || shop?.title || 'Your store'}</h1></div><div className="flex items-center gap-2"><NotificationBell /><button onClick={() => navigate('/settings')} aria-label="Open account settings" className="seller-dashboard-avatar">{(shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url) ? <img src={shop?.logo_url || shop?.image_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full rounded-full object-cover" /> : <span>{userFirstName.substring(0, 2).toUpperCase()}</span>}</button></div></div></header>
