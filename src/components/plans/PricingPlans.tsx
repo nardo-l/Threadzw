@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Loader2, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -49,7 +49,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const lifetime = shop?.founding_member === true || status?.lifetime === true
     || isLifetimeEnd(periodEnd);
   const hasFutureEnd = Boolean(periodEnd && new Date(periodEnd).getTime() > Date.now());
-  const proActive = !lifetime && (isPro(shop) || status?.status === 'active')
+  const proActive = !lifetime && status?.status !== 'expired' && (isPro(shop) || status?.status === 'active')
     && (!periodEnd || hasFutureEnd);
   const activeUntil = formatDate(periodEnd);
   const yearlyMonthly = ((proPlan.yearlyPrice || 0) / 12).toFixed(2);
@@ -119,7 +119,6 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#5E9E48]"><Sparkles size={19} /></span>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#397A31]">Founding member</p>
                 <h2 className="text-base font-semibold text-[#111]">You have lifetime Pro</h2>
               </div>
             </div>
@@ -191,10 +190,10 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
           </>
         )}
 
-        <div className="space-y-3 rounded-[18px] bg-white/70 p-4 text-[11px] leading-[1.65] text-[#6B6B6B]">
+        {!lifetime && <div className="space-y-3 rounded-[18px] bg-white/70 p-4 text-[11px] leading-[1.65] text-[#6B6B6B]">
           <p>Plans are prepaid and don't renew automatically. Pro starts as soon as your payment is confirmed. If you pay on WhatsApp, we switch it on once we've confirmed your payment.</p>
           <p>If your plan ends, your shop goes back to Free. Nothing is deleted, and extra products are hidden until you renew.</p>
-        </div>
+        </div>}
       </div>
     </main>
   );
