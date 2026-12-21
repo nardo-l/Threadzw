@@ -312,7 +312,7 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
 
       // 5. Recent customer activity and per-shop seen state.
       const recentEvents = events.filter(e => ['shop_visit', 'product_view', 'whatsapp_click'].includes(e.event_type))
-        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5);
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 50);
       const seenKey = `threadzw_seen_activity_${shopId}`;
       let seenIds: string[] = [];
       try { seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch { seenIds = []; }
