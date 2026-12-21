@@ -328,7 +328,10 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
       try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...seenIds, ...recentEvents.map(e => e.id).filter(Boolean)])].slice(-200))); } catch { /* optional */ }
 
       // 6. Build complete Harare calendar days (Zimbabwe is UTC+2).
-      const harareDayKey = (value: string | Date) => new Date(new Date(value).getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const harareDayKey = (value: string | Date) => {
+        const date = value instanceof Date ? value : new Date(value);
+        return new Date(date.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      };
       const todayHarare = harareDayKey(new Date());
       const [year, month, day] = todayHarare.split('-').map(Number);
       const todayUtc = new Date(Date.UTC(year, month - 1, day));
