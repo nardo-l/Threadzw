@@ -61,7 +61,6 @@ export const Dashboard: React.FC = () => {
     conversionRateChangePercent,
     topProducts: realTopProducts,
     recentActivity,
-    dailyVisitsChart,
     dailyActivity,
     loading: dashboardLoading
   } = useDashboard(shop?.id);
