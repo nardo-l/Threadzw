@@ -18,7 +18,7 @@ export const UpgradePromptModal:React.FC<UpgradePromptModalProps>=({isOpen,onClo
   else if(reason==='image_limit'){title='Maximum Photo Limit Reached';message=isVehicle?'Free vehicle listings support up to 8 photos.':'Free product listings support up to 5 photos.';icon=<Layers className="w-6 h-6 text-black"/>;}
   else {title='Unlock Premium Features';message='Get unlimited products and premium storefront features with a $9 once-off payment.';}
  }
- const handleUpgrade=()=>{onClose();navigate('/subscription');};
+ const handleUpgrade=()=>{onClose();navigate('/pricing');};
  const price=isVehicle?'$30':'$9'; const period=isVehicle?'/year':'once-off';
  return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
   <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-zinc-200 relative space-y-5" role="dialog" aria-modal="true">
