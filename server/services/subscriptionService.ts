@@ -248,8 +248,8 @@ export class SubscriptionService {
     const activePeriodEnd = subscription?.current_period_end || shop.subscription_ends_at || null;
     const periodEndMs = activePeriodEnd ? new Date(activePeriodEnd).getTime() : 0;
     const isProPlan = ['premium', 'pro'].includes(String(shop.plan || '').toLowerCase());
-    const isPaidPeriodActive = isProPlan && shop.account_status === 'active'
-      && (!activePeriodEnd || (Number.isFinite(periodEndMs) && periodEndMs > Date.now()));
+    const isPaidPeriodActive = lifetime || (isProPlan && shop.account_status === 'active'
+      && (!activePeriodEnd || (Number.isFinite(periodEndMs) && periodEndMs > Date.now())));
     const computedStatus = shop.payment_verification_status === 'pending'
       ? 'pending'
       : isPaidPeriodActive
