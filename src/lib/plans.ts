@@ -1,8 +1,6 @@
 import { PLANS_CONFIG } from '../config/plans';
 export * from '../config/plans';
 
-export const FREE_TRIAL_DAYS = 0;
-
 export interface PlanDetails {
   name: string;
   monthly: {
