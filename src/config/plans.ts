@@ -13,6 +13,8 @@ export interface PlanConfig {
   yearlyPrice?: number;
   currency: 'USD';
   billingCycle: BillingCycle;
+  billingPeriodMonths?: number;
+  yearlyPeriodMonths?: number;
   maxActiveListings: number | null;
   maxImagesPerListing: number;
   features: string[];
@@ -25,7 +27,7 @@ export interface ShopEntitlements { category: SellerCategory; plan: SellerPlan; 
 export const PLANS_CONFIG: Record<SellerCategory, Record<SellerPlan, PlanConfig>> = {
   clothing: {
     free: { id:'free', name:'ThreadZW Free', category:'clothing', price:0, currency:'USD', billingCycle:'none', maxActiveListings:3, maxImagesPerListing:2, description:'A simple place to share your clothes and receive orders on WhatsApp.', features:['3 products','2 photos per product','Your store link','Orders on WhatsApp'] },
-    premium: { id:'premium', name:'ThreadZW Pro', category:'clothing', price:2, yearlyPrice:10, currency:'USD', billingCycle:'monthly', maxActiveListings:null, maxImagesPerListing:6, badge:'Best value', popular:true, description:'More room for every new drop with unlimited products and extra photos.', features:['Unlimited products','6 photos per product','Everything in Free'] }
+    premium: { id:'premium', name:'ThreadZW Pro', category:'clothing', price:2, yearlyPrice:10, currency:'USD', billingCycle:'monthly', billingPeriodMonths:1, yearlyPeriodMonths:12, maxActiveListings:null, maxImagesPerListing:6, badge:'Best value', popular:true, description:'More room for every new drop with unlimited products and extra photos.', features:['Unlimited products','6 photos per product','Everything in Free'] }
   },
   vehicles: {
     free: { id:'free', name:'Vehicle Free', category:'vehicles', price:0, currency:'USD', billingCycle:'none', maxActiveListings:1, maxImagesPerListing:8, description:'Test drive ThreadZW for your car dealership', features:['1 active vehicle in showroom'] },
