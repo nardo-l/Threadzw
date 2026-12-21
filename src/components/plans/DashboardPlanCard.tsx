@@ -56,17 +56,22 @@ export const DashboardPlanCard: React.FC<DashboardPlanCardProps> = ({ shop, live
   if (lifetime) {
     return (
       <button type="button" onClick={() => navigate('/pricing')} className="block w-full rounded-[22px] border border-[#B8DDB0] bg-white p-4 text-left shadow-[0_5px_20px_rgba(17,17,17,.05)]">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF5E7] text-[#5E9E48]"><Sparkles size={18} /></span>
             <span className="min-w-0">
-              <span className="block text-[10px] font-bold uppercase tracking-[.13em] text-[#397A31]">THREADZW PRO</span>
-              <span className="mt-0.5 block truncate text-sm font-semibold text-[#111]">Founding Member · Lifetime</span>
+              <span className="block text-[10px] font-bold uppercase tracking-[.13em] text-[#6B6B6B]">THREADZW PRO</span>
+              <span className="mt-0.5 block truncate text-sm font-semibold text-[#111]">ThreadZW Pro · Founding Member</span>
             </span>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EAF5E7] px-2.5 py-1 text-[10px] font-semibold text-[#397A31]"><CheckCircle2 size={12} /> Active</span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8DDB0] bg-[#EAF5E7] px-2.5 py-1 text-[10px] font-semibold text-[#397A31]"><CheckCircle2 size={12} /> Lifetime · Active</span>
         </div>
         <p className="mt-2 pl-[52px] text-[11px] text-[#6B6B6B]">Unlimited products · Paid once · Never expires</p>
+        {liveProductsCount > 0 ? (
+          <p className="mt-1 pl-[52px] text-[11px] font-medium text-[#6B6B6B]">{liveProductsCount} products live</p>
+        ) : (
+          <span className="ml-[52px] mt-1 inline-flex items-center gap-2 text-[11px] text-[#6B6B6B]">No products yet <span className="rounded-full bg-[#111] px-3 py-1.5 text-[10px] font-semibold text-white">Add your first product</span></span>
+        )}
       </button>
     );
   }
