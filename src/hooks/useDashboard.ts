@@ -344,7 +344,7 @@ export const useDashboard = (shopId?: string | null): DashboardData => {
         const visitors = new Set(dayEvents.filter(e => e.event_type === 'shop_visit' && e.visitor_id).map(e => e.visitor_id));
         dailyActivity.push({
           fullDate,
-          day: date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }),
+          day: date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''),
           visits: visitors.size,
           productViews: dayEvents.filter(e => e.event_type === 'product_view').length,
           whatsappTaps: dayEvents.filter(e => e.event_type === 'whatsapp_click').length
