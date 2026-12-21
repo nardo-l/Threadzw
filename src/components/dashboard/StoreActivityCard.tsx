@@ -99,9 +99,9 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
           const prior = total(previous, item.key);
           const change = value - prior;
           const isSelected = metric === item.key;
-          return <button key={item.key} type="button" onClick={() => setMetric(item.key)} aria-pressed={isSelected} className={`min-w-0 rounded-[14px] border bg-[#F6F6F6] px-2 py-3 text-left transition-colors ${isSelected ? 'border-[1.5px] border-[#5E9E48]' : 'border-transparent'}`}>
-            <span className="block truncate text-[11px] font-medium text-[#6B6B6B]">{item.label}</span>
-            <span className="mt-1 block text-[25px] font-semibold leading-7 tracking-[-.04em] text-[#111]">{number(value)}</span>
+          return <button key={item.key} type="button" onClick={() => setMetric(item.key)} aria-pressed={isSelected} className={`min-w-0 rounded-[14px] border bg-[#F6F6F6] px-1.5 py-3 text-left transition-colors ${isSelected ? 'border-[1.5px] border-[#5E9E48]' : 'border-transparent'}`}>
+            <span className="block truncate text-[12px] font-medium text-[#6B6B6B]">{item.label</span>
+            <span className="mt-1 block text-[26px] font-semibold leading-7 tracking-[-.04em] text-[#111]">{number(value)}</span>
             <span className={`mt-1 block whitespace-nowrap text-[9px] font-medium ${value > 0 && prior === 0 ? 'text-[#5E9E48]' : change > 0 ? 'text-[#5E9E48]' : change < 0 ? 'text-[#C34B4B]' : 'text-[#858585]'}`}>
               {value > 0 && prior === 0 ? 'New' : change === 0 ? 'Same as before' : `${change > 0 ? '+' : ''}${change} vs ${rangeLabel}`}
             </span>
@@ -117,9 +117,9 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
         <div ref={chartRef} className="relative w-full">
           <BarChart width={Math.max(1, width)} height={158} data={current} margin={{ top: 8, right: chartRight, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="#EEEEEE" vertical={false} />
-            <XAxis dataKey="fullDate" height={20} axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#8A8A8A' }} interval={0}
+            <XAxis dataKey="fullDate" height={20} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8A8A8A' }} interval={0}
               tickFormatter={(value, index) => range === 7 ? (current[index]?.day || '') : (index % 5 === 0 || index === current.length - 1 ? new Date(`${value}T12:00:00Z`).getUTCDate().toString() : '')} />
-            <YAxis width={chartLeft} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#8A8A8A' }} domain={[0, maxValue]} ticks={gridValues} allowDecimals={false} />
+            <YAxis width={chartLeft} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8A8A8A' }} domain={[0, maxValue]} ticks={gridValues} allowDecimals={false} />
             <Bar dataKey={metric} barSize={barWidth} minPointSize={4} radius={[6, 6, 0, 0]} isAnimationActive={!reduceMotion} animationDuration={420} animationEasing="ease-out"
               onClick={(_, index) => setSelected(typeof index === 'number' ? index : null)}>
               {current.map((day, index) => <Cell key={day.fullDate} fill={day[metric] === 0 ? '#E5E5E5' : index === current.length - 1 ? '#5E9E48' : '#A9CF8E'} />)}
