@@ -239,10 +239,11 @@ export class SubscriptionService {
       || (String(latestShopPayment?.plan || '').toLowerCase() === 'lifetime'
         && String(latestShopPayment?.status || '').toLowerCase() === 'paid');
 
-    const periodEndMs = subscription?.current_period_end ? new Date(subscription.current_period_end).getTime() : 0;
+    const activePeriodEnd = subscription?.current_period_end || shop.subscription_ends_at || null;
+    const periodEndMs = activePeriodEnd ? new Date(activePeriodEnd).getTime() : 0;
     const isProPlan = ['premium', 'pro'].includes(String(shop.plan || '').toLowerCase());
     const isPaidPeriodActive = isProPlan && shop.account_status === 'active'
-      && (!subscription?.current_period_end || periodEndMs > Date.now());
+      && (!activePeriodEnd || (Number.isFinite(periodEndMs) && periodEndMs > Date.now()));
     const computedStatus = shop.payment_verification_status === 'pending'
       ? 'pending'
       : isPaidPeriodActive
@@ -268,7 +269,7 @@ export class SubscriptionService {
       currency: subscription?.currency || 'USD',
       billingCycle: subscription?.billing_cycle || 'monthly',
       currentPeriodStart: subscription?.current_period_start || null,
-      currentPeriodEnd: subscription?.current_period_end || shop.subscription_ends_at || null,
+      currentPeriodEnd: activePeriodEnd,
       gracePeriodEnd: subscription?.grace_period_end || null,
       cancelledAt: subscription?.cancelled_at || null,
       nardopayLinkCode: subscription?.nardopay_link_code || null,
