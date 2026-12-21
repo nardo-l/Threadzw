@@ -11,6 +11,7 @@ export interface ResolvedPlanDetails {
   billing_cycle: 'none' | 'monthly' | 'yearly';
   planName: string;
   description: string;
+  periodMonths?: number;
 }
 
 export function resolveServerSellerCategory(pageType?: string | null): SellerCategory {
@@ -53,7 +54,8 @@ export function resolveProPlanForShop(
       currency: plan.currency,
       billing_cycle: cycle,
       planName: plan.name,
-      description: `ThreadZW Pro prepaid ${cycle} plan`
+      description: `ThreadZW Pro prepaid ${cycle} plan`,
+      periodMonths: cycle === 'yearly' ? plan.yearlyPeriodMonths : plan.billingPeriodMonths
     };
   }
   if (category === 'vehicles') {
