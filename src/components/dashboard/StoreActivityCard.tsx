@@ -30,6 +30,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (loading) return;
     const node = chartRef.current;
     if (!node) return;
     const observer = new ResizeObserver(entries => {
@@ -39,7 +40,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
     observer.observe(node);
     setWidth(node.clientWidth || 320);
     return () => observer.disconnect();
-  }, []);
+  }, [loading]);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
