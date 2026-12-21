@@ -2031,3 +2031,6 @@ select:-webkit-autofill {
 }
 @media (min-width:768px) { .landing-phone { width:320px; } }
 @media (prefers-reduced-motion:reduce) { .landing-sticker { animation:none !important; } }
+
+/* Keep the order call-to-action inside the scaled 390 × 760 mock canvas. */
+.landing-phone-canvas .landing-phone-order { position:absolute; z-index:15; right:12px; bottom:12px; left:12px; height:48px; min-height:48px; border-radius:999px; }
