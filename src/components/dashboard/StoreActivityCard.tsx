@@ -57,7 +57,6 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
   const barWidth = Math.max(4, slotWidth * 0.6);
   const gridValues = [maxValue, Math.round(maxValue / 2), 0];
   const selectedDay = selected === null ? null : current[selected];
-  const delta = currentTotal - previousTotal;
   const rangeLabel = range === 7 ? 'last 7 days' : 'last 30 days';
   const insight = useMemo(() => {
     if (currentTotal === 0) return '';
@@ -65,7 +64,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
       const best = current.reduce((winner, day) => day.visits > winner.visits ? day : winner, current[0]);
       return best?.visits ? `Your best day was ${new Date(`${best.fullDate}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })} with ${best.visits} ${best.visits === 1 ? 'visit' : 'visits'}.` : '';
     }
-    if (metric === 'whatsappTaps') return `${currentTotal} ${currentTotal === 1 ? 'person tapped' : 'people tapped'} WhatsApp ${range === 7 ? 'this week' : 'in the last 30 days'}.`;
+    if (metric === 'whatsappTaps') return `${currentTotal} WhatsApp ${currentTotal === 1 ? 'tap' : 'taps'} ${range === 7 ? 'this week' : 'in the last 30 days'}.`;
     return `${currentTotal} product ${currentTotal === 1 ? 'view' : 'views'} ${range === 7 ? 'this week' : 'in the last 30 days'}.`;
   }, [current, currentTotal, metric, range]);
 
