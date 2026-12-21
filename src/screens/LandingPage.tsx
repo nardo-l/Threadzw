@@ -113,6 +113,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
             onOpenSearch={() => undefined}
             onOpenBag={() => undefined}
           />
+          <div className="landing-phone-order"><MessageCircle size={14}/> Order on WhatsApp</div>
         </div>
       </div>
     </div>
@@ -149,7 +150,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartFree }) => {
             <div className="landing-phone" ref={phoneFrameRef}>
               <div className="landing-phone-island" />
               {storeMock}
-              <div className="landing-phone-order"><MessageCircle size={14}/> Order on WhatsApp</div>
             </div>
             {stickers.map((type, index) => <div key={type} className={`landing-sticker landing-sticker-${type}`} aria-hidden="true"><StickerArt type={type}/></div>)}
           </div>
