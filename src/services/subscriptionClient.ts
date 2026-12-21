@@ -1,9 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { SubscriptionStatus, BillingCycle, SellerCategory, SellerPlan } from '../types';
 
-export const THREADZW_NARDOPAY_MONTHLY_LINK = 'https://threadzw.nardopay.com/pay/threadwsubscription';
-export const THREADZW_NARDOPAY_SUCCESS_REDIRECT = 'https://threadzw.vercel.app/subscription/success';
-
 export interface CreatePaymentLinkResponse {
   success: boolean;
   linkCode: string;
