@@ -5,8 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Loader2, 
   Menu,
-  ChevronDown,
-  Calendar,
   ShoppingBag, 
   Users,
   TrendingUp,
@@ -18,8 +16,6 @@ import {
   Package,
   MessageSquare,
   ArrowRight,
-  Clock,
-  ExternalLink,
   X
 } from 'lucide-react';
 import { useShopContext } from '../context/ShopContext';
