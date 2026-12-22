@@ -60,7 +60,6 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const periodEnd = shop?.active_until || null;
   const proActive = isPro(shop);
   const lifetime = proActive && isLifetimeEnd(periodEnd);
-  const endMs = periodEnd ? new Date(periodEnd).getTime() : 0;
   const activeUntil = formatDate(periodEnd);
   const productLimit = freePlan.maxActiveListings ?? 0;
   const productsUsed = Math.min(Number(shop?.product_count || 0), productLimit);
