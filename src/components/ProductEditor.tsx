@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { uploadImage } from '../utils/uploadImage';
 import { useGlobalCategories } from '../hooks/useGlobalCategories';
 import { getCategoryConfig } from '../utils/categoryConfig';
-import { getProductImageLimit, getProductLimit, canAddProduct, isPro } from '../lib/plans';
+import { getProductImageLimit, canAddProduct, isPro } from '../lib/plans';
 import { useShop } from '../hooks/useShop';
 import { UpgradePromptModal } from './plans/UpgradePromptModal';
 import { SellerSwitch } from './SellerSwitch';
@@ -62,7 +62,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const priceRef = useRef<HTMLInputElement>(null);
   const categoryRef = useRef<HTMLDivElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
-  const uploadJobs = useRef<Promise<void>[]>([]);
+  const photosStateRef = useRef<Photo[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -72,6 +72,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const [colours, setColours] = useState<string[]>([]);
   const [featured, setFeatured] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [available, setAvailable] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const [sameStock, setSameStock] = useState('');
   const [touched, setTouched] = useState({ name: false, price: false });
@@ -80,12 +81,10 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [success, setSuccess] = useState(false);
   const [savedProductId, setSavedProductId] = useState<string | null>(productId || null);
-  const [draftAvailable, setDraftAvailable] = useState(false);
   const [draftPromptOpen, setDraftPromptOpen] = useState(false);
   const [formReady, setFormReady] = useState(false);
 
   const imageLimit = getProductImageLimit(shop);
-  const productLimit = getProductLimit(shop);
   const pro = isPro(shop);
   const categoryConfig = useMemo(() => getCategoryConfig(category), [category]);
   const sizeOptions = useMemo(() => {
@@ -94,6 +93,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   }, [categoryConfig]);
   const activeSizes = Object.entries(sizeStock).filter(([, value]) => value.active);
   const totalStock = activeSizes.reduce((sum, [, value]) => sum + Math.max(0, value.stock), 0);
+  photosStateRef.current = photos;
   const uploadedImages = photos.filter(photo => photo.status === 'done').map(photo => photo.url);
   const isValidPrice = price.trim() !== '' && Number.isFinite(Number(price)) && Number(price) > 0;
   const nameError = touched.name && !name.trim() ? 'Enter a product name.' : '';
@@ -121,6 +121,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         setColours(Array.isArray(data.colours) ? data.colours : []);
         setFeatured(Boolean(data.is_featured ?? data.featured));
         setVisible(data.is_published ?? true);
+        setAvailable(data.is_available ?? true);
         const nextSizes: Record<string, SizeStock> = {};
         if (Array.isArray(data.sizes)) data.sizes.forEach((entry: any) => {
           if (entry?.size) nextSizes[String(entry.size)] = { active: true, stock: Math.max(0, Math.min(999, Number(entry.quantity ?? 0))) };
@@ -133,7 +134,6 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       const key = `threadzw:product-draft:${shop.id}`;
       const raw = localStorage.getItem(key);
       if (raw) {
-        setDraftAvailable(true);
         setDraftPromptOpen(true);
       }
       setFormReady(true);
@@ -188,7 +188,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       try {
         const compressed = await compressProductPhoto(entry.file);
         const url = await uploadImage({ supabase, file: compressed, bucket: 'product-images', folder: 'product', userId: shop.id });
-        setPhotos(previous => previous.map(photo => photo.id === entry.id ? { ...photo, url, status: 'done' } : photo));
+        setPhotos(previous => previous.map(photo => photo.id === entry.id ? { ...photo, url, preview: url, status: 'done' } : photo));
         URL.revokeObjectURL(entry.id);
       } catch (error) {
         console.error('[PRODUCT PHOTO] Upload failed:', error);
@@ -196,11 +196,9 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         toast.error('A photo could not be uploaded. Tap it to retry.');
       }
     };
-    const jobs = accepted.map((entry, index) => new Promise<void>(resolve => {
-      const run = async () => { await worker(entry); resolve(); };
-      uploadJobs.current.push(run());
-    }));
-    await Promise.all(jobs);
+    for (let index = 0; index < accepted.length; index += 2) {
+      await Promise.all(accepted.slice(index, index + 2).map(worker));
+    }
   };
 
   const retryPhoto = async (photo: Photo) => {
@@ -209,7 +207,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       const response = await fetch(photo.preview);
       const file = await response.blob();
       const url = await uploadImage({ supabase, file: await compressProductPhoto(new File([file], 'product-photo.jpg', { type: file.type || 'image/jpeg' })), bucket: 'product-images', folder: 'product', userId: shop.id });
-      setPhotos(previous => previous.map(item => item.id === photo.id ? { ...item, url, status: 'done' } : item));
+      setPhotos(previous => previous.map(item => item.id === photo.id ? { ...item, url, preview: url, status: 'done' } : item));
     } catch { toast.error('Photo upload failed. Please select it again.'); }
   };
 
@@ -240,7 +238,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   };
 
   const waitForUploads = async () => {
-    while (photos.some(photo => photo.status === 'uploading')) {
+    while (photosStateRef.current.some(photo => photo.status === 'uploading')) {
       await new Promise(resolve => window.setTimeout(resolve, 150));
     }
   };
@@ -275,7 +273,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         name: name.trim(), price: Number(price), category, description: description.trim() || null,
         images: readyImages, image_url: readyImages[0] || null, sizes, stock: stockTotal, total_stock: stockTotal,
         colours, is_published: publish && visible, is_available: true,
-        status: publish && visible ? 'active' : 'paused', is_featured: featured,
+        status: publish && visible ? 'active' : 'paused', is_featured: featured, is_available: available,
         updated_at: new Date().toISOString()
       };
       if (edit && productId) {
@@ -303,7 +301,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
 
   const resetForAnother = () => {
     const keepCategory = category;
-    setName(''); setPrice(''); setDescription(''); setPhotos([]); setSizeStock({}); setColours([]); setFeatured(false); setVisible(true);
+    setName(''); setPrice(''); setDescription(''); setPhotos([]); setSizeStock({}); setColours([]); setFeatured(false); setVisible(true); setAvailable(true);
     setCategory(keepCategory); setSuccess(false); setSavedProductId(null);
     if (shop?.id) localStorage.removeItem(`threadzw:product-draft:${shop.id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
