@@ -1,66 +1,109 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Grid2X2, Loader2, RefreshCw, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, CheckCircle2, Loader2, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../hooks/useShop';
 import { subscriptionClient } from '../services/subscriptionClient';
 
-type PaymentState = 'checking' | 'pending' | 'active';
+type PaymentState = 'checking' | 'active' | 'timeout';
+
+const formatDate = (value?: string | null) => {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleDateString('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '';
+};
 
 export const SubscriptionSuccess: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { shop, refreshShop } = useShop();
   const [state, setState] = useState<PaymentState>('checking');
-  const [refreshing, setRefreshing] = useState(false);
+  const [activeUntil, setActiveUntil] = useState('');
+  const [paymentReference, setPaymentReference] = useState('');
   const shopId = shop?.id || new URLSearchParams(window.location.search).get('shopId');
 
-  const checkPaymentStatus = useCallback(async () => {
-    if (!user || !shopId) {
-      setState('pending');
-      return;
-    }
-    try {
-      const status = await subscriptionClient.getStatus(shopId);
-      setState(status.status === 'active' && status.plan === 'premium' ? 'active' : 'pending');
-    } catch (error) {
-      console.warn('[SUBSCRIPTION SUCCESS] status check:', error);
-      setState('pending');
-    }
-  }, [user?.id, shopId]);
+  useEffect(() => {
+    let disposed = false;
+    let checking = false;
+    const startedAt = Date.now();
+    const check = async () => {
+      if (disposed || checking) return;
+      if (Date.now() - startedAt >= 60000) {
+        setState('timeout');
+        return;
+      }
+      if (!user || !shopId) return;
+      checking = true;
+      try {
+        const result = await subscriptionClient.getStatus(shopId);
+        if (disposed) return;
+        setPaymentReference(result.paymentReference || result.nardopayLinkCode || '');
+        if (result.status === 'active' && result.plan === 'premium') {
+          setActiveUntil(formatDate(result.currentPeriodEnd));
+          setState('active');
+          await refreshShop();
+        }
+      } catch (error) {
+        console.warn('[SUBSCRIPTION SUCCESS] Payment status check failed:', error);
+      } finally {
+        checking = false;
+      }
+    };
 
-  useEffect(() => { checkPaymentStatus(); }, [checkPaymentStatus]);
+    void check();
+    const interval = window.setInterval(() => { void check(); }, 3000);
+    const timeout = window.setTimeout(() => {
+      if (!disposed) setState(current => current === 'active' ? 'active' : 'timeout');
+    }, 60000);
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try {
-      await refreshShop();
-      await checkPaymentStatus();
-    } finally {
-      setRefreshing(false);
-    }
-  };
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+  }, [user?.id, shopId, refreshShop]);
 
-  if (state === 'checking') {
-    return <main className="flex min-h-screen items-center justify-center bg-[#F4F4F5] text-[#111]"><Loader2 size={28} className="animate-spin" /></main>;
-  }
+  const adminWhatsApp = (import.meta as any).env?.NEXT_PUBLIC_ADMIN_WHATSAPP
+    || (import.meta as any).env?.VITE_ADMIN_WHATSAPP
+    || '';
+  const message = encodeURIComponent(
+    `Hi ThreadZW, my NardoPay payment is still being confirmed. Shop: ${shop?.name || 'my shop'}. Payment reference: ${paymentReference || 'not available'}.`
+  );
+  const whatsappUrl = adminWhatsApp
+    ? `https://wa.me/${String(adminWhatsApp).replace(/[^0-9]/g, '')}?text=${message}`
+    : '';
 
-  const active = state === 'active';
   return (
-    <main className="min-h-screen bg-[#F4F4F5] px-4 py-8 pb-10 text-[#111]">
+    <main className="min-h-screen bg-[#F7F8FB] px-4 py-8 pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
       <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-center justify-center text-center">
-        <header className="mb-12 flex w-full items-center justify-between">
-          <span className="text-xl font-semibold tracking-tight">ThreadZW</span>
-          <button type="button" aria-label="Go to dashboard" onClick={() => navigate('/dashboard')} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111]"><X size={20} /></button>
-        </header>
-        <span className={`flex h-20 w-20 items-center justify-center rounded-full ${active ? 'bg-[#EAF5E7] text-[#5E9E48]' : 'bg-[#FFF4DE] text-[#9A701B]'}`}>
-          {active ? <CheckCircle2 size={42} /> : <Loader2 size={34} className="animate-spin" />}
-        </span>
-        <p className={`mt-6 text-[11px] font-bold uppercase tracking-[.16em] ${active ? 'text-[#397A31]' : 'text-[#946B17]'}`}>{active ? 'Payment confirmed' : 'Confirming payment'}</p>
-        <h1 className="mt-3 text-[32px] font-semibold leading-tight tracking-[-.04em]">{active ? 'Your Pro plan is active.' : 'Your payment is being confirmed.'}</h1>
-        <p className="mt-3 max-w-sm text-sm leading-6 text-[#6B6B6B]">{active ? 'Your shop has been upgraded. You can continue managing your products.' : 'NardoPay will notify ThreadZW when your payment is confirmed. Your plan will update automatically once confirmation arrives.'}</p>
-        <button type="button" onClick={() => navigate('/dashboard')} className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111] px-5 py-3 text-sm font-semibold text-white"><Grid2X2 size={17} /> Go to Dashboard <ArrowRight size={17} /></button>
-        {!active && <button type="button" onClick={handleRefresh} disabled={refreshing} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-5 py-3 text-sm font-semibold text-[#111] disabled:opacity-60">{refreshing ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Refresh payment status</button>}
+        <button type="button" onClick={() => navigate('/dashboard')} className="mb-8 flex h-11 w-11 items-center justify-center self-start rounded-full bg-white text-[#111] shadow-sm" aria-label="Back to dashboard">
+          <ArrowLeft size={19} />
+        </button>
+        {state === 'active' ? (
+          <section className="w-full rounded-[28px] border border-[#CFE6C8] bg-white p-6 shadow-[0_8px_28px_rgba(17,24,39,.045)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF5E7] text-[#5E9E48]"><CheckCircle2 size={30} /></span>
+            <h1 className="mt-5 text-[24px] font-bold tracking-[-.035em] text-[#111]">Payment received</h1>
+            <p className="mt-2 text-[14px] leading-6 text-[#6B7280]">Pro is active{activeUntil ? ` until ${activeUntil}` : ''}.</p>
+            <button type="button" onClick={() => navigate('/dashboard')} className="mt-6 h-12 w-full rounded-full bg-[#111] px-5 text-[14px] font-semibold text-white">Go to dashboard</button>
+          </section>
+        ) : state === 'checking' ? (
+          <section className="w-full rounded-[28px] bg-white p-6 shadow-[0_8px_28px_rgba(17,24,39,.045)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF5EA] text-[#5E9E48]"><Loader2 size={28} className="animate-spin" /></span>
+            <h1 className="mt-5 text-[22px] font-bold tracking-[-.035em] text-[#111]">Confirming your payment</h1>
+            <p className="mt-2 text-[13px] leading-5 text-[#6B7280]">We're checking with ThreadZW and will update this page when your payment is confirmed.</p>
+          </section>
+        ) : (
+          <section className="w-full rounded-[28px] border border-[#F0DFB8] bg-white p-6 shadow-[0_8px_28px_rgba(17,24,39,.045)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF4D9] text-[#946B17]"><Loader2 size={27} className="animate-spin" /></span>
+            <h1 className="mt-5 text-[22px] font-bold tracking-[-.035em] text-[#111]">We're still confirming your payment</h1>
+            <p className="mt-2 text-[13px] leading-5 text-[#6B7280]">This can take a few minutes. If your plan doesn't update, message us on WhatsApp.</p>
+            {paymentReference && <p className="mt-4 rounded-xl bg-[#F7F8FB] px-3 py-2 text-[11px] text-[#6B7280]">Payment reference: <span className="font-semibold text-[#111]">{paymentReference}</span></p>}
+            {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111] px-5 text-[14px] font-semibold text-white"><MessageCircle size={17} /> Message us on WhatsApp</a>}
+            <button type="button" onClick={() => navigate('/dashboard')} className="mt-3 h-11 w-full rounded-full border border-[#E5E7EB] bg-white text-[13px] font-semibold text-[#111]">Back to dashboard</button>
+          </section>
+        )}
       </div>
     </main>
   );
