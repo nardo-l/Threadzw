@@ -167,7 +167,7 @@ export const Inventory: React.FC = () => {
       toast(undoLabel, { action: { label: 'Undo', onClick: async () => {
         setProducts(current => current.map(item => item.id === previous.id ? previous : item));
         const { error: undoError } = await supabase.from('products').update(previousPatch).eq('id', previous.id).eq('shop_id', shop?.id);
-        if (Object.prototype.hasOwnProperty.call(patch, 'is_published')) setActiveCount(value => Math.max(0, value + (previous.is_published ? 1 : -1)));
+        if (Object.prototype.hasOwnProperty.call(patch, 'is_published')) setActiveCount(value => Math.max(0, value + (previous.is_published !== false ? 1 : -1)));
         if (undoError) toast.error('Could not undo that change.');
       } } });
     } catch (error) {
