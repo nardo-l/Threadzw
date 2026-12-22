@@ -53,7 +53,7 @@ export async function sendDailyDigestToAll(supabase: any) {
         visitCount = visitEvents || 0;
       }
 
-      // Skip sending daily review to profiles with zero activity for the day, but still check expiry reminders below!
+      // Skip sending daily review to profiles with zero activity for the day.
       if (interestCount > 0 || visitCount > 0) {
         const payload = {
           title: "Your daily shop review",
