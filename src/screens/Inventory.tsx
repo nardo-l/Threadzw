@@ -194,6 +194,7 @@ export const Inventory: React.FC = () => {
       if (error) throw error;
       setProducts(current => [data as Product, ...current]);
       setTotalCount(value => value + 1);
+      if (data.is_published !== false) setActiveCount(value => value + 1);
       toast.success('Product duplicated.');
       setMenuProduct(null);
     } catch (error) { console.error(error); toast.error('Could not duplicate this product.'); }
@@ -219,10 +220,11 @@ export const Inventory: React.FC = () => {
     setMenuProduct(null);
     setProducts(current => current.filter(item => item.id !== product.id));
     setTotalCount(value => Math.max(0, value - 1));
+    if (product.is_published !== false) setActiveCount(value => Math.max(0, value - 1));
     const timer = window.setTimeout(async () => {
       pendingDeletes.current.delete(product.id);
       const { error } = await supabase.from('products').delete().eq('id', product.id).eq('shop_id', shop?.id);
-      if (error) { setProducts(current => [product, ...current]); setTotalCount(value => value + 1); toast.error('Could not delete this product.'); }
+      if (error) { setProducts(current => [product, ...current]); setTotalCount(value => value + 1); if (product.is_published !== false) setActiveCount(value => value + 1); toast.error('Could not delete this product.'); }
     }, 5000);
     pendingDeletes.current.set(product.id, timer);
     toast('Product deleted.', { action: { label: 'Undo', onClick: () => {
@@ -231,6 +233,7 @@ export const Inventory: React.FC = () => {
       pendingDeletes.current.delete(product.id);
       setProducts(current => [product, ...current]);
       setTotalCount(value => value + 1);
+      if (product.is_published !== false) setActiveCount(value => value + 1);
     } } });
   };
 
