@@ -2089,3 +2089,11 @@ body {
   font-weight: 600 !important;
   letter-spacing: normal !important;
 }
+
+
+/* Billing plan cards remain side by side on standard phones and stack only on very narrow screens. */
+@media (max-width: 339px) {
+  .pricing-plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
