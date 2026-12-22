@@ -1,6 +1,6 @@
 // src/screens/Settings.tsx
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   User, 
@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { useShopContext } from '../context/ShopContext';
 import { toast } from 'sonner';
 import { BottomNavBar } from '../components/dashboard/BottomNavBar';
 import { subscribeToPushNotifications } from '../services/pushNotificationService';
@@ -31,7 +30,6 @@ export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, session, profile, subscription, updateProfile, updatePassword, signOut } = useAuth();
-  const { shop } = useShopContext();
 
   const [loading, setLoading] = useState(false);
   const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences>({
@@ -116,11 +114,6 @@ export const Settings: React.FC = () => {
       setEnablingPush(false);
     }
   };
-
-  // Check if shop payment is complete
-  const isPaidShop = useMemo(() => {
-    return shop?.payment_status === 'paid' && shop?.payment_required === false;
-  }, [shop]);
 
   // Save Profile Changes
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -398,7 +391,7 @@ export const Settings: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-zinc-500 font-medium leading-relaxed">
-                Your ThreadZW clothing storefront has unlimited products, 50 unique visits and 10 WhatsApp or directions interests for life. Premium keeps customer actions open beyond those thresholds.
+                Your Free plan includes 3 products and 2 photos per product. Upgrade to Pro for unlimited products and 6 photos per product.
               </p>
             </div>
           </div>
