@@ -31,8 +31,8 @@ interface ProductCardProps {
 }
 const ProductCard = memo(({ product, hiddenByPlan, onEdit, onMenu, onAvailability }: ProductCardProps) => {
   const images = getProductImages(product);
-  const soldOut = product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0;
   const draft = product.is_published === false || product.status === 'paused' || product.status === 'draft';
+  const soldOut = !draft && (product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0);
   const label = hiddenByPlan ? 'Hidden by plan' : soldOut ? 'Sold out' : draft ? 'Draft' : 'Active';
   const tone = hiddenByPlan ? 'bg-[#FFF3D7] text-[#946B17]' : soldOut ? 'bg-[#FDECEC] text-[#B34A4A]' : draft ? 'bg-[#F1F2F4] text-[#626B78]' : 'bg-[#EAF5E7] text-[#397A31]';
   const stock = Number(product.total_stock ?? product.stock ?? 0);
@@ -134,8 +134,8 @@ export const Inventory: React.FC = () => {
 
   const visibleProducts = useMemo(() => {
     let result = products.filter(product => {
-      const sold = product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0;
       const draft = product.is_published === false || product.status === 'paused' || product.status === 'draft';
+      const sold = !draft && (product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0);
       if (tab === 'active') return !sold && !draft;
       if (tab === 'draft') return draft;
       if (tab === 'sold_out') return sold;
@@ -153,7 +153,7 @@ export const Inventory: React.FC = () => {
     navigate('/add-product');
   };
 
-  const updateProduct = async (product: Product, patch: Partial<Product>, undoLabel: string) => {
+  const updateProduct = useCallback(async (product: Product, patch: Partial<Product>, undoLabel: string) => {
     const previous = product;
     const previousPatch: Record<string, any> = {};
     Object.keys(patch).forEach(key => { previousPatch[key] = (previous as any)[key]; });
@@ -176,16 +176,33 @@ export const Inventory: React.FC = () => {
       console.error('[PRODUCTS] Update failed:', error);
       toast.error('Could not update this product.');
     }
-  };
+  }, [shop?.id]);
+
+  const handleEdit = useCallback((id: string) => navigate(`/edit-product/${id}`), [navigate]);
+  const handleAvailability = useCallback((product: Product, next: boolean) => {
+    void updateProduct(product, { is_available: next }, next ? 'Product marked in stock.' : 'Product marked out of stock.');
+  }, [updateProduct]);
 
   const duplicateProduct = async (product: Product) => {
     if (!shop?.id) return;
     const check = canAddProduct(shop, activeCount);
     if (product.is_published !== false && !check.allowed) { setMenuProduct(null); setShowUpgrade(true); return; }
     const images = getProductImages(product);
+    const temporaryId = `optimistic-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const optimistic: Product = {
+      ...product,
+      id: temporaryId,
+      shop_id: shop.id,
+      name: `${product.name} copy`,
+      created_at: new Date().toISOString()
+    };
+    setProducts(current => [optimistic, ...current]);
+    setTotalCount(value => value + 1);
+    if (optimistic.is_published !== false) setActiveCount(value => value + 1);
+    setMenuProduct(null);
     try {
       const { data, error } = await supabase.from('products').insert({
-        shop_id: shop.id, name: `${product.name} copy`, price: product.price, description: product.description || null,
+        shop_id: shop.id, name: optimistic.name, price: product.price, description: product.description || null,
         category: product.category || null, sizes: product.sizes || [], colours: (product as any).colours || [],
         images, image_url: images[0] || null, stock: product.stock ?? product.total_stock ?? 0,
         total_stock: product.total_stock ?? product.stock ?? 0, is_available: product.is_available ?? true,
@@ -193,12 +210,15 @@ export const Inventory: React.FC = () => {
         featured: product.featured ?? product.is_featured ?? false
       }).select('*').single();
       if (error) throw error;
-      setProducts(current => [data as Product, ...current]);
-      setTotalCount(value => value + 1);
-      if (data.is_published !== false) setActiveCount(value => value + 1);
+      setProducts(current => current.map(item => item.id === temporaryId ? data as Product : item));
       toast.success('Product duplicated.');
-      setMenuProduct(null);
-    } catch (error) { console.error(error); toast.error('Could not duplicate this product.'); }
+    } catch (error) {
+      setProducts(current => current.filter(item => item.id !== temporaryId));
+      setTotalCount(value => Math.max(0, value - 1));
+      if (optimistic.is_published !== false) setActiveCount(value => Math.max(0, value - 1));
+      console.error(error);
+      toast.error('Could not duplicate this product.');
+    }
   };
 
   const productUrl = (product: Product) => `${getAbsoluteShopUrl(shop?.slug, shop?.id)}?page=product&productId=${encodeURIComponent(product.id)}`;
@@ -242,7 +262,7 @@ export const Inventory: React.FC = () => {
     { id: 'all' as Tab, label: 'All', count: totalCount },
     { id: 'active' as Tab, label: 'Active', count: products.filter(p => p.is_published !== false && !['paused','draft','sold_out'].includes(String(p.status)) && Number(p.total_stock ?? p.stock ?? 0) > 0).length },
     { id: 'draft' as Tab, label: 'Drafts', count: products.filter(p => p.is_published === false || ['paused','draft'].includes(String(p.status))).length },
-    { id: 'sold_out' as Tab, label: 'Sold out', count: products.filter(p => p.status === 'sold_out' || Number(p.total_stock ?? p.stock ?? 0) === 0).length },
+    { id: 'sold_out' as Tab, label: 'Sold out', count: products.filter(p => p.is_published !== false && !['paused','draft'].includes(String(p.status)) && (p.status === 'sold_out' || Number(p.total_stock ?? p.stock ?? 0) === 0)).length },
   ];
 
   return (
@@ -268,7 +288,7 @@ export const Inventory: React.FC = () => {
         : visibleProducts.length === 0 ? <div className="rounded-[22px] bg-white px-6 py-14 text-center shadow-[0_5px_20px_rgba(17,17,17,.035)]"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF5EA] text-[#5E9E48]"><ShoppingBag size={25} /></span><h2 className="mt-4 text-[17px] font-semibold">No products yet</h2><p className="mt-1 text-[13px] text-[#6B6B6B]">Adding one takes about 30 seconds</p><button type="button" onClick={openAdd} className="mt-5 h-12 rounded-full bg-[#111] px-6 text-[13px] font-semibold text-white">Add your first product</button></div>
         : <div className="grid grid-cols-2 gap-3">{visibleProducts.map(product => {
           const hiddenByPlan = hiddenProductIds.has(product.id) || String(product.status || '').toLowerCase() === 'hidden_by_plan';
-          return <ProductCard key={product.id} product={product} hiddenByPlan={hiddenByPlan} onEdit={id => navigate(`/edit-product/${id}`)} onMenu={setMenuProduct} onAvailability={(item,next) => void updateProduct(item,{is_available:next},next?'Product marked in stock.':'Product marked out of stock.')} />;
+          return <ProductCard key={product.id} product={product} hiddenByPlan={hiddenByPlan} onEdit={handleEdit} onMenu={setMenuProduct} onAvailability={handleAvailability} />;
         })}</div>}
         <div ref={sentinel} className="h-4" />
         {loadingMore && <div className="py-3 text-center text-[12px] text-[#6B6B6B]">Loading more products…</div>}
