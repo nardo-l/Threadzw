@@ -70,7 +70,7 @@ export class SubscriptionController {
       return res.status(500).json({
         success: false,
         error: 'INTERNAL_ERROR',
-        message: 'Failed to create subscription checkout session'
+        message: 'We could not start your payment. Please try again or pay on WhatsApp.'
       });
     }
   }
