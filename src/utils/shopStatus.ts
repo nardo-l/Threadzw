@@ -1,28 +1,8 @@
-/*
- * THREADZW SUBSCRIPTION CONSTANTS
- * Free trial: 7 days
- * Subscription: 28 days per period
- * Price: $7/month
- * 
- * DO NOT change these values without 
- * updating ALL instances across the app.
- * Search for "THREADZW SUBSCRIPTION"
- * to find every reference.
- */
-
-export const TRIAL_DAYS = 7;
-export const SUBSCRIPTION_DAYS = 28;
-export const SUBSCRIPTION_PRICE = 7;
-
 export interface ShopStatusResult {
-  status: 'trial' | 'active' | 'pending_verification' | 'expired';
+  status: 'free' | 'pro';
   isLive: boolean;
   label: string;
   daysLeft: number;
-  hoursLeft?: number;
-  trialEnds?: string;
-  claimId?: string;
-  submittedAt?: string;
 }
 
 export const parseDate = (dateVal: any): Date | null => {
@@ -52,11 +32,13 @@ export const parseDate = (dateVal: any): Date | null => {
   return null;
 };
 
-export const getShopStatus = (shop: any, claims?: any[]): ShopStatusResult => {
+export const getShopStatus = (shop: any): ShopStatusResult => {
+  const activeUntil = shop?.active_until ? new Date(shop.active_until).getTime() : 0;
+  const proActive = Number.isFinite(activeUntil) && activeUntil > Date.now();
   return {
-    status: 'active',
+    status: proActive ? 'pro' : 'free',
     isLive: true,
-    label: 'Free Beta Active',
-    daysLeft: 999
+    label: proActive ? 'Pro active' : 'Free plan active',
+    daysLeft: proActive ? Math.ceil((activeUntil - Date.now()) / 86400000) : 0,
   };
 };
