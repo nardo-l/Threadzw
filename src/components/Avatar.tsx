@@ -32,7 +32,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         flexShrink: 0,
         border: ring 
           ? `2px solid ${resolvedRingColor}` 
-          : `2px solid #222`,
+          : `2px solid #E5E5E5`,
         boxShadow: ring 
           ? `0 0 0 2px rgba(94,158,72,0.12)`
           : 'none',
