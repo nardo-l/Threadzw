@@ -4,7 +4,7 @@ import React from 'react';
 export const Storefront3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Shadow & Glow */}
-    <div className="absolute bottom-1 w-52 h-10 bg-[#C6FF00]/15 blur-2xl rounded-full" />
+    <div className="absolute bottom-1 w-52 h-10 bg-[#5E9E48]/15 blur-2xl rounded-full" />
     
     <svg viewBox="0 0 320 260" className="w-full h-full drop-shadow-[0_20px_35px_rgba(0,0,0,0.95)]">
       <defs>
@@ -57,8 +57,8 @@ export const Storefront3DIllustration: React.FC = () => (
 
       {/* Glowing Store Window / Doorway */}
       <polygon points="102,135 150,154 150,112 102,93" fill="#08080A" />
-      <polygon points="106,133 146,149 146,114 106,98" fill="#C6FF00" opacity="0.18" />
-      <polygon points="112,130 142,142 142,118 112,106" fill="#C6FF00" opacity="0.35" />
+      <polygon points="106,133 146,149 146,114 106,98" fill="#5E9E48" opacity="0.18" />
+      <polygon points="112,130 142,142 142,118 112,106" fill="#5E9E48" opacity="0.35" />
 
       {/* 3D Awning (Neon Green & Black Stripes) */}
       <polygon points="75,85 160,118 245,85 160,52" fill="url(#awningLimeGrad)" />
@@ -85,7 +85,7 @@ export const ShopSign3DIllustration: React.FC<{ shopName?: string }> = ({ shopNa
   return (
     <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
       {/* Soft Ambient Glow */}
-      <div className="absolute bottom-2 w-48 h-8 bg-[#C6FF00]/15 blur-2xl rounded-full" />
+      <div className="absolute bottom-2 w-48 h-8 bg-[#5E9E48]/15 blur-2xl rounded-full" />
 
       <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_22px_40px_rgba(0,0,0,0.95)]">
         {/* Hanging Chains */}
@@ -106,10 +106,10 @@ export const ShopSign3DIllustration: React.FC<{ shopName?: string }> = ({ shopNa
           x="156" 
           y="142" 
           textAnchor="middle" 
-          fill="#C6FF00" 
+          fill="#5E9E48" 
           fontSize={displayName.length > 8 ? '28' : '44'} 
           fontWeight="900" 
-          fontFamily="sans-serif"
+          fontFamily="Inter"
           letterSpacing="2"
           style={{ 
             filter: 'drop-shadow(2px 4px 0px #638500)',
@@ -124,8 +124,8 @@ export const ShopSign3DIllustration: React.FC<{ shopName?: string }> = ({ shopNa
           <circle cx="22" cy="22" r="23" fill="#000000" />
           <circle cx="22" cy="22" r="21" fill="#141418" stroke="#3F3F46" strokeWidth="2" />
           {/* Pencil Icon */}
-          <path d="M14 27L26 15L28 17L16 29L13 30L14 27Z" fill="#C6FF00" />
-          <path d="M24 13L27 16" stroke="#C6FF00" strokeWidth="2" strokeLinecap="round" />
+          <path d="M14 27L26 15L28 17L16 29L13 30L14 27Z" fill="#5E9E48" />
+          <path d="M24 13L27 16" stroke="#5E9E48" strokeWidth="2" strokeLinecap="round" />
         </g>
       </svg>
     </div>
@@ -136,7 +136,7 @@ export const ShopSign3DIllustration: React.FC<{ shopName?: string }> = ({ shopNa
 export const SocialOrbit3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-44 h-44 bg-[#C6FF00]/10 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-44 h-44 bg-[#5E9E48]/10 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-2xl">
       <defs>
@@ -153,9 +153,9 @@ export const SocialOrbit3DIllustration: React.FC = () => (
       <ellipse cx="160" cy="125" rx="135" ry="72" fill="none" stroke="#27272A" strokeWidth="2" strokeDasharray="5 7" />
 
       {/* Orbit Particles */}
-      <circle cx="30" cy="125" r="4.5" fill="#C6FF00" />
-      <circle cx="290" cy="125" r="4.5" fill="#C6FF00" />
-      <circle cx="235" cy="62" r="3" fill="#C6FF00" opacity="0.8" />
+      <circle cx="30" cy="125" r="4.5" fill="#5E9E48" />
+      <circle cx="290" cy="125" r="4.5" fill="#5E9E48" />
+      <circle cx="235" cy="62" r="3" fill="#5E9E48" opacity="0.8" />
 
       {/* 1. Instagram Badge (Top Left) */}
       <g transform="translate(55, 30)">
@@ -193,7 +193,7 @@ export const SocialOrbit3DIllustration: React.FC = () => (
 export const ProductCatalog3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#C6FF00]/10 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#5E9E48]/10 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-2xl">
       {/* Dark Platforms */}
@@ -207,22 +207,22 @@ export const ProductCatalog3DIllustration: React.FC = () => (
         <path d="M20 20 L45 10 L70 20 L80 40 L68 45 L65 85 L25 85 L22 45 L10 40 Z" fill="#1C1C22" stroke="#2D2D35" strokeWidth="2" />
         <path d="M35 45 L55 45 L52 75 L38 75 Z" fill="#121215" stroke="#222226" strokeWidth="1" />
         {/* Drawstrings with neon tips */}
-        <line x1="40" y1="20" x2="38" y2="35" stroke="#C6FF00" strokeWidth="2" strokeLinecap="round" />
-        <line x1="50" y1="20" x2="52" y2="35" stroke="#C6FF00" strokeWidth="2" strokeLinecap="round" />
+        <line x1="40" y1="20" x2="38" y2="35" stroke="#5E9E48" strokeWidth="2" strokeLinecap="round" />
+        <line x1="50" y1="20" x2="52" y2="35" stroke="#5E9E48" strokeWidth="2" strokeLinecap="round" />
       </g>
 
       {/* Floating Sneaker (Top-Left) */}
       <g transform="translate(35, 30)">
         <path d="M10 35 Q 25 15, 55 20 Q 65 30, 70 38 L 10 38 Z" fill="#18181C" stroke="#2A2A30" strokeWidth="2" />
         <path d="M10 38 L 70 38 L 68 45 L 8 45 Z" fill="#FFFFFF" />
-        <line x1="28" y1="25" x2="48" y2="22" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
-        <path d="M25 28 C 35 24, 45 28, 55 35" fill="none" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="28" y1="25" x2="48" y2="22" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
+        <path d="M25 28 C 35 24, 45 28, 55 35" fill="none" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" />
       </g>
 
       {/* Floating Cap (Top-Right) */}
       <g transform="translate(205, 35)">
         <path d="M15 30 C 15 12, 45 12, 45 30 Z" fill="#18181C" stroke="#2A2A30" strokeWidth="2" />
-        <path d="M10 30 Q 30 33, 55 32 L 45 38 Q 20 38, 5 35 Z" fill="#C6FF00" />
+        <path d="M10 30 Q 30 33, 55 32 L 45 38 Q 20 38, 5 35 Z" fill="#5E9E48" />
       </g>
 
       {/* Floating Chain (Mid-Left) */}
@@ -234,14 +234,14 @@ export const ProductCatalog3DIllustration: React.FC = () => (
       {/* Floating Perfume Bottle (Mid-Right) */}
       <g transform="translate(210, 95)">
         <rect x="12" y="18" width="32" height="42" rx="6" fill="#141418" stroke="#3F3F46" strokeWidth="2" />
-        <rect x="22" y="8" width="12" height="10" rx="2" fill="#C6FF00" />
+        <rect x="22" y="8" width="12" height="10" rx="2" fill="#5E9E48" />
         <rect x="18" y="30" width="20" height="18" fill="#09090B" />
         <text x="28" y="42" textAnchor="middle" fill="#E4E4E7" fontSize="7" fontWeight="bold">NOIR</text>
       </g>
 
       {/* Folded Shirts (Bottom-Right) */}
       <g transform="translate(150, 140)">
-        <rect x="10" y="10" width="50" height="12" rx="3" fill="#C6FF00" />
+        <rect x="10" y="10" width="50" height="12" rx="3" fill="#5E9E48" />
         <rect x="10" y="20" width="50" height="12" rx="3" fill="#1E1E24" stroke="#2A2A32" strokeWidth="1.5" />
       </g>
     </svg>
@@ -252,7 +252,7 @@ export const ProductCatalog3DIllustration: React.FC = () => (
 export const SafeVault3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)]">
       {/* Base Platform */}
@@ -266,24 +266,24 @@ export const SafeVault3DIllustration: React.FC = () => (
 
       {/* Combination Dial Outer */}
       <circle cx="160" cy="120" r="32" fill="#1A1A20" stroke="#3F3F46" strokeWidth="4" />
-      <circle cx="160" cy="120" r="24" fill="#0A0A0C" stroke="#C6FF00" strokeWidth="3" />
+      <circle cx="160" cy="120" r="24" fill="#0A0A0C" stroke="#5E9E48" strokeWidth="3" />
 
       {/* Dial Spokes */}
-      <line x1="160" y1="102" x2="160" y2="108" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
-      <line x1="160" y1="132" x2="160" y2="138" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
-      <line x1="142" y1="120" x2="148" y2="120" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
-      <line x1="172" y1="120" x2="178" y2="120" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
+      <line x1="160" y1="102" x2="160" y2="108" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
+      <line x1="160" y1="132" x2="160" y2="138" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
+      <line x1="142" y1="120" x2="148" y2="120" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
+      <line x1="172" y1="120" x2="178" y2="120" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
 
       {/* Safe Door Handle */}
-      <circle cx="160" cy="120" r="8" fill="#C6FF00" />
+      <circle cx="160" cy="120" r="8" fill="#5E9E48" />
 
       {/* Floating Shield Lock Badge (Front Right) */}
       <g transform="translate(205, 105)">
         {/* Shield Outer */}
-        <path d="M30 5 L55 15 C55 38, 30 50, 30 50 C30 50, 5 38, 5 15 Z" fill="#18181C" stroke="#C6FF00" strokeWidth="3" />
+        <path d="M30 5 L55 15 C55 38, 30 50, 30 50 C30 50, 5 38, 5 15 Z" fill="#18181C" stroke="#5E9E48" strokeWidth="3" />
         {/* Lock Icon */}
-        <rect x="20" y="25" width="20" height="15" rx="3" fill="#C6FF00" />
-        <path d="M24 25 V20 C24 16.5, 36 16.5, 36 20 V25" fill="none" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="20" y="25" width="20" height="15" rx="3" fill="#5E9E48" />
+        <path d="M24 25 V20 C24 16.5, 36 16.5, 36 20 V25" fill="none" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" />
       </g>
     </svg>
   </div>
@@ -293,7 +293,7 @@ export const SafeVault3DIllustration: React.FC = () => (
 export const MailAccount3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)]">
       {/* Envelope Back Body */}
@@ -303,7 +303,7 @@ export const MailAccount3DIllustration: React.FC = () => (
       <g transform="translate(90, 35)">
         <rect x="0" y="0" width="140" height="100" rx="14" fill="#1C1C22" stroke="#3F3F46" strokeWidth="2" />
         {/* @ Sign */}
-        <text x="70" y="68" textAnchor="middle" fill="#C6FF00" fontSize="52" fontWeight="900" fontFamily="sans-serif">@</text>
+        <text x="70" y="68" textAnchor="middle" fill="#5E9E48" fontSize="52" fontWeight="900" fontFamily="Inter">@</text>
       </g>
 
       {/* Envelope Flap Fold Overlay */}
@@ -313,9 +313,9 @@ export const MailAccount3DIllustration: React.FC = () => (
 
       {/* Floating Shield Badge with Checkmark */}
       <g transform="translate(205, 115)">
-        <path d="M30 5 L55 15 C55 38, 30 50, 30 50 C30 50, 5 38, 5 15 Z" fill="#141418" stroke="#C6FF00" strokeWidth="3" />
+        <path d="M30 5 L55 15 C55 38, 30 50, 30 50 C30 50, 5 38, 5 15 Z" fill="#141418" stroke="#5E9E48" strokeWidth="3" />
         {/* Checkmark */}
-        <path d="M19 26 L27 34 L41 18" fill="none" stroke="#C6FF00" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19 26 L27 34 L41 18" fill="none" stroke="#5E9E48" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </svg>
   </div>
@@ -325,7 +325,7 @@ export const MailAccount3DIllustration: React.FC = () => (
 export const HoodieFashion3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)]">
       {/* Dark Isometric Base */}
@@ -338,33 +338,33 @@ export const HoodieFashion3DIllustration: React.FC = () => (
         <path d="M45 15 C35 5, 55 5, 45 15 Z" fill="#18181C" />
         <path d="M20 20 L45 10 L70 20 L82 42 L68 46 L65 90 L25 90 L22 46 L8 42 Z" fill="#1C1C22" stroke="#2D2D35" strokeWidth="2.5" />
         <path d="M35 48 L55 48 L52 80 L38 80 Z" fill="#121215" stroke="#222226" strokeWidth="1" />
-        <rect x="42" y="30" width="6" height="4" rx="1" fill="#C6FF00" />
+        <rect x="42" y="30" width="6" height="4" rx="1" fill="#5E9E48" />
         {/* Drawstrings with neon tips */}
-        <line x1="40" y1="20" x2="38" y2="38" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" />
-        <line x1="50" y1="20" x2="52" y2="38" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="40" y1="20" x2="38" y2="38" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1="50" y1="20" x2="52" y2="38" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" />
       </g>
 
       {/* Floating Fashion Icon Badge 1 (Smiley / Streetwear - Top Left) */}
       <g transform="translate(38, 25)">
         <rect x="0" y="0" width="46" height="46" rx="14" fill="#141418" stroke="#27272A" strokeWidth="2" />
-        <circle cx="23" cy="23" r="12" fill="none" stroke="#C6FF00" strokeWidth="2.5" />
-        <circle cx="18" cy="19" r="2" fill="#C6FF00" />
-        <circle cx="28" cy="19" r="2" fill="#C6FF00" />
-        <path d="M17 26 Q 23 32, 29 26" fill="none" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="23" cy="23" r="12" fill="none" stroke="#5E9E48" strokeWidth="2.5" />
+        <circle cx="18" cy="19" r="2" fill="#5E9E48" />
+        <circle cx="28" cy="19" r="2" fill="#5E9E48" />
+        <path d="M17 26 Q 23 32, 29 26" fill="none" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" />
       </g>
 
       {/* Floating Fashion Icon Badge 2 (Diamond - Top Right) */}
       <g transform="translate(235, 30)">
         <rect x="0" y="0" width="44" height="44" rx="14" fill="#141418" stroke="#27272A" strokeWidth="2" />
-        <polygon points="22,12 32,20 22,32 12,20" fill="none" stroke="#C6FF00" strokeWidth="2.5" strokeLinejoin="round" />
-        <line x1="12" y1="20" x2="32" y2="20" stroke="#C6FF00" strokeWidth="1.5" />
+        <polygon points="22,12 32,20 22,32 12,20" fill="none" stroke="#5E9E48" strokeWidth="2.5" strokeLinejoin="round" />
+        <line x1="12" y1="20" x2="32" y2="20" stroke="#5E9E48" strokeWidth="1.5" />
       </g>
 
       {/* Floating Cap Badge (Mid-Left) */}
       <g transform="translate(30, 95)">
         <rect x="0" y="0" width="42" height="42" rx="12" fill="#141418" stroke="#27272A" strokeWidth="2" />
         <path d="M12 25 C 12 15, 30 15, 30 25 Z" fill="#1C1C22" stroke="#3F3F46" strokeWidth="1.5" />
-        <path d="M8 25 Q 21 28, 34 26 L 28 30 Q 14 30, 4 28 Z" fill="#C6FF00" />
+        <path d="M8 25 Q 21 28, 34 26 L 28 30 Q 14 30, 4 28 Z" fill="#5E9E48" />
       </g>
 
       {/* Floating Sneaker Badge (Mid-Right) */}
@@ -372,20 +372,20 @@ export const HoodieFashion3DIllustration: React.FC = () => (
         <rect x="0" y="0" width="44" height="44" rx="12" fill="#141418" stroke="#27272A" strokeWidth="2" />
         <path d="M10 26 Q 18 16, 34 20 Q 38 25, 38 28 L 10 28 Z" fill="#1C1C22" stroke="#3F3F46" strokeWidth="1.5" />
         <path d="M10 28 L 38 28 L 36 32 L 8 32 Z" fill="#FFFFFF" />
-        <line x1="20" y1="20" x2="30" y2="18" stroke="#C6FF00" strokeWidth="2" strokeLinecap="round" />
+        <line x1="20" y1="20" x2="30" y2="18" stroke="#5E9E48" strokeWidth="2" strokeLinecap="round" />
       </g>
 
       {/* Floating Bag Badge (Bottom Left) */}
       <g transform="translate(60, 155)">
         <rect x="0" y="0" width="40" height="40" rx="12" fill="#141418" stroke="#27272A" strokeWidth="2" />
-        <rect x="11" y="16" width="18" height="16" rx="3" fill="none" stroke="#C6FF00" strokeWidth="2" />
-        <path d="M15 16 V12 C15 9.5, 25 9.5, 25 12 V16" fill="none" stroke="#C6FF00" strokeWidth="2" />
+        <rect x="11" y="16" width="18" height="16" rx="3" fill="none" stroke="#5E9E48" strokeWidth="2" />
+        <path d="M15 16 V12 C15 9.5, 25 9.5, 25 12 V16" fill="none" stroke="#5E9E48" strokeWidth="2" />
       </g>
 
       {/* Floating Sparkle Badge (Bottom Right) */}
       <g transform="translate(215, 155)">
         <rect x="0" y="0" width="40" height="40" rx="12" fill="#141418" stroke="#27272A" strokeWidth="2" />
-        <path d="M20 10 Q 20 20, 30 20 Q 20 20, 20 30 Q 20 20, 10 20 Q 20 20, 20 10 Z" fill="#C6FF00" />
+        <path d="M20 10 Q 20 20, 30 20 Q 20 20, 20 30 Q 20 20, 10 20 Q 20 20, 20 10 Z" fill="#5E9E48" />
       </g>
     </svg>
   </div>
@@ -395,7 +395,7 @@ export const HoodieFashion3DIllustration: React.FC = () => (
 export const ZimbabweMap3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow under Map */}
-    <div className="absolute inset-0 m-auto w-48 h-36 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-36 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_25px_40px_rgba(0,0,0,0.95)]">
       {/* 3D Map Base Plate (Isometric Zimbabwe Contour Silhouette) */}
@@ -425,9 +425,9 @@ export const ZimbabweMap3DIllustration: React.FC = () => (
         <path d="M25 50 L120 80 L210 90" stroke="#252530" strokeWidth="1.5" strokeDasharray="3 3" />
 
         {/* Pulsating Target Rings around Pin Location */}
-        <ellipse cx="115" cy="85" rx="35" ry="18" fill="none" stroke="#C6FF00" strokeWidth="1" opacity="0.3" />
-        <ellipse cx="115" cy="85" rx="22" ry="11" fill="none" stroke="#C6FF00" strokeWidth="1.5" opacity="0.6" />
-        <ellipse cx="115" cy="85" rx="10" ry="5" fill="#C6FF00" opacity="0.8" />
+        <ellipse cx="115" cy="85" rx="35" ry="18" fill="none" stroke="#5E9E48" strokeWidth="1" opacity="0.3" />
+        <ellipse cx="115" cy="85" rx="22" ry="11" fill="none" stroke="#5E9E48" strokeWidth="1.5" opacity="0.6" />
+        <ellipse cx="115" cy="85" rx="10" ry="5" fill="#5E9E48" opacity="0.8" />
 
         {/* 3D Glowing Neon Location Pin */}
         <g transform="translate(115, 85)">
@@ -439,8 +439,8 @@ export const ZimbabweMap3DIllustration: React.FC = () => (
             {/* 3D Pin Body */}
             <path 
               d="M0 0 C-16 -16, -16 -34, 0 -34 C16 -34, 16 -16, 0 0 Z" 
-              fill="#C6FF00" 
-              style={{ filter: 'drop-shadow(0 0 12px rgba(198,255,0,0.6))' }}
+              fill="#5E9E48" 
+              style={{ filter: 'drop-shadow(0 0 12px rgba(94,158,72,0.35))' }}
             />
             {/* Inner Pin Dot */}
             <circle cx="0" cy="-20" r="6" fill="#000000" />
@@ -455,17 +455,17 @@ export const ZimbabweMap3DIllustration: React.FC = () => (
 export const LogoUpload3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-48 h-32 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)]">
       {/* Floating 3D Cubes */}
       <g className="animate-pulse" style={{ animationDuration: '3s' }}>
-        <polygon points="40,70 54,62 68,70 54,78" fill="#C6FF00" />
+        <polygon points="40,70 54,62 68,70 54,78" fill="#5E9E48" />
         <polygon points="40,70 54,78 54,92 40,84" fill="#9ECD00" />
         <polygon points="54,78 68,70 68,84 54,92" fill="#7FA400" />
       </g>
       <g className="animate-pulse" style={{ animationDuration: '4s' }}>
-        <polygon points="260,150 272,143 284,150 272,157" fill="#C6FF00" />
+        <polygon points="260,150 272,143 284,150 272,157" fill="#5E9E48" />
         <polygon points="260,150 272,157 272,169 260,162" fill="#9ECD00" />
         <polygon points="272,157 284,150 284,162 272,169" fill="#7FA400" />
       </g>
@@ -477,16 +477,16 @@ export const LogoUpload3DIllustration: React.FC = () => (
 
         {/* Center Neon Shopping Bag / Logo Icon */}
         <g transform="translate(42, 38)">
-          <path d="M12 24 L54 24 L48 64 L18 64 Z" fill="none" stroke="#C6FF00" strokeWidth="4" strokeLinejoin="round" />
-          <path d="M22 24 C22 12, 44 12, 44 24" fill="none" stroke="#C6FF00" strokeWidth="4" strokeLinecap="round" />
+          <path d="M12 24 L54 24 L48 64 L18 64 Z" fill="none" stroke="#5E9E48" strokeWidth="4" strokeLinejoin="round" />
+          <path d="M22 24 C22 12, 44 12, 44 24" fill="none" stroke="#5E9E48" strokeWidth="4" strokeLinecap="round" />
         </g>
 
         {/* Plus Badge at Corner */}
         <g transform="translate(108, 108)">
           <circle cx="18" cy="18" r="18" fill="#0A0A0C" />
-          <circle cx="18" cy="18" r="15" fill="#1A1A20" stroke="#C6FF00" strokeWidth="2.5" />
-          <line x1="18" y1="10" x2="18" y2="26" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
-          <line x1="10" y1="18" x2="26" y2="18" stroke="#C6FF00" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="18" cy="18" r="15" fill="#1A1A20" stroke="#5E9E48" strokeWidth="2.5" />
+          <line x1="18" y1="10" x2="18" y2="26" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
+          <line x1="10" y1="18" x2="26" y2="18" stroke="#5E9E48" strokeWidth="3" strokeLinecap="round" />
         </g>
       </g>
     </svg>
@@ -497,11 +497,11 @@ export const LogoUpload3DIllustration: React.FC = () => (
 export const BannerUpload3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-52 h-28 bg-[#C6FF00]/15 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-52 h-28 bg-[#5E9E48]/15 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.95)]">
       {/* Floating 3D Cubes */}
-      <polygon points="35,130 47,123 59,130 47,137" fill="#C6FF00" />
+      <polygon points="35,130 47,123 59,130 47,137" fill="#5E9E48" />
       <polygon points="35,130 47,137 47,149 35,142" fill="#9ECD00" />
       <polygon points="47,137 59,130 59,142 47,149" fill="#7FA400" />
 
@@ -512,7 +512,7 @@ export const BannerUpload3DIllustration: React.FC = () => (
         <rect x="8" y="8" width="234" height="119" rx="14" fill="#0A0A0D" />
 
         {/* Store Name on Banner */}
-        <text x="24" y="32" fill="#C6FF00" fontSize="13" fontWeight="900" fontFamily="sans-serif" letterSpacing="1">ThreadZW.</text>
+        <text x="24" y="32" fill="#5E9E48" fontSize="13" fontWeight="900" fontFamily="Inter" letterSpacing="1">ThreadZW.</text>
 
         {/* Clothing Rack & Hoodies Graphic inside Banner */}
         <line x1="45" y1="48" x2="205" y2="48" stroke="#3F3F46" strokeWidth="2.5" />
@@ -530,8 +530,8 @@ export const BannerUpload3DIllustration: React.FC = () => (
         {/* Edit / Upload Corner Badge */}
         <g transform="translate(205, 90)">
           <circle cx="18" cy="18" r="18" fill="#000000" />
-          <circle cx="18" cy="18" r="15" fill="#1A1A20" stroke="#C6FF00" strokeWidth="2" />
-          <path d="M18 24 V12 M13 17 L18 12 L23 17" fill="none" stroke="#C6FF00" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="18" cy="18" r="15" fill="#1A1A20" stroke="#5E9E48" strokeWidth="2" />
+          <path d="M18 24 V12 M13 17 L18 12 L23 17" fill="none" stroke="#5E9E48" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>
     </svg>
@@ -542,7 +542,7 @@ export const BannerUpload3DIllustration: React.FC = () => (
 export const ShopReady3DIllustration: React.FC = () => (
   <div className="relative w-full max-w-[280px] h-[210px] mx-auto flex items-center justify-center my-2 select-none pointer-events-none">
     {/* Soft Ambient Glow */}
-    <div className="absolute inset-0 m-auto w-52 h-36 bg-[#C6FF00]/20 blur-3xl rounded-full" />
+    <div className="absolute inset-0 m-auto w-52 h-36 bg-[#5E9E48]/20 blur-3xl rounded-full" />
 
     <svg viewBox="0 0 320 250" className="w-full h-full drop-shadow-[0_25px_40px_rgba(0,0,0,0.95)]">
       {/* Base Stand */}
@@ -557,12 +557,12 @@ export const ShopReady3DIllustration: React.FC = () => (
 
         {/* Storefront Header */}
         <text x="20" y="28" fill="#E4E4E7" fontSize="10" fontWeight="bold">NULLA</text>
-        <text x="20" y="52" fill="#C6FF00" fontSize="22" fontWeight="900" fontFamily="sans-serif" letterSpacing="2">NULLA</text>
+        <text x="20" y="52" fill="#5E9E48" fontSize="22" fontWeight="900" fontFamily="Inter" letterSpacing="2">NULLA</text>
         <text x="20" y="64" fill="#A1A1AA" fontSize="8" fontWeight="600" letterSpacing="1">CLOTHING</text>
 
         {/* Navigation pills */}
         <g transform="translate(20, 75)">
-          <rect x="0" y="0" width="28" height="10" rx="5" fill="#C6FF00" />
+          <rect x="0" y="0" width="28" height="10" rx="5" fill="#5E9E48" />
           <text x="14" y="7" textAnchor="middle" fill="#000000" fontSize="6" fontWeight="bold">Home</text>
           
           <rect x="32" y="0" width="28" height="10" rx="5" fill="#1A1A20" />
@@ -576,7 +576,7 @@ export const ShopReady3DIllustration: React.FC = () => (
         <g transform="translate(20, 92)">
           <rect x="0" y="0" width="160" height="2" fill="#27272A" />
           {[15, 45, 75, 105, 135].map((xPos, idx) => (
-            <rect key={idx} x={xPos} y="2" width="12" height="22" rx="2" fill={idx === 0 ? '#C6FF00' : '#1C1C22'} />
+            <rect key={idx} x={xPos} y="2" width="12" height="22" rx="2" fill={idx === 0 ? '#5E9E48' : '#1C1C22'} />
           ))}
         </g>
       </g>
@@ -584,7 +584,7 @@ export const ShopReady3DIllustration: React.FC = () => (
       {/* 3D Glowing Green Success Checkmark Badge (Top Right) */}
       <g transform="translate(225, 20)">
         <circle cx="28" cy="28" r="28" fill="#141418" />
-        <circle cx="28" cy="28" r="24" fill="#C6FF00" style={{ filter: 'drop-shadow(0 0 16px rgba(198,255,0,0.6))' }} />
+        <circle cx="28" cy="28" r="24" fill="#5E9E48" style={{ filter: 'drop-shadow(0 0 16px rgba(94,158,72,0.35))' }} />
         {/* Checkmark */}
         <path d="M18 28 L25 35 L38 21" fill="none" stroke="#000000" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       </g>
