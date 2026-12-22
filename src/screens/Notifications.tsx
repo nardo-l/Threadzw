@@ -106,7 +106,7 @@ export const Notifications: React.FC = () => {
       case 'daily_summary':
       case 'daily_performance_summary':
       case 'summary':
-        return <TrendingUp size={20} className="text-lime-600" />;
+        return <TrendingUp size={20} className="text-[#5E9E48]" />;
       case 'new_order':
       case 'order':
         return <ShoppingBag size={20} className="text-emerald-600" />;
@@ -134,7 +134,7 @@ export const Notifications: React.FC = () => {
       case 'daily_summary':
       case 'daily_performance_summary':
       case 'summary':
-        return 'bg-lime-500/10 border-lime-500/20';
+        return 'bg-[#EEF5E9] border-[#DDEBDD]';
       case 'new_order':
       case 'order':
         return 'bg-emerald-500/10 border-emerald-500/20';
@@ -194,7 +194,7 @@ export const Notifications: React.FC = () => {
           <div className="flex flex-col items-center justify-center text-center py-20 px-6">
             <div className="w-20 h-20 bg-white shadow-sm border border-zinc-200/80 rounded-3xl flex items-center justify-center mb-5 relative">
               <Bell size={36} className="text-zinc-400" />
-              <span className="absolute -top-1 -right-1 w-6 h-6 bg-[#BEF715] border-2 border-white rounded-full flex items-center justify-center text-[10px] font-bold text-zinc-900">
+              <span className="absolute -top-1 -right-1 w-6 h-6 bg-[#5E9E48] border-2 border-white rounded-full flex items-center justify-center text-[10px] font-bold text-zinc-900">
                 0
               </span>
             </div>
@@ -220,7 +220,7 @@ export const Notifications: React.FC = () => {
                 className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer shadow-xs ${
                   item.read 
                     ? 'bg-white border-zinc-200/80 hover:border-zinc-300' 
-                    : 'bg-lime-500/[0.04] border-lime-500/30 hover:border-lime-500/50'
+                    : 'bg-[#EEF5E9] border-[#DDEBDD] hover:border-[#5E9E48]'
                 }`}
               >
                 {/* Leading Icon */}
@@ -236,7 +236,7 @@ export const Notifications: React.FC = () => {
                     </h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {!item.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#84cc16]"></span>
+                        <span className="w-2 h-2 rounded-full bg-[#5E9E48]"></span>
                       )}
                       <span className="text-[11px] font-medium text-zinc-400">
                         {getRelativeTime(item.created_at)}
