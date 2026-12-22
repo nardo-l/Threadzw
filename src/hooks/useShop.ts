@@ -98,6 +98,7 @@ export const useShop = () => {
         SHOP_REQUEST_TIMEOUT_MS,
         'SHOP_LOAD'
       );
+      const { data: ownerProfile } = await supabase.from('profiles').select('active_until').eq('id', user.id).maybeSingle();
       const tShop1 = performance.now();
       console.log(`[SHOP] fetch completion. Query returned in ${(tShop1 - tShop0).toFixed(2)}ms. Data:`, data, "Error:", error);
 
@@ -137,6 +138,7 @@ export const useShop = () => {
           page_type: data.page_type || 'clothing',
           template_id: data.template_id || null,
           page_config: data.page_config || {},
+          active_until: ownerProfile?.active_until || null,
         };
         setHasShop(true);
         setShop(normalizedShop);
