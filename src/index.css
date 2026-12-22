@@ -41,7 +41,6 @@
 [class*="text-[#25D366]"],
 [class*="text-[#5E9E48]"],
 [class*="text-neon"],
-[class*="text-lime"],
 [style*="color: rgb(37, 211, 102)"],
 [style*="color: rgb(190, 247, 21)"],
 [style*="color:#25D366"],
@@ -66,9 +65,7 @@ button {
 button[class*="bg-[#25D366]"],
 button[class*="bg-[#5E9E48]"],
 button[class*="bg-neon"],
-button[class*="bg-lime"],
-button.bg-neon,
-button.bg-lime {
+button.bg-neon
   background-color: var(--color-accent-green) !important;
   color: #000000 !important;
   border: none !important;
