@@ -89,18 +89,6 @@ export const Dashboard: React.FC = () => {
 
 
 
-  const isShopPaidAndActive = useMemo(() => {
-    if (!session || !user) return false;
-
-    if (shop) {
-      if (shop.payment_status === 'paid' && shop.payment_required === false) {
-        return true;
-      }
-    }
-
-    return false;
-  }, [shop, session, user]);
-
   const handleCopyShopLink = async () => {
     if (!shop) return;
     try {
@@ -186,7 +174,7 @@ export const Dashboard: React.FC = () => {
 
       <main className="seller-dashboard-main seller-tab-content mx-auto max-w-4xl px-4 pb-10">
         <div className="mb-3 flex items-end justify-between gap-3"><div className="min-w-0"><p className="text-[13px] font-medium text-[#8A8A8A]">{greetingText},</p><h2 className="mt-1 truncate text-[28px] font-medium leading-tight tracking-[-0.045em] text-[#111]">{shop.name || 'Your shop'}</h2><p className="mt-1 text-[13px] text-[#777]">Here's what's happening with your shop.</p></div><button onClick={() => navigate('/settings')} className="seller-dashboard-icon-button mb-1 shrink-0" aria-label="Open settings"><Edit3 size={18} /></button></div>
-        <ShopSetupChecklist shop={shop} productsCount={productsCount} isShopPaidAndActive={isShopPaidAndActive} />
+        <ShopSetupChecklist shop={shop} productsCount={productsCount} />
         <div className="mt-3"><DashboardPlanCard shop={shop} productsCount={productsCount} liveProductsCount={liveProductsCount} lifetimeUniqueVisitors={lifetimeUniqueVisitors} lifetimeInterestEvents={lifetimeInterestEvents} /></div>
         <section className="seller-dashboard-cta mt-5"><div className="relative z-10 max-w-[250px]"><p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">Grow your reach</p><h3 className="mt-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.04em] text-white">Share your store</h3><p className="mt-2 text-[13px] leading-relaxed text-white/65">Put your shop in front of more customers across Zimbabwe.</p><button onClick={handleCopyShopLink} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] font-semibold text-[#111] normal-case tracking-normal">Get started <ArrowRight size={16} /></button></div><div className="seller-dashboard-cta-mark" aria-hidden="true"><Share2 size={34} strokeWidth={1.4} /></div></section>
         <section className="mt-6 grid grid-cols-2 gap-3"><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Unique visitors</p><span className="seller-dashboard-icon-tile"><Users size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{totalVisitors.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">Store visits</p></div><div className="seller-dashboard-card p-[18px]"><div className="flex items-center justify-between"><p className="text-[13px] font-medium text-[#8A8A8A]">Customer interests</p><span className="seller-dashboard-icon-tile"><MessageSquare size={17} /></span></div><p className="mt-4 text-[27px] font-semibold leading-none tracking-[-0.04em] text-[#111] tabular-nums">{whatsappClicks.toLocaleString()}</p><p className="mt-2 text-[11px] text-[#8A8A8A]">WhatsApp clicks</p></div></section>
