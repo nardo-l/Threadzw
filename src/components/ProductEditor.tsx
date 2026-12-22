@@ -99,7 +99,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const isValidPrice = price.trim() !== '' && Number.isFinite(Number(price)) && Number(price) > 0;
   const nameError = touched.name && !name.trim() ? 'Enter a product name.' : '';
   const priceError = touched.price && !isValidPrice ? 'Enter a valid price.' : '';
-  const photoError = validationAttempted && !uploadedImages.length ? 'Add at least one photo to publish.' : '';
+  const photoError = validationAttempted && !photos.some(photo => photo.status === 'done' || photo.status === 'uploading') ? 'Add at least one photo to publish.' : '';
   const categoryError = validationAttempted && !category.trim() ? 'Choose a category.' : '';
 
   useEffect(() => {
@@ -256,7 +256,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
 
   const validateAndFocus = () => {
     setValidationAttempted(true);
-    if (!uploadedImages.length) { photosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.error('Add at least one photo.'); return false; }
+    if (!photos.some(photo => photo.status === 'done' || photo.status === 'uploading')) { photosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.error('Add at least one photo.'); return false; }
     if (!name.trim()) { setTouched(previous => ({ ...previous, name: true })); nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); nameRef.current?.focus(); return false; }
     if (!isValidPrice) { setTouched(previous => ({ ...previous, price: true })); priceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); priceRef.current?.focus(); return false; }
     if (!category.trim()) { categoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
@@ -269,7 +269,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
     setSaving(true);
     try {
       await waitForUploads();
-      const readyImages = photos.filter(photo => photo.status === 'done').map(photo => photo.url);
+      const readyImages = photosStateRef.current.filter(photo => photo.status === 'done').map(photo => photo.url);
       if (publish && !readyImages.length) throw new Error('Add at least one photo before publishing.');
       if (!edit && publish) {
         const { count, error: countError } = await supabase.from('products').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).eq('is_published', true);
@@ -366,6 +366,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[...new Set(['Tops', 'Bottoms', ...globalCategories.map(item => item.name), 'Shoes', 'Hats', 'Accessories'])].map(item => <button key={item} type="button" onClick={() => { setCategory(item); localStorage.setItem('threadzw:last-product-category', item); }} className={`h-10 shrink-0 rounded-full px-4 text-[12px] font-semibold ${category === item ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>{item}</button>)}
           </div>
+          {categoryError && <p className="mt-2 text-[11px] text-red-600">{categoryError}</p>}
         </section>
 
         <section className="rounded-[22px] bg-white p-4 shadow-[0_6px_24px_rgba(17,17,17,.045)]">
