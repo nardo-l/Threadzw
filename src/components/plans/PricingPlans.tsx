@@ -3,7 +3,7 @@ import { ArrowLeft, Check, CreditCard, ExternalLink, Loader2 } from 'lucide-reac
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useShop } from '../../hooks/useShop';
-import { PLANS_CONFIG, isPro } from '../../config/plans';
+import { PLANS_CONFIG, isPro } from '../../lib/plans';
 import { subscriptionClient, SubscriptionStatusResponse } from '../../services/subscriptionClient';
 
 type BillingChoice = 'monthly' | 'yearly';
