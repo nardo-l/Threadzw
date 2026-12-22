@@ -2,7 +2,7 @@ import React from 'react';
 import { PricingPlans } from './PricingPlans';
 import { Shop, SellerCategory } from '../../types';
 
-export type UpgradeTriggerReason = 'product_limit'|'usage_quota'|'vehicle_limit'|'image_limit'|'template_locked'|'analytics_locked'|'branding_locked';
+export type UpgradeTriggerReason = 'product_limit' | 'image_limit';
 interface UpgradePromptModalProps {
   isOpen: boolean;
   onClose: () => void;
