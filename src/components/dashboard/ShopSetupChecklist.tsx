@@ -15,7 +15,6 @@ import { withTimeout } from '../../lib/withTimeout';
 interface ShopSetupChecklistProps {
   shop: Shop | null;
   productsCount: number;
-  isShopPaidAndActive?: boolean;
 }
 
 export const ShopSetupChecklist: React.FC<ShopSetupChecklistProps> = ({ shop, productsCount }) => {
