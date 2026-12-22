@@ -119,6 +119,18 @@ export const Inventory: React.FC = () => {
     return () => observer.disconnect();
   }, [loadPage, hasMore, loading, loadingMore]);
 
+  const hiddenProductIds = useMemo(() => {
+    if (pro || limit === null) return new Set<string>();
+    const published = products.filter(product => product.is_published !== false && !['paused', 'draft'].includes(String(product.status || '').toLowerCase()));
+    const ranked = [...published].sort((a, b) => {
+      const featuredA = Boolean(a.is_featured ?? a.featured);
+      const featuredB = Boolean(b.is_featured ?? b.featured);
+      if (featuredA !== featuredB) return Number(featuredB) - Number(featuredA);
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    });
+    return new Set(ranked.slice(limit).map(product => product.id));
+  }, [products, pro, limit]);
+
   const visibleProducts = useMemo(() => {
     let result = products.filter(product => {
       const sold = product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0;
@@ -250,7 +262,7 @@ export const Inventory: React.FC = () => {
         {loading ? <div className="grid grid-cols-2 gap-3">{Array.from({length:6}).map((_,index)=><div key={index} className="animate-pulse rounded-[22px] bg-white p-2.5"><div className="aspect-[4/5] rounded-[15px] bg-[#E8E8E8]" /><div className="mt-3 h-3 w-3/4 rounded bg-[#E8E8E8]" /><div className="mt-2 h-3 w-1/2 rounded bg-[#E8E8E8]" /></div>)}</div>
         : visibleProducts.length === 0 ? <div className="rounded-[22px] bg-white px-6 py-14 text-center shadow-[0_5px_20px_rgba(17,17,17,.035)]"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF5EA] text-[#5E9E48]"><ShoppingBag size={25} /></span><h2 className="mt-4 text-[17px] font-semibold">No products yet</h2><p className="mt-1 text-[13px] text-[#6B6B6B]">Adding one takes about 30 seconds</p><button type="button" onClick={openAdd} className="mt-5 h-12 rounded-full bg-[#111] px-6 text-[13px] font-semibold text-white">Add your first product</button></div>
         : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visibleProducts.map(product => {
-          const hiddenByPlan = String(product.status || '').toLowerCase() === 'hidden_by_plan';
+          const hiddenByPlan = hiddenProductIds.has(product.id) || String(product.status || '').toLowerCase() === 'hidden_by_plan';
           return <ProductCard key={product.id} product={product} hiddenByPlan={hiddenByPlan} onEdit={id => navigate(`/edit-product/${id}`)} onMenu={setMenuProduct} onAvailability={(item,next) => void updateProduct(item,{is_available:next},next?'Product marked in stock.':'Product marked out of stock.')} />;
         })}</div>}
         <div ref={sentinel} className="h-4" />
