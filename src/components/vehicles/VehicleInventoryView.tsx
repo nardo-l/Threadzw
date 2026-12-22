@@ -117,7 +117,7 @@ export const VehicleInventoryView: React.FC<VehicleInventoryViewProps> = ({ shop
             <h1 className="text-2xl font-black text-zinc-950 tracking-tight leading-none uppercase">
               Showroom Inventory
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800 text-[10px] font-extrabold uppercase">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EEF5E9] text-[#397A31] text-[10px] font-extrabold uppercase">
               Vehicles
             </span>
           </div>
