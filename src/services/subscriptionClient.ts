@@ -15,6 +15,15 @@ export interface CreatePaymentLinkResponse {
   message?: string;
 }
 
+export interface ShopPaymentHistoryItem {
+  id: string;
+  plan?: string | null;
+  status?: string | null;
+  amount?: number | null;
+  paid_at?: string | null;
+  created_at?: string | null;
+}
+
 export interface SubscriptionStatusResponse {
   success: boolean;
   shopId: string;
@@ -42,6 +51,8 @@ export interface SubscriptionStatusResponse {
   paymentSubmittedAt?: string | null;
   paymentVerifiedAt?: string | null;
   paymentRequired?: boolean;
+  paymentReference?: string | null;
+  paymentHistory?: ShopPaymentHistoryItem[];
   error?: string;
 }
 
