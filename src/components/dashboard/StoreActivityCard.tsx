@@ -100,13 +100,30 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
           const prior = total(previous, item.key);
           const change = value - prior;
           const isSelected = metric === item.key;
-          return <button key={item.key} type="button" onClick={() => setMetric(item.key)} aria-pressed={isSelected} className={isSelected ? 'min-w-0 rounded-[14px] border-[1.5px] border-[#5E9E48] bg-[#F6F6F6] px-1.5 py-3 text-left transition-colors' : 'min-w-0 rounded-[14px] border border-transparent bg-[#F6F6F6] px-1.5 py-3 text-left transition-colors'}>
-            <span className="block truncate text-[12px] font-medium text-[#6B6B6B]">{item.label</span>
-            <span className="mt-1 block text-[26px] font-semibold leading-7 tracking-[-.04em] text-[#111]">{number(value)}</span>
-            <span className={`mt-1 block whitespace-nowrap text-[9px] font-medium ${value > 0 && prior === 0 ? 'text-[#5E9E48]' : change > 0 ? 'text-[#5E9E48]' : change < 0 ? 'text-[#C34B4B]' : 'text-[#858585]'}`}>
-              {value > 0 && prior === 0 ? 'New' : change === 0 ? 'Same as before' : `${change > 0 ? '+' : ''}${change} vs ${rangeLabel}`}
-            </span>
-          </button>;
+          const metricClassName = isSelected
+            ? "min-w-0 rounded-[14px] border-[1.5px] border-[#5E9E48] bg-[#F6F6F6] px-1.5 py-3 text-left transition-colors"
+            : "min-w-0 rounded-[14px] border border-transparent bg-[#F6F6F6] px-1.5 py-3 text-left transition-colors";
+          const changeClassName = value > 0 && prior === 0
+            ? "text-[#5E9E48]"
+            : change > 0
+              ? "text-[#5E9E48]"
+              : change < 0
+                ? "text-[#C34B4B]"
+                : "text-[#858585]";
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setMetric(item.key)}
+              aria-pressed={isSelected}
+              className={metricClassName}
+            >
+              <span className="block truncate text-[12px] font-medium text-[#6B6B6B]">{item.label}</span>
+              <span className="mt-1 block text-[26px] font-semibold leading-7 tracking-[-.04em] text-[#111]">{number(value)}</span>
+              <span className={`mt-1 block whitespace-nowrap text-[9px] font-medium ${changeClassName}`}>
+                {value > 0 && prior === 0 ? 'New' : change === 0 ? 'Same as before' : `${change > 0 ? '+' : ''}${change} vs ${rangeLabel}`}
+              </span>
+            </button>;
         })}
       </div>
 
