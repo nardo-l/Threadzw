@@ -146,7 +146,7 @@ export class SubscriptionService {
 
     const { data: subscription, error: subscriptionError } = await serverSupabase
       .from('subscriptions')
-      .select('id, shop_id, amount, currency, billing_cycle, status, nardopay_link_code, current_period_end')
+      .select('id, shop_id, owner_id, amount, currency, billing_cycle, status, nardopay_link_code, current_period_end')
       .eq('id', subscriptionId)
       .maybeSingle();
     if (subscriptionError) throw new Error(`SUBSCRIPTION_LOOKUP_FAILED: ${subscriptionError.message}`);
@@ -196,6 +196,12 @@ export class SubscriptionService {
       .eq('id', subscription.shop_id);
     if (updateShopError) throw new Error(`SHOP_ACTIVATION_FAILED: ${updateShopError.message}`);
 
+    const { error: profileEntitlementError } = await serverSupabase
+      .from('profiles')
+      .update({ active_until: endIso })
+      .eq('id', subscription.owner_id);
+    if (profileEntitlementError) throw new Error(`PROFILE_ENTITLEMENT_UPDATE_FAILED: ${profileEntitlementError.message}`);
+
     const { error: updateSubscriptionError } = await serverSupabase
       .from('subscriptions')
       .update({
@@ -216,7 +222,7 @@ export class SubscriptionService {
     const { userId, shopId } = params;
     const { data: shop, error: shopError } = await serverSupabase
       .from('shops')
-      .select('id, owner_id, plan, account_status, subscription_status, subscription_ends_at, founding_member, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at, payment_required')
+      .select('id, owner_id, page_type, payment_reference, paid_at, payment_verification_status, payment_submitted_at, payment_verified_at')
       .eq('id', shopId).maybeSingle();
     if (shopError || !shop) throw new Error('INVALID_SHOP: Shop not found');
     if (shop.owner_id !== userId) throw new Error('UNAUTHORIZED: Shop access denied');
@@ -234,27 +240,17 @@ export class SubscriptionService {
     if (shopPaymentsError) throw new Error(`PAYMENT_HISTORY_LOOKUP_FAILED: ${shopPaymentsError.message}`);
     const latestShopPayment = shopPayments?.[0] || null;
 
-    const isYear2090OrLater = (value: unknown) => {
-      if (!value) return false;
-      const date = new Date(String(value));
-      return Number.isFinite(date.getTime()) && date.getUTCFullYear() >= 2090;
-    };
-    const lifetime = shop.founding_member === true
-      || isYear2090OrLater(subscription?.current_period_end)
-      || isYear2090OrLater(shop.subscription_ends_at)
-      || (String(latestShopPayment?.plan || '').toLowerCase() === 'lifetime'
-        && String(latestShopPayment?.status || '').toLowerCase() === 'paid');
+    const { data: ownerProfile, error: profileError } = await serverSupabase
+      .from('profiles')
+      .select('active_until')
+      .eq('id', userId)
+      .maybeSingle();
+    if (profileError) throw new Error(`PROFILE_ENTITLEMENT_LOOKUP_FAILED: ${profileError.message}`);
 
-    const activePeriodEnd = subscription?.current_period_end || shop.subscription_ends_at || null;
-    const periodEndMs = activePeriodEnd ? new Date(activePeriodEnd).getTime() : 0;
-    const isProPlan = ['premium', 'pro'].includes(String(shop.plan || '').toLowerCase());
-    const isPaidPeriodActive = lifetime || (isProPlan && shop.account_status === 'active'
-      && (!activePeriodEnd || (Number.isFinite(periodEndMs) && periodEndMs > Date.now())));
-    const computedStatus = shop.payment_verification_status === 'pending'
-      ? 'pending'
-      : isPaidPeriodActive
-        ? 'active'
-        : 'expired';
+    const activeUntil = ownerProfile?.active_until || null;
+    const activeUntilMs = activeUntil ? new Date(activeUntil).getTime() : 0;
+    const proActive = Number.isFinite(activeUntilMs) && activeUntilMs > Date.now();
+    const lifetime = proActive && new Date(activeUntil as string).getUTCFullYear() >= 2090;
 
     return {
       success: true,
@@ -269,20 +265,20 @@ export class SubscriptionService {
         reference: latestShopPayment.reference || latestShopPayment.payment_reference || latestShopPayment.transaction_reference || null,
       } : null,
       category: resolveServerSellerCategory(shop.page_type),
-      plan: isPaidPeriodActive ? 'premium' : 'free',
-      status: computedStatus,
+      plan: proActive ? 'premium' : 'free',
+      status: proActive ? 'active' : 'expired',
       amount: subscription?.amount ?? PLANS_CONFIG.clothing.premium.price,
       currency: subscription?.currency || 'USD',
       billingCycle: subscription?.billing_cycle || 'monthly',
       currentPeriodStart: subscription?.current_period_start || null,
-      currentPeriodEnd: activePeriodEnd,
-      gracePeriodEnd: subscription?.grace_period_end || null,
+      currentPeriodEnd: activeUntil,
+      gracePeriodEnd: null,
       cancelledAt: subscription?.cancelled_at || null,
       nardopayLinkCode: subscription?.nardopay_link_code || null,
       paymentVerificationStatus: shop.payment_verification_status || null,
       paymentSubmittedAt: shop.payment_submitted_at || null,
       paymentVerifiedAt: shop.payment_verified_at || null,
-      paymentRequired: !isPaidPeriodActive,
+      paymentRequired: false,
       paymentReference: shop.payment_reference || subscription?.nardopay_link_code || null,
       paymentHistory: (shopPayments || []).map((payment: any) => ({
         id: payment.id,
