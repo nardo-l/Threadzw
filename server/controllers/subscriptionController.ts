@@ -63,8 +63,8 @@ export class SubscriptionController {
         return res.status(502).json({
           success: false,
           error: 'PAYMENT_PROVIDER_ERROR',
-          message: message.replace(/^PAYMENT_PROVIDER_ERROR:\s*/, '').slice(0, 400) || 'NardoPay rejected the checkout request.'
-        });
+          message: 'We could not start your payment. Please try again or pay on WhatsApp.'
+});
       }
 
       return res.status(500).json({
