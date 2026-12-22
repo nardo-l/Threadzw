@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 /* Tailwind v4 source scanning: include every React screen/component, including public storefront routes. */
@@ -174,7 +174,7 @@ div.rounded-full, img.rounded-full {
 
 @layer base {
   body {
-    @apply bg-page-bg text-white font-sans antialiased overflow-x-hidden;
+    @apply bg-white text-[#111111] font-sans antialiased overflow-x-hidden;
     -webkit-tap-highlight-color: transparent;
   }
 }
@@ -237,7 +237,7 @@ div.rounded-full, img.rounded-full {
 /* Fix placeholder italic */
 ::placeholder {
   font-style: normal;
-  color: rgba(255,255,255,0.25);
+  color: #A3A3A3;
 }
 
 /* Smooth all interactive elements */
@@ -2108,11 +2108,24 @@ body {
   height: 52px !important;
 }
 .seller-products-page .seller-switch-hit {
-  min-height: 40px !important;
+  min-height: 48px !important;
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
 }
 .seller-products-page .seller-switch-hit > span {
   border-radius: 999px !important;
+}
+
+
+/* Product form and list field geometry */
+.seller-products-page input[placeholder="Search products"] {
+  padding-left: 40px !important;
+}
+.seller-products-page input.seller-field,
+.product-editor input.seller-field {
+  height: 52px !important;
+}
+.product-editor .seller-switch-hit {
+  min-height: 48px !important;
 }
