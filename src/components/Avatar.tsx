@@ -19,7 +19,7 @@ export const Avatar: React.FC<AvatarProps> = ({
 }) => {
   const [error, setError] = useState(false);
   
-  const resolvedRingColor = ringColor || '#C6FF00';
+  const resolvedRingColor = ringColor || '#5E9E48';
   
   return (
     <div 
@@ -34,9 +34,9 @@ export const Avatar: React.FC<AvatarProps> = ({
           ? `2px solid ${resolvedRingColor}` 
           : `2px solid #222`,
         boxShadow: ring 
-          ? `0 0 0 2px rgba(198,255,0,0.1)`
+          ? `0 0 0 2px rgba(94,158,72,0.12)`
           : 'none',
-        background: '#1a1a1a',
+        background: '#F4F4F5',
         ...style
       }}
     >
@@ -55,7 +55,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <div style={{
           width: '100%',
           height: '100%',
-          background: '#1a1a1a'
+          background: '#F4F4F5'
         }} />
       )}
     </div>
