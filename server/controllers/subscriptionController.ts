@@ -64,7 +64,7 @@ export class SubscriptionController {
           success: false,
           error: 'PAYMENT_PROVIDER_ERROR',
           message: 'We could not start your payment. Please try again or pay on WhatsApp.'
-});
+        });
       }
 
       return res.status(500).json({
