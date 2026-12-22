@@ -92,16 +92,12 @@ export const AdminLeads: React.FC = () => {
   const [filter, setFilter] = useState<'all' | 'new' | 'contacted' | 'built'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLead, setSelectedLead] = useState<ShopLead | null>(null);
-  const [activeTab, setActiveTab] = useState<'leads' | 'overdue' | 'payments' | 'branding'>('leads');
+  const [activeTab, setActiveTab] = useState<'leads' | 'payments' | 'branding'>('leads');
   
   // Real database states
   const [shops, setShops] = useState<any[]>([]);
   const [claims, setClaims] = useState<any[]>([]);
   const [loadingShops, setLoadingShops] = useState(false);
-
-  // Lock confirmation modal
-  const [shopToLock, setShopToLock] = useState<any | null>(null);
-  const [lockingInDb, setLockingInDb] = useState(false);
 
   const fetchShopsAndClaims = async () => {
     setLoadingShops(true);
@@ -192,117 +188,6 @@ export const AdminLeads: React.FC = () => {
     fetchShopsAndClaims();
   }, []);
 
-  // Filter logic for Overdue shops
-  const getOverdueShops = () => {
-    const now = new Date();
-    return shops.filter(shop => {
-      // Must not be manually locked
-      if (shop.manual_lock === true) return false;
-
-      // Ensure overdue flagged state is not explicitly resolved
-      if (shop.payment_overdue_flagged === false) return false;
-
-      const trialEndStr = shop.trial_end_date || shop.trial_end || shop.trial_ends_at;
-      if (!trialEndStr) return false;
-      const trialEnd = new Date(trialEndStr);
-
-      const subEndStr = shop.subscription_end || shop.subscription_ends_at || shop.current_period_end;
-      const subEnd = subEndStr ? new Date(subEndStr) : null;
-
-      // s.trial_end < now()
-      const isTrialExpired = trialEnd < now;
-
-      // s.subscription_end IS NULL OR s.subscription_end < now()
-      const isSubExpiredOrNull = !subEnd || subEnd < now;
-
-      // pc.id IS NULL (no active pending payment claim)
-      const hasPendingClaim = claims.some(c => c.shop_id === shop.id && c.status === 'pending');
-
-      // s.trial_end + interval '3 days' < now() (at least 3 days of no payment)
-      const threeDaysInMs = 3 * 24 * 60 * 60 * 1000;
-      const parsedTrialEndPlus3Days = new Date(trialEnd.getTime() + threeDaysInMs);
-      const isOverdue3Days = parsedTrialEndPlus3Days < now;
-
-      return isTrialExpired && isSubExpiredOrNull && !hasPendingClaim && isOverdue3Days;
-    }).sort((a, b) => {
-      const aEnd = new Date(a.trial_end_date || a.trial_end || a.trial_ends_at || 0);
-      const bEnd = new Date(b.trial_end_date || b.trial_end || b.trial_ends_at || 0);
-      return aEnd.getTime() - bEnd.getTime();
-    });
-  };
-
-  // Get active manually locked shops
-  const getManuallyLockedShops = () => {
-    return shops.filter(sh => sh.manual_lock === true);
-  };
-
-  const handleLockShopSubmit = async (shop: any) => {
-    setLockingInDb(true);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const adminUserId = session?.user?.id || null;
-
-      const { error } = await supabase
-        .from('shops')
-        .update({
-          manual_lock: true,
-          manual_lock_reason: 'Payment overdue - admin locked',
-          manual_lock_date: new Date().toISOString(),
-          manual_lock_by: adminUserId
-        })
-        .eq('id', shop.id);
-
-      if (error) throw error;
-
-      toast.success(`Locked storefront for ${shop.name}`);
-      setShopToLock(null);
-      fetchShopsAndClaims();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to lock shop");
-    } finally {
-      setLockingInDb(false);
-    }
-  };
-
-  const handleUnlockShop = async (shop: any) => {
-    try {
-      const { error } = await supabase
-        .from('shops')
-        .update({
-          manual_lock: false,
-          manual_lock_reason: null,
-          manual_lock_date: null,
-          manual_lock_by: null
-        })
-        .eq('id', shop.id);
-
-      if (error) throw error;
-
-      toast.success(`Unlocked storefront for ${shop.name}`);
-      fetchShopsAndClaims();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to unlock shop");
-    }
-  };
-
-  const handleMarkResolved = async (shop: any) => {
-    try {
-      const { error } = await supabase
-        .from('shops')
-        .update({
-          payment_overdue_flagged: false
-        })
-        .eq('id', shop.id);
-
-      if (error) throw error;
-
-      toast.success(`Marked ${shop.name} as resolved and dismissed flag.`);
-      fetchShopsAndClaims();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to resolve flag");
-    }
-  };
-
   const handleApproveClaim = async (claim: any) => {
     try {
       // Get associated shop details
@@ -338,17 +223,9 @@ export const AdminLeads: React.FC = () => {
 
       // Update local storage representation for any user simulation compatibility
       try {
-        const nowStr = new Date().toISOString();
-        const endRenewal = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString();
         const syncedShop = {
           ...targetShop,
-          subscription_status: 'active',
-          trial_ends_at: endRenewal,
-          subscription_start: nowStr,
-          subscription_end: endRenewal,
-          is_active: true,
-          manual_lock: false,
-          payment_overdue_flagged: false
+          is_active: true
         };
         localStorage.setItem(`shop_${claim.shop_id}`, JSON.stringify(syncedShop));
         
@@ -365,7 +242,7 @@ export const AdminLeads: React.FC = () => {
         console.warn("Could not update local storage:", e);
       }
 
-      toast.success(`Verified claim and unlocked ${targetShop.name}!`);
+      toast.success(`Payment verified and Pro activated for ${targetShop.name}!`);
       fetchShopsAndClaims();
     } catch (err: any) {
       console.error(err);
@@ -484,13 +361,6 @@ export const AdminLeads: React.FC = () => {
           {activeTab === 'leads' && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C6FF00]" />}
         </button>
         <button 
-          onClick={() => setActiveTab('overdue')}
-          className={`pb-4 px-2 text-sm font-bold flex items-center gap-2 transition-all relative ${activeTab === 'overdue' ? 'text-orange-500 font-extrabold' : 'text-[#888]'}`}
-        >
-          <AlertTriangle size={18} className={activeTab === 'overdue' ? 'text-orange-500' : 'text-[#888]'} /> Overdue ({getOverdueShops().length})
-          {activeTab === 'overdue' && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500" />}
-        </button>
-        <button 
           onClick={() => setActiveTab('payments')}
           className={`pb-4 px-2 text-sm font-bold flex items-center gap-2 transition-all relative ${activeTab === 'payments' ? 'text-[#C6FF00] font-extrabold' : 'text-[#888]'}`}
         >
@@ -553,201 +423,6 @@ export const AdminLeads: React.FC = () => {
                   onClick={() => setSelectedLead(lead)} 
                 />
               ))}
-            </div>
-          </motion.div>
-        ) : activeTab === 'overdue' ? (
-          <motion.div 
-            key="overdue"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="flex-1 flex flex-col gap-6 min-h-0 overflow-y-auto pb-24 pr-2 custom-scrollbar"
-          >
-            {/* Confirmation Lock Modal */}
-            {shopToLock && (
-              <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
-                <div className="bg-[#111] border border-white/10 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
-                  <h3 className="text-xl font-bold text-white uppercase tracking-tight">Lock {shopToLock.name}?</h3>
-                  <p className="text-[#888] text-sm leading-relaxed">
-                    Their storefront will show as offline. This is irreversible until you unlock.
-                  </p>
-                  <div className="flex gap-3 justify-end pt-2">
-                    <button
-                      onClick={() => setShopToLock(null)}
-                      disabled={lockingInDb}
-                      className="px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-bold hover:bg-white/10 text-xs uppercase"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={() => handleLockShopSubmit(shopToLock)}
-                      disabled={lockingInDb}
-                      className="px-5 py-3 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 text-xs uppercase flex items-center gap-1.5"
-                    >
-                      {lockingInDb ? 'Locking...' : 'Lock Shop'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Grid 1: Overdue Shops */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-orange-500 uppercase flex items-center gap-2">
-                  <AlertTriangle size={18} className="text-orange-500 shrink-0" /> Overdue Shops ({getOverdueShops().length})
-                </h2>
-                <button 
-                  onClick={fetchShopsAndClaims}
-                  className="text-[11px] text-[#C6FF00] uppercase tracking-widest font-bold hover:underline"
-                >
-                  Refresh Lists
-                </button>
-              </div>
-
-              {getOverdueShops().length === 0 ? (
-                <div className="bg-[#111] border border-[#222] rounded-3xl p-8 text-center text-[#888] text-sm">
-                  No shops are currently overdue by &gt; 3 days.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {getOverdueShops().map(shop => {
-                    const trialEnd = new Date(shop.trial_end || shop.trial_ends_at);
-                    const now = new Date();
-                    const daysAgo = Math.max(0, Math.floor((now.getTime() - trialEnd.getTime()) / (1000 * 60 * 60 * 24)));
-                    
-                    return (
-                      <div key={shop.id} className="bg-[#111] border border-[#222] rounded-3xl p-6 flex flex-col justify-between hover:border-white/20 transition-all space-y-4">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-white/5 rounded-2xl overflow-hidden flex items-center justify-center shrink-0 border border-white/10">
-                            {shop.logo_url ? (
-                              <img src={shop.logo_url} className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" />
-                            ) : (
-                            <Store size={22} className="text-stone-400 shrink-0" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-bold text-white text-lg truncate leading-tight">{shop.name}</h3>
-                            <span className="text-[10px] text-zinc-550 font-mono">@{shop.handle}</span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-1 text-sm bg-white/[0.02] border border-white/[0.04] p-3 rounded-2xl">
-                          <div className="flex justify-between items-center">
-                            <span className="text-[#888] text-xs">Overdue since:</span>
-                            <span className="font-bold text-white text-xs">{trialEnd.toLocaleDateString()}</span>
-                          </div>
-                          <div className="flex justify-between items-center font-mono">
-                            <span className="text-[#888] text-xs">Trial ended:</span>
-                            <span className="font-bold text-orange-400 text-xs">{daysAgo} days ago</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-[#888] text-xs">Last activity:</span>
-                            <span className="text-white font-medium text-xs">
-                              {shop.updated_at ? new Date(shop.updated_at).toLocaleDateString() : 'N/A'}
-                            </span>
-                          </div>
-                          <div className="flex justify-between items-center font-sans">
-                            <span className="text-[#888] text-xs">Owner WhatsApp:</span>
-                            <span className="text-white font-bold text-xs">{shop.whatsapp_number || shop.whatsapp || 'N/A'}</span>
-                          </div>
-                        </div>
-
-                        {/* Action buttons */}
-                        <div className="space-y-2 pt-2">
-                          <button
-                            onClick={() => {
-                              const whatsappPhone = (shop.whatsapp_number || shop.whatsapp || '').replace(/\D/g, '');
-                              const prefilledMsg = `Hi ${shop.name}! Your ThreadZW shop subscription has ended. Keep your shop live for $7/month — pay $7 USD via NardoPay in your dashboard. — ThreadZW 🇿🇼`;
-                              window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(prefilledMsg)}`, '_blank');
-                            }}
-                            className="w-full h-11 bg-[#C6FF00] text-black hover:bg-[#b5e600] rounded-xl text-xs uppercase tracking-wider font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-md shadow-[#C6FF00]/10"
-                          >
-                            <span>WhatsApp Owner</span>
-                          </button>
-
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => setShopToLock(shop)}
-                              className="flex-1 h-11 bg-red-650/10 border border-red-600/30 hover:bg-red-600/20 text-red-500 rounded-xl text-xs uppercase font-extrabold flex items-center justify-center gap-1 cursor-pointer transition-all"
-                            >
-                              <Lock size={12} /> Lock Shop
-                            </button>
-
-                            <button
-                              onClick={() => handleMarkResolved(shop)}
-                              className="flex-1 h-11 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-xl text-xs uppercase font-extrabold flex items-center justify-center gap-1 cursor-pointer transition-all"
-                            >
-                              <Check size={12} /> Mark Resolved
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Grid 2: Manually Locked Shops */}
-            <div className="space-y-4 pt-4">
-              <h2 className="text-lg font-bold text-red-500 uppercase flex items-center gap-2">
-                <Lock size={18} className="text-red-500 shrink-0" /> Manually Locked Shops ({getManuallyLockedShops().length})
-              </h2>
-
-              {getManuallyLockedShops().length === 0 ? (
-                <div className="bg-[#111] border border-[#222] rounded-3xl p-8 text-center text-[#888] text-sm">
-                  No shops are currently locked manually.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {getManuallyLockedShops().map(shop => (
-                    <div key={shop.id} className="bg-[#111] border border-[#222] rounded-3xl p-6 flex flex-col justify-between hover:border-white/20 transition-all space-y-4">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white/5 rounded-2xl overflow-hidden flex items-center justify-center shrink-0 border border-white/10">
-                          {shop.logo_url ? (
-                            <img src={shop.logo_url} className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" />
-                          ) : (
-                            <Store size={22} className="text-stone-400 shrink-0" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/20 text-red-400 font-bold uppercase text-[8px] tracking-wider mb-1 inline-block">
-                            STOREFRONT LOCKED
-                          </span>
-                          <h3 className="font-bold text-white text-lg truncate leading-none">{shop.name}</h3>
-                          <span className="text-[10px] text-zinc-500 font-mono">@{shop.handle}</span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1 text-sm bg-red-500/[0.02] border border-red-500/[0.05] p-3 rounded-2xl">
-                        <div className="flex justify-between items-center">
-                          <span className="text-[#888] text-xs">Locked on:</span>
-                          <span className="font-bold text-white text-xs">
-                            {shop.manual_lock_date ? new Date(shop.manual_lock_date).toLocaleDateString() : 'N/A'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center font-mono">
-                          <span className="text-[#888] text-xs">WhatsApp:</span>
-                          <span className="text-white font-bold text-xs">{shop.whatsapp_number || shop.whatsapp || 'N/A'}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-[#888] text-xs">Reason:</span>
-                          <span className="font-bold text-red-405 text-xs truncate max-w-[170px]" title={shop.manual_lock_reason}>{shop.manual_lock_reason || 'N/A'}</span>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => handleUnlockShop(shop)}
-                        className="w-full h-11 bg-[#C6FF00] hover:bg-[#b5e600] text-black rounded-xl text-xs uppercase tracking-widest font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-md shadow-[#C6FF00]/10"
-                      >
-                        <Unlock size={14} className="stroke-[2.5]" />
-                        <span>Unlock Shop</span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </motion.div>
         ) : activeTab === 'payments' ? (
