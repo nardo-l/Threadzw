@@ -42,8 +42,8 @@ export const NotificationBell: React.FC<{ className?: string }> = ({ className =
       <Bell size={20} />
       {unreadCount > 0 && (
         <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#BEF715] opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#84cc16]"></span>
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5E9E48] opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#5E9E48]"></span>
         </span>
       )}
     </button>
