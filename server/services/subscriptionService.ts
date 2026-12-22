@@ -1,5 +1,5 @@
 import { serverSupabase } from '../middleware/auth.js';
-import { PLANS_CONFIG } from '../../src/config/plans.js';
+import { PLANS_CONFIG, isPro } from '../../src/config/plans.js';
 import { resolveServerSellerCategory, resolveProPlanForShop } from './planResolver.js';
 import { nardopayClient } from '../lib/nardopayClient.js';
 
@@ -248,8 +248,7 @@ export class SubscriptionService {
     if (profileError) throw new Error(`PROFILE_ENTITLEMENT_LOOKUP_FAILED: ${profileError.message}`);
 
     const activeUntil = ownerProfile?.active_until || null;
-    const activeUntilMs = activeUntil ? new Date(activeUntil).getTime() : 0;
-    const proActive = Number.isFinite(activeUntilMs) && activeUntilMs > Date.now();
+    const proActive = isPro({ active_until: activeUntil });
     const lifetime = proActive && new Date(activeUntil as string).getUTCFullYear() >= 2090;
 
     return {
