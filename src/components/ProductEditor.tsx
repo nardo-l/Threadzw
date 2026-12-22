@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, Check, ChevronDown, ImagePlus, Loader2, Minus, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, ImagePlus, Loader2, Minus, Plus, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { toast } from 'sonner';
 import { uploadImage } from '../utils/uploadImage';
@@ -76,6 +76,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const [moreOpen, setMoreOpen] = useState(false);
   const [sameStock, setSameStock] = useState('');
   const [touched, setTouched] = useState({ name: false, price: false });
+  const [validationAttempted, setValidationAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(edit);
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -98,6 +99,8 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const isValidPrice = price.trim() !== '' && Number.isFinite(Number(price)) && Number(price) > 0;
   const nameError = touched.name && !name.trim() ? 'Enter a product name.' : '';
   const priceError = touched.price && !isValidPrice ? 'Enter a valid price.' : '';
+  const photoError = validationAttempted && !uploadedImages.length ? 'Add at least one photo to publish.' : '';
+  const categoryError = validationAttempted && !category.trim() ? 'Choose a category.' : '';
 
   useEffect(() => {
     if (!shop?.id) return;
@@ -251,6 +254,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   };
 
   const validateAndFocus = () => {
+    setValidationAttempted(true);
     if (!uploadedImages.length) { photosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast.error('Add at least one photo.'); return false; }
     if (!name.trim()) { setTouched(previous => ({ ...previous, name: true })); nameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); nameRef.current?.focus(); return false; }
     if (!isValidPrice) { setTouched(previous => ({ ...previous, price: true })); priceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); priceRef.current?.focus(); return false; }
@@ -333,6 +337,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
           <button type="button" onClick={() => photoInput.current?.click()} className="flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#BFC7BC] bg-[#FAFCF9] text-[#111]">
             <ImagePlus size={24} className="text-[#5E9E48]" /><span className="text-[14px] font-semibold">Add photos</span><span className="text-[11px] text-[#6B6B6B]">Camera or gallery · select multiple</span>
           </button>
+          {photoError && <p className="mt-2 text-[11px] text-red-600">{photoError}</p>}
           {photos.length > 0 && <div className="mt-3 grid grid-cols-4 gap-2">
             {photos.map((photo, index) => <div key={photo.id} className="relative aspect-square overflow-hidden rounded-[13px] bg-[#F4F4F5]">
               <button type="button" onClick={() => setPhotos(previous => [photo, ...previous.filter(item => item.id !== photo.id)])} className="absolute inset-0 z-0" aria-label="Make cover"><img src={photo.preview || photo.url} alt="" loading="lazy" width="120" height="120" className="h-full w-full object-cover" /></button>
