@@ -51,7 +51,7 @@ export const Analytics: React.FC = () => {
   // Sparkline SVG helper
   const renderSparkline = () => (
     <div className="h-8 w-full mt-2 flex items-end">
-      <svg className="w-full h-6 text-[#BEF715]" viewBox="0 0 100 24" fill="none" preserveAspectRatio="none">
+      <svg className="w-full h-6 text-[#5E9E48]" viewBox="0 0 100 24" fill="none" preserveAspectRatio="none">
         <path 
           d="M0 20 Q 15 12, 30 15 T 60 8 T 90 4 L 100 2" 
           stroke="currentColor" 
@@ -65,8 +65,8 @@ export const Analytics: React.FC = () => {
         />
         <defs>
           <linearGradient id="sparkGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#BEF715" />
-            <stop offset="100%" stopColor="#BEF715" stopOpacity="0" />
+            <stop offset="0%" stopColor="#5E9E48" />
+            <stop offset="100%" stopColor="#5E9E48" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>
@@ -124,9 +124,9 @@ export const Analytics: React.FC = () => {
 
           {/* Card 2: WhatsApp Button Clicks */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-[#BEF715]/10 rounded-bl-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-24 h-24 bg-[#5E9E48]/10 rounded-bl-full pointer-events-none" />
             <div>
-              <div className="w-10 h-10 rounded-xl bg-[#BEF715]/20 flex items-center justify-center text-zinc-950 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-[#5E9E48]/20 flex items-center justify-center text-zinc-950 mb-3">
                 <MessageSquare size={20} className="stroke-[2.2]" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400">WhatsApp Button Clicks</span>
@@ -190,7 +190,7 @@ export const Analytics: React.FC = () => {
             </div>
 
             <div className="flex flex-col items-center justify-center py-6">
-              <div className="relative w-48 h-48 rounded-full border-[18px] border-[#BEF715] flex items-center justify-center shadow-inner ring-8 ring-zinc-50">
+              <div className="relative w-48 h-48 rounded-full border-[18px] border-[#5E9E48] flex items-center justify-center shadow-inner ring-8 ring-zinc-50">
                 <div className="text-center">
                   <span className="text-3xl font-black text-zinc-950 tracking-tighter">{totalVisitors}</span>
                   <span className="text-[10px] text-zinc-400 font-extrabold uppercase tracking-widest block mt-0.5">Visitors</span>
@@ -202,7 +202,7 @@ export const Analytics: React.FC = () => {
               {trafficSources.map((src, i) => (
                 <div key={src.name} className="flex items-center justify-between text-xs py-1.5 border-b border-zinc-50 last:border-0">
                   <div className="flex items-center gap-2.5">
-                    <div className={`w-3 h-3 rounded-full ${i === 0 ? 'bg-[#BEF715] ring-2 ring-black/10' : i === 1 ? 'bg-zinc-950' : i === 2 ? 'bg-zinc-400' : 'bg-zinc-200'}`} />
+                    <div className={`w-3 h-3 rounded-full ${i === 0 ? 'bg-[#5E9E48] ring-2 ring-black/10' : i === 1 ? 'bg-zinc-950' : i === 2 ? 'bg-zinc-400' : 'bg-zinc-200'}`} />
                     <span className="font-bold uppercase tracking-wider text-zinc-800 text-[11px]">{src.name}</span>
                   </div>
                   <span className="font-black text-zinc-950">{src.percentage}%</span>
@@ -274,7 +274,7 @@ export const Analytics: React.FC = () => {
                   <span className="text-zinc-950">{totalVisitors}</span>
                 </div>
                 <div className="w-full h-2.5 bg-zinc-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#BEF715] rounded-full" style={{ width: '100%' }} />
+                  <div className="h-full bg-[#5E9E48] rounded-full" style={{ width: '100%' }} />
                 </div>
               </div>
 
@@ -284,7 +284,7 @@ export const Analytics: React.FC = () => {
                   <span className="text-zinc-950">{Math.round(totalVisitors * 0.48)}</span>
                 </div>
                 <div className="w-full h-2.5 bg-zinc-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#BEF715] rounded-full" style={{ width: '48%' }} />
+                  <div className="h-full bg-[#5E9E48] rounded-full" style={{ width: '48%' }} />
                 </div>
               </div>
 
@@ -294,7 +294,7 @@ export const Analytics: React.FC = () => {
                   <span className="text-zinc-950">{whatsappClicks}</span>
                 </div>
                 <div className="w-full h-2.5 bg-zinc-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#BEF715] rounded-full" style={{ width: '25%' }} />
+                  <div className="h-full bg-[#5E9E48] rounded-full" style={{ width: '25%' }} />
                 </div>
               </div>
 
@@ -304,7 +304,7 @@ export const Analytics: React.FC = () => {
                   <span className="text-zinc-950">{visitShopClicks}</span>
                 </div>
                 <div className="w-full h-2.5 bg-zinc-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#BEF715] rounded-full" style={{ width: '15%' }} />
+                  <div className="h-full bg-[#5E9E48] rounded-full" style={{ width: '15%' }} />
                 </div>
               </div>
             </div>
