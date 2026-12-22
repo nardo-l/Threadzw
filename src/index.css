@@ -27,7 +27,7 @@
   --card-radius: 14px;
   --chip-radius: 8px;
   --input-radius: 10px;
-  --color-lime: #5E9E48;
+  --color-accent-green: #5E9E48;
   --color-bg: #F4F4F5;
   --color-text: #111111;
   --color-subtext: #6B6B6B;
@@ -36,16 +36,16 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Custom Global Typography Overrides for Lime Green Text */
+/* Shared seller accent text overrides */
 .threadzw-wordmark,
 [class*="text-[#25D366]"],
-[class*="text-[#bef715]"],
+[class*="text-[#5E9E48]"],
 [class*="text-neon"],
 [class*="text-lime"],
 [style*="color: rgb(37, 211, 102)"],
 [style*="color: rgb(190, 247, 21)"],
 [style*="color:#25D366"],
-[style*="color:#bef715"] {
+[style*="color:#5E9E48"] {
   font-family: var(--font-wordmark) !important;
   font-weight: 950 !important;
   letter-spacing: -0.05em !important;
@@ -62,14 +62,14 @@ button {
   letter-spacing: 0.5px !important;
 }
 
-/* Primary Button Style (lime green background) */
+/* Primary button colour override */
 button[class*="bg-[#25D366]"],
-button[class*="bg-[#bef715]"],
+button[class*="bg-[#5E9E48]"],
 button[class*="bg-neon"],
 button[class*="bg-lime"],
 button.bg-neon,
 button.bg-lime {
-  background-color: var(--color-lime) !important;
+  background-color: var(--color-accent-green) !important;
   color: #000000 !important;
   border: none !important;
   border-radius: var(--btn-radius) !important;
@@ -171,7 +171,7 @@ input, select, textarea {
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: var(--color-lime) !important;
+  border-color: var(--color-accent-green) !important;
   outline: none !important;
   background-color: rgba(198, 255, 0, 0.04) !important;
 }
@@ -201,7 +201,7 @@ input.text-neutral-900, textarea.text-neutral-900, select.text-neutral-900 {
 input.text-zinc-950:focus, textarea.text-zinc-950:focus, select.text-zinc-950:focus,
 input.text-zinc-900:focus, textarea.text-zinc-900:focus, select.text-zinc-900:focus,
 input.text-black:focus, textarea.text-black:focus, select.text-black:focus {
-  border-color: var(--color-lime) !important;
+  border-color: var(--color-accent-green) !important;
   background-color: #ffffff !important;
   color: #09090b !important;
 }
@@ -498,7 +498,7 @@ html {
   border: 1px solid #e4e4e7 !important;
 }
 
-.sales-system-light .text-\[\#bef715\] {
+.sales-system-light .text-\[\#5E9E48\] {
   color: #18181b !important;
 }
 
@@ -613,7 +613,7 @@ html {
 
 .storefront-root .btn-primary:hover,
 .storefront-root .store-accent-bg:hover {
-  background-color: var(--store-accent-strong, #aae010) !important;
+  background-color: var(--store-accent-strong, #5E9E48) !important;
   transform: translateY(-1px) !important;
   box-shadow: 0 6px 20px rgba(var(--store-accent-rgb, 190, 247, 21), 0.4) !important;
 }
@@ -755,11 +755,11 @@ html {
 }
 
 .storefront-root .store-accent-soft-bg {
-  background-color: var(--store-accent-soft, #f7fee7) !important;
+  background-color: var(--store-accent-soft, #EEF5E9) !important;
 }
 
 .storefront-root .store-accent-soft-strong-bg {
-  background-color: var(--store-accent-soft-strong, #e6f8b8) !important;
+  background-color: var(--store-accent-soft-strong, #EAF5E7) !important;
 }
 
 .storefront-root .store-accent-soft-border {
