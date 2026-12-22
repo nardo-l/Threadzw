@@ -571,7 +571,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           banner_url: null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
           page_type: selectedSellerCategory || 'clothing',
           template_id: null,
@@ -844,7 +844,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           whatsapp_number: whatsappPhone.trim() || phone.trim() || null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
         };
         const { data: insertedShop, error: insertErr } = await supabase
@@ -1045,7 +1045,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           whatsapp_number: whatsappPhone.trim() || phone.trim() || null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
           payment_status: 'free',
           payment_required: false,
@@ -1072,7 +1072,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           whatsapp_number: whatsappPhone.trim() || phone.trim() || null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
           payment_status: 'free',
           payment_required: false,
@@ -1233,7 +1233,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           whatsapp_number: whatsappPhone.trim() || phone.trim() || null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
           payment_status: 'free',
           payment_required: false,
@@ -1260,7 +1260,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
           whatsapp_number: whatsappPhone.trim() || phone.trim() || null,
           is_active: true,
           plan: 'free',
-          product_limit: null,
+          product_limit: 3,
           premium_status: 'inactive',
           payment_status: 'free',
           payment_required: false,
@@ -2254,7 +2254,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                         Choose Your Plan
                       </h1>
                       <p className="text-xs text-zinc-500 font-medium">
-                        Start free, then upgrade only when your shop needs more customer access.
+                        Start free, then upgrade when you need more products or photos.
                       </p>
                     </div>
 
@@ -2338,7 +2338,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                       <div className="border-t border-zinc-800 pt-3 space-y-1.5 text-xs font-semibold text-zinc-300 relative">
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-[#C6FF00] shrink-0" />
-                          <span>Unlimited products and customer actions</span>
+                          <span>Unlimited products and 6 photos per product</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-[#C6FF00] shrink-0" />
