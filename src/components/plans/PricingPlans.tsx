@@ -33,7 +33,8 @@ const formatDuration = (months: number) => {
   return `${months} month${months === 1 ? '' : 's'}`;
 };
 
-const formatMoney = (amount: number) => '
+const formatMoney = (amount: number) => '$' + (Number.isInteger(amount) ? String(amount) : amount.toFixed(2));
+const formatHistoryMoney = (amount: number) => '$' + amount.toFixed(2);
 
 export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = false }) => {
   const navigate = useNavigate();
