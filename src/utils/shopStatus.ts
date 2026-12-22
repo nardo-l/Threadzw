@@ -1,3 +1,5 @@
+import { isPro } from '../config/plans';
+
 export interface ShopStatusResult {
   status: 'active';
   isLive: boolean;
@@ -34,7 +36,7 @@ export const parseDate = (dateVal: any): Date | null => {
 
 export const getShopStatus = (shop: any): ShopStatusResult => {
   const activeUntil = shop?.active_until ? new Date(shop.active_until).getTime() : 0;
-  const proActive = Number.isFinite(activeUntil) && activeUntil > Date.now();
+  const proActive = isPro(shop);
   return {
     status: 'active',
     isLive: true,
