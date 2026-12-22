@@ -39,14 +39,18 @@ export const PLANS_CONFIG: Record<SellerCategory, Record<SellerPlan, PlanConfig>
   }
 };
 
+export const PLAN_ENFORCEMENT_DATE = '2026-09-21T00:00:00.000Z';
 export function normalizePlan(rawPlan: string | null | undefined): SellerPlan { if (!rawPlan) return 'free'; const lower=rawPlan.toLowerCase().trim(); return lower==='pro'||lower==='premium'?'premium':'free'; }
-export function isPro(shop: Shop | null | undefined): boolean { if (!shop) return false; const endDate = shop.subscription_ends_at ? new Date(shop.subscription_ends_at) : null; const lifetime = shop.founding_member === true || Boolean(endDate && Number.isFinite(endDate.getTime()) && endDate.getUTCFullYear() >= 2090); if (lifetime) return true; if (normalizePlan(shop.plan) !== 'premium') return false; if (shop.account_status && String(shop.account_status).toLowerCase() !== 'active') return false; return !endDate || (Number.isFinite(endDate.getTime()) && endDate.getTime() > Date.now()); }
+export function isPro(shop: Shop | null | undefined): boolean { if (!shop?.active_until) return false; const activeUntil = new Date(shop.active_until).getTime(); return Number.isFinite(activeUntil) && activeUntil > Date.now(); }
 export function getPlanForCategory(category: SellerCategory, plan: SellerPlan='free'): PlanConfig { const catPlans=PLANS_CONFIG[category]||PLANS_CONFIG.clothing; return catPlans[plan]||catPlans.free; }
 export function getPlansForCategory(category: SellerCategory): PlanConfig[] { if(category==='general') return [PLANS_CONFIG.general.free]; return [PLANS_CONFIG[category].free,PLANS_CONFIG[category].premium]; }
 export function getPlanConfig(shop: Shop | null | undefined): PlanConfig { return getPlanForCategory(resolveSellerCategory(shop?.page_type),isPro(shop) ? 'premium' : 'free'); }
 
 export function getProductLimit(shop: Shop | null | undefined): number | null {
   if (isPro(shop)) return null;
+  const createdAt = shop?.created_at ? new Date(shop.created_at).getTime() : Number.NaN;
+  const enforcementAt = new Date(PLAN_ENFORCEMENT_DATE).getTime();
+  if (Number.isFinite(createdAt) && createdAt < enforcementAt) return null;
   const category=resolveSellerCategory(shop?.page_type);
   return getPlanForCategory(category, 'free').maxActiveListings;
 }
@@ -67,8 +71,8 @@ export function canAddProduct(shop:Shop|null|undefined,currentActiveCount:number
   return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`You've reached your ${limit}-product Free plan limit. Go Pro for unlimited products.`};
 }
 export function canAddVehicle(shop:Shop|null|undefined,currentActiveCount:number) { const limit=getVehicleLimit(shop)??1; const allowed=currentActiveCount<limit; return {allowed,limit,count:currentActiveCount,reason:allowed?undefined:`You've reached the ${limit}-vehicle limit.`}; }
-export function canUseCustomBranding(shop:Shop|null|undefined):boolean { return isPro(shop); }
-export function canRemoveBranding(shop:Shop|null|undefined):boolean { return isPro(shop); }
+export function canUseCustomBranding(_shop:Shop|null|undefined):boolean { return true; }
+export function canRemoveBranding(_shop:Shop|null|undefined):boolean { return true; }
 export function canViewAnalytics(_shop:Shop|null|undefined):boolean { return true; }
-export function canUseTemplate(shop:Shop|null|undefined,templateId:string):boolean { return isPro(shop) || ['default','basic','minimal'].includes(templateId); }
-export function getEntitlements(shop:Shop|null|undefined,counts?:{products?:number;vehicles?:number}):ShopEntitlements { const category=resolveSellerCategory(shop?.page_type); const pro=isPro(shop); const plan:SellerPlan=pro?'premium':'free'; const activeProducts=counts?.products??0; const activeVehicles=counts?.vehicles??0; const maxProducts=getProductLimit(shop); const maxVehicles=getVehicleLimit(shop); const productCheck=canAddProduct(shop,activeProducts); const vehicleCheck=canAddVehicle(shop,activeVehicles); return {category,plan,isPro:pro,maxActiveProducts:maxProducts,maxActiveVehicles:maxVehicles,maxImagesPerVehicle:getVehicleImageLimit(shop),canAddMoreProducts:productCheck.allowed,canAddMoreVehicles:vehicleCheck.allowed,canUseCustomBranding:canUseCustomBranding(shop),canRemoveBranding:canRemoveBranding(shop),canViewAnalytics:canViewAnalytics(shop),canUseAdvancedFiltering:pro,canFeatureListings:pro,activeProductsCount:activeProducts,activeVehiclesCount:activeVehicles,productLimitReached:!productCheck.allowed,vehicleLimitReached:!vehicleCheck.allowed}; }
+export function canUseTemplate(_shop:Shop|null|undefined,_templateId:string):boolean { return true; }
+export function getEntitlements(shop:Shop|null|undefined,counts?:{products?:number;vehicles?:number}):ShopEntitlements { const category=resolveSellerCategory(shop?.page_type); const pro=isPro(shop); const plan:SellerPlan=pro?'premium':'free'; const activeProducts=counts?.products??0; const activeVehicles=counts?.vehicles??0; const maxProducts=getProductLimit(shop); const maxVehicles=getVehicleLimit(shop); const productCheck=canAddProduct(shop,activeProducts); const vehicleCheck=canAddVehicle(shop,activeVehicles); return {category,plan,isPro:pro,maxActiveProducts:maxProducts,maxActiveVehicles:maxVehicles,maxImagesPerVehicle:getVehicleImageLimit(shop),canAddMoreProducts:productCheck.allowed,canAddMoreVehicles:vehicleCheck.allowed,canUseCustomBranding:canUseCustomBranding(shop),canRemoveBranding:canRemoveBranding(shop),canViewAnalytics:canViewAnalytics(shop),canUseAdvancedFiltering:true,canFeatureListings:true,activeProductsCount:activeProducts,activeVehiclesCount:activeVehicles,productLimitReached:!productCheck.allowed,vehicleLimitReached:!vehicleCheck.allowed}; }
