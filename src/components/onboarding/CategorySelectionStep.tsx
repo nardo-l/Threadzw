@@ -63,8 +63,8 @@ export const CategorySelectionStep: React.FC<CategorySelectionStepProps> = ({
           <div className="w-8" />
         )}
         <div className="flex items-center gap-1.5 w-32 sm:w-40">
-          <div className="h-1.5 rounded-full flex-1 bg-[#C6FF00] transition-all duration-300" />
-          <div className="h-1.5 rounded-full flex-1 bg-[#C6FF00] transition-all duration-300" />
+          <div className="h-1.5 rounded-full flex-1 bg-[#5E9E48] transition-all duration-300" />
+          <div className="h-1.5 rounded-full flex-1 bg-[#5E9E48] transition-all duration-300" />
           <div className="h-1.5 rounded-full flex-1 bg-zinc-200 transition-all duration-300" />
           <div className="h-1.5 rounded-full flex-1 bg-zinc-200 transition-all duration-300" />
           <div className="h-1.5 rounded-full flex-1 bg-zinc-200 transition-all duration-300" />
