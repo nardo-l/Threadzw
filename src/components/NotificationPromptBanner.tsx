@@ -174,18 +174,18 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
   return (
     <section
       aria-label="Notification permission"
-      className="mx-4 sm:mx-0 mb-6 rounded-2xl border border-lime-300/70 bg-gradient-to-br from-lime-50 via-white to-zinc-50 p-4 sm:p-5 shadow-sm relative overflow-hidden"
+      className="mx-4 sm:mx-0 mb-6 rounded-2xl border border-[#DDEBDD] bg-white p-4 sm:p-5 shadow-sm relative overflow-hidden"
     >
-      <div className="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-lime-200/40 blur-2xl pointer-events-none" />
+      <div className="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-[#EEF5E9]  pointer-events-none" />
       <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-lime-200/70 border border-lime-300 flex items-center justify-center shrink-0 text-lime-800">
+          <div className="w-11 h-11 rounded-2xl bg-[#EEF5E9] border border-[#DDEBDD] flex items-center justify-center shrink-0 text-[#397A31]">
             <BellRing size={21} strokeWidth={2.2} />
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h2 className="text-sm font-black text-zinc-950">Stay on top of your shop</h2>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/80 border border-lime-200 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-lime-800">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/80 border border-[#DDEBDD] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#397A31]">
                 <CheckCircle2 size={10} /> Free
               </span>
             </div>
