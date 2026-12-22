@@ -290,7 +290,9 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       if (shouldPublish && !validateAndFocus()) return;
       await waitForUploads();
       const readyImages = photosStateRef.current.filter(photo => photo.status === 'done').map(photo => photo.url);
-      if (shouldPublish && !readyImages.length throw new Error('Add at least one photo before publishing.');
+      if (shouldPublish && !readyImages.length) {
+        throw new Error('Add at least one photo before publishing.');
+      }
       const sizes = categoryConfig.skipSizes
         ? [{ size: 'One Size', quantity: sizeStock['One Size']?.stock ?? 1 }]
         : activeSizes.map(([size, value]) => ({ size, quantity: value.stock }));
