@@ -47,18 +47,18 @@ export const ProductCategoryCard: React.FC<ProductCategoryCardProps> = ({
       onClick={onClick}
       className={`relative cursor-pointer rounded-2xl p-5 flex flex-col items-center justify-center gap-3 transition-all duration-200 border-2 ${
         isSelected
-          ? 'bg-[#C8FF00]/10 border-[#C8FF00] shadow-md shadow-[#C8FF00]/10'
+          ? 'bg-[#5E9E48]/10 border-[#5E9E48] shadow-md shadow-[#5E9E48]/10'
           : 'bg-white border-zinc-200 hover:border-zinc-300 shadow-sm'
       }`}
     >
       {/* Checkmark badge when selected */}
       {isSelected && (
-        <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[#C8FF00] text-black flex items-center justify-center shadow-sm">
+        <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[#5E9E48] text-black flex items-center justify-center shadow-sm">
           <Check size={14} className="stroke-[3]" />
         </div>
       )}
 
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isSelected ? 'bg-[#C8FF00] text-black' : 'bg-zinc-100 text-zinc-800'}`}>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isSelected ? 'bg-[#5E9E48] text-black' : 'bg-zinc-100 text-zinc-800'}`}>
         {getIcon()}
       </div>
 
