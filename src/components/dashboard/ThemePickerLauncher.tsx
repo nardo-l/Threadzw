@@ -297,7 +297,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                           className="relative aspect-[4/5] overflow-hidden rounded-xl transition-transform group-active:scale-95"
                           style={{
                             border: `2px solid ${isSelected ? '#5E9E48' : '#e5e5e0'}`,
-                            boxShadow: isSelected ? '0 5px 16px rgba(198,255,0,.24)' : 'none',
+                            boxShadow: isSelected ? '0 5px 16px rgba(94,158,72,.14)' : 'none',
                             backgroundColor: theme.background,
                           }}
                         >
