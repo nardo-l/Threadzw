@@ -580,7 +580,7 @@ export const DesignSystemPart3: React.FC = () => {
                     Monetization & Upgrade Funnel
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                    Side-by-side Free vs Pro value proposition with prominent <strong>$1.59/month</strong> pricing, highlighted via lime border and <code className="bg-zinc-100 px-1 py-0.5 rounded font-mono text-black">Most Popular</code> badge, transitioning directly into celebratory post-purchase state.
+                    Side-by-side Free vs Pro value proposition with prominent <strong>$2/month or $10/year</strong> pricing, highlighted via lime border and <code className="bg-zinc-100 px-1 py-0.5 rounded font-mono text-black">Most Popular</code> badge, transitioning directly into celebratory post-purchase state.
                   </p>
                 </div>
 
