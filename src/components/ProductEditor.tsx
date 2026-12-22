@@ -267,13 +267,14 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
     if (!shop?.id || saving) return;
     setSaving(true);
     try {
-      if (!edit && publish) {
+      if (!edit && publish && visible) {
         const { count, error: countError } = await supabase.from('products').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).eq('is_published', true);
         if (countError) throw countError;
         const check = canAddProduct(shop, count || 0);
         if (!check.allowed) { setShowUpgrade(true); return; }
       }
-      if (publish && !validateAndFocus()) return;
+      const shouldPublish = publish && visible;
+      if (shouldPublish && !validateAndFocus()) return;
       await waitForUploads();
       const readyImages = photosStateRef.current.filter(photo => photo.status === 'done').map(photo => photo.url);
       if (publish && !readyImages.length) throw new Error('Add at least one photo before publishing.');
@@ -284,8 +285,8 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       const payload: any = {
         name: name.trim(), price: Number(price), category, description: description.trim() || null,
         images: readyImages, image_url: readyImages[0] || null, sizes, stock: stockTotal, total_stock: stockTotal,
-        colours, is_published: publish && visible,
-        status: publish && visible ? 'active' : 'paused', is_featured: featured, is_available: available,
+        colours, is_published: shouldPublish,
+        status: shouldPublish ? 'active' : 'paused', featured, is_available: available,
         updated_at: new Date().toISOString()
       };
       if (edit && productId) {
@@ -301,7 +302,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         setSavedProductId(data.id);
       }
       if (!edit) localStorage.removeItem(`threadzw:product-draft:${shop.id}`);
-      if (publish && visible) setSuccess(true);
+      if (shouldPublish) setSuccess(true);
       else { toast.success(edit ? 'Draft saved.' : 'Product saved as draft.'); navigate('/inventory'); }
     } catch (error: any) {
       console.error('[PRODUCT SAVE] Could not save product:', error);
@@ -372,7 +373,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         <section className="rounded-[22px] bg-white p-4 shadow-[0_6px_24px_rgba(17,17,17,.045)]">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[15px] font-semibold">Sizes and stock</h2><span className="text-[12px] text-[#6B6B6B]">{totalStock} pieces in stock</span></div>
           <div className="flex flex-wrap gap-2">
-            {sizeOptions.map(size => <button key={size} type="button" onClick={() => toggleSize(size)} className={`h-10 rounded-full px-4 text-[12px] font-semibold ${sizeStock[size]?.active ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>{size}</button>)}
+            {sizeOptions.map(size => <button key={size} type="button" onClick={() => toggleSize(size)} className={`h-10 rounded-full px-4 text-[12px] font-semibold ${sizeStock[size]?.active ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>{size === 'One Size' ? 'One size' : size}</button>)}
           </div>
           <div className="mt-3 space-y-2">
             {activeSizes.map(([size, value]) => <div key={size} className="flex items-center justify-between rounded-[14px] bg-[#F7F7F7] px-3 py-2"><span className="text-[13px] font-semibold">{size}</span><div className="flex items-center gap-2"><button type="button" onClick={() => setStockForSize(size, value.stock - 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><Minus size={14} /></button><input aria-label={`${size} stock`} inputMode="numeric" value={value.stock} onChange={event => setStockForSize(size, Number(event.target.value || 0))} className="w-10 bg-transparent text-center text-[13px] font-semibold outline-none" /><button type="button" onClick={() => setStockForSize(size, value.stock + 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><Plus size={14} /></button></div></div>)}
@@ -383,7 +384,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         <section className="overflow-hidden rounded-[22px] bg-white shadow-[0_6px_24px_rgba(17,17,17,.045)]">
           <button type="button" onClick={() => setMoreOpen(value => !value)} className="flex h-14 w-full items-center justify-between px-4 text-left"><span className="text-[15px] font-semibold">More options</span><ChevronDown size={18} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} /></button>
           {moreOpen && <div className="space-y-5 border-t border-[#E5E5E5] p-4">
-            <div><h3 className="mb-3 text-[13px] font-semibold">Colours</h3><div className="grid grid-cols-5 gap-x-2 gap-y-3">{colourOptions.map(option => <button key={option.name} type="button" onClick={() => setColours(previous => previous.includes(option.name) ? previous.filter(item => item !== option.name) : [...previous, option.name])} className="flex min-w-0 flex-col items-center gap-1.5 text-center"><span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E5E5]" style={{ background: option.hex }} >{colours.includes(option.name) && <Check size={17} className={option.name === 'White' || option.name === 'Yellow' || option.name === 'Cream' ? 'text-[#111]' : 'text-white'} />}</span><span className="w-full break-words text-[10px] leading-tight text-[#555]">{option.name}</span></button>)}</div></div>
+            <div><h3 className="mb-3 text-[13px] font-semibold">Colours</h3><div className="grid grid-cols-5 gap-x-2 gap-y-3">{colourOptions.map(option => <button key={option.name} type="button" onClick={() => setColours(previous => previous.includes(option.name) ? previous.filter(item => item !== option.name) : [...previous, option.name])} className="flex min-w-0 flex-col items-center gap-1.5 text-center"><span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E5E5]" style={{ background: option.hex }} >{colours.includes(option.name) && <Check size={17} className={option.name === 'White' || option.name === 'Yellow' || option.name === 'Cream' ? 'text-[#111]' : 'text-white'} />}</span><span className="w-full break-words text-[11px] leading-tight text-[#555]">{option.name}</span></button>)}</div></div>
             <div><div className="mb-2 flex items-center justify-between"><label className="text-[13px] font-semibold">Description</label><span className="text-[11px] text-[#6B6B6B]">{description.length}/500</span></div><textarea value={description} maxLength={500} onChange={event => setDescription(event.target.value)} rows={4} placeholder="Tell customers a little more about this product" className="w-full resize-none rounded-[14px] border border-[#E5E5E5] p-3 text-[13px] text-[#111] outline-none focus:border-[#5E9E48] focus:ring-2 focus:ring-[#5E9E48]/15 placeholder:text-[#A3A3A3]" /></div>
             <div className="flex items-center justify-between"><div><p className="text-[13px] font-semibold">Feature on store home</p><p className="text-[11px] text-[#6B6B6B]">Show this product near the top of your store.</p></div><SellerSwitch checked={featured} onChange={setFeatured} label="Feature on store home" /></div>
           </div>}
@@ -400,7 +401,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
 
       <UpgradePromptModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} shop={shop} reason="product_limit" />
       {draftPromptOpen && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-5"><div className="w-full max-w-sm rounded-[22px] bg-white p-5"><h2 className="text-[18px] font-semibold">Continue your draft?</h2><p className="mt-2 text-[13px] text-[#6B6B6B]">You have an unfinished product saved on this device.</p><div className="mt-5 flex gap-2"><button type="button" onClick={() => { if (shop?.id) localStorage.removeItem(`threadzw:product-draft:${shop.id}`); setDraftPromptOpen(false); }} className="h-11 flex-1 rounded-full border border-[#E5E5E5] text-[12px] font-semibold">Start fresh</button><button type="button" onClick={restoreDraft} className="h-11 flex-1 rounded-full bg-[#111] text-[12px] font-semibold text-white">Continue draft</button></div></div></div>}
-      {success && <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/40 p-3 sm:items-center"><div className="w-full max-w-sm rounded-[24px] bg-white p-5 pb-6"><div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E5E5E5]" /><h2 className="text-[20px] font-bold">Your product is live</h2>{firstPhoto && <img src={firstPhoto.url} alt={name} width="96" height="96" className="mt-4 h-24 w-24 rounded-[14px] object-cover" />}<p className="mt-2 text-[14px] font-semibold">{name}</p><div className="mt-5 grid gap-2"><button type="button" onClick={() => navigate(`${storeUrl}/product/${savedProductId}`)} className="h-12 rounded-full bg-[#111] text-[13px] font-semibold text-white">View in store</button><button type="button" onClick={resetForAnother} className="h-12 rounded-full border border-[#E5E5E5] text-[13px] font-semibold">Add another</button><button type="button" onClick={() => navigate('/inventory')} className="h-10 text-[12px] font-semibold text-[#6B6B6B]">Done</button></div></div></div>}
+      {success && <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/40 p-3 sm:items-center"><div className="w-full max-w-sm rounded-[24px] bg-white p-5 pb-6"><div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E5E5E5]" /><h2 className="text-[20px] font-bold">Your product is live</h2>{firstPhoto && <img src={firstPhoto.url} alt={name} width="96" height="96" className="mt-4 h-24 w-24 rounded-[14px] object-cover" />}<p className="mt-2 text-[14px] font-semibold">{name}</p><div className="mt-5 grid gap-2"><button type="button" onClick={() => navigate(`${storeUrl}?page=product&productId=${encodeURIComponent(savedProductId || '')}`)} className="h-12 rounded-full bg-[#111] text-[13px] font-semibold text-white">View in store</button><button type="button" onClick={resetForAnother} className="h-12 rounded-full border border-[#E5E5E5] text-[13px] font-semibold">Add another</button><button type="button" onClick={() => navigate('/inventory')} className="h-10 text-[12px] font-semibold text-[#6B6B6B]">Done</button></div></div></div>}
     </div>
   );
 };
