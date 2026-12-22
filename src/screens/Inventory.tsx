@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownUp, Check, Copy, Edit2, Lock, MoreHorizontal, Package, Plus, Search, Share2, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowDownUp, Copy, Edit2, Eye, Lock, MoreHorizontal, Package, Plus, Search, Share2, ShoppingBag, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { toast } from 'sonner';
 import { BottomNavBar } from '../components/dashboard/BottomNavBar';
@@ -9,6 +9,7 @@ import { getProductImages } from '../lib/productImages';
 import { canAddProduct, getProductLimit, isPro } from '../lib/plans';
 import { useShop } from '../hooks/useShop';
 import { SellerSwitch } from '../components/SellerSwitch';
+import { VehicleInventoryView } from '../components/vehicles/VehicleInventoryView';
 
 type Product = {
   id: string; shop_id: string; name: string; price: number; description?: string | null; category?: string | null;
@@ -94,7 +95,11 @@ export const Inventory: React.FC = () => {
       setProducts(previous => reset ? rows : [...previous, ...rows]);
       if (reset && typeof count === 'number') {
         setTotalCount(count);
-        setActiveCount(rows.filter(item => item.is_published !== false && item.status !== 'paused').length);
+        const { count: publishedCount } = await supabase.from('products')
+          .select('id', { count: 'exact', head: true })
+          .eq('shop_id', shop.id)
+          .eq('is_published', true);
+        setActiveCount(publishedCount ?? rows.filter(item => item.is_published !== false && item.status !== 'paused').length);
       }
       pageRef.current = reset ? 1 : pageRef.current + 1;
       setHasMore(rows.length === PAGE_SIZE);
@@ -136,17 +141,24 @@ export const Inventory: React.FC = () => {
 
   const updateProduct = async (product: Product, patch: Partial<Product>, undoLabel: string) => {
     const previous = product;
+    const previousPatch: Record<string, any> = {};
+    Object.keys(patch).forEach(key => { previousPatch[key] = (previous as any)[key]; });
     setProducts(current => current.map(item => item.id === product.id ? { ...item, ...patch } : item));
+    if (Object.prototype.hasOwnProperty.call(patch, 'is_published')) {
+      setActiveCount(value => Math.max(0, value + (patch.is_published ? 1 : -1)));
+    }
     try {
       const { error } = await supabase.from('products').update(patch).eq('id', product.id).eq('shop_id', shop?.id);
       if (error) throw error;
       toast(undoLabel, { action: { label: 'Undo', onClick: async () => {
         setProducts(current => current.map(item => item.id === previous.id ? previous : item));
-        const { error: undoError } = await supabase.from('products').update(previous).eq('id', previous.id).eq('shop_id', shop?.id);
+        const { error: undoError } = await supabase.from('products').update(previousPatch).eq('id', previous.id).eq('shop_id', shop?.id);
+        if (Object.prototype.hasOwnProperty.call(patch, 'is_published')) setActiveCount(value => Math.max(0, value + (previous.is_published ? 1 : -1)));
         if (undoError) toast.error('Could not undo that change.');
       } } });
     } catch (error) {
       setProducts(current => current.map(item => item.id === previous.id ? previous : item));
+      if (Object.prototype.hasOwnProperty.call(patch, 'is_published')) setActiveCount(value => Math.max(0, value + (previous.is_published ? 1 : -1)));
       console.error('[PRODUCTS] Update failed:', error);
       toast.error('Could not update this product.');
     }
@@ -218,7 +230,7 @@ export const Inventory: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F4F4F5] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
-      <main className="mx-auto max-w-5xl space-y-5 px-4 pb-8 pt-6">
+      {shop?.page_type === 'vehicles' ? <VehicleInventoryView shop={shop} /> : <main className="mx-auto max-w-5xl space-y-5 px-4 pb-8 pt-6">
         <header>
           <div className="flex items-center justify-between"><h1 className="text-[28px] font-bold tracking-[-.04em] text-[#111]">Products</h1><button type="button" onClick={openAdd} className="flex h-11 items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">{!pro && limit !== null && activeCount >= limit ? <Lock size={14} /> : <Plus size={15} />}Add product</button></div>
           <div className="mt-3">
@@ -243,14 +255,14 @@ export const Inventory: React.FC = () => {
         })}</div>}
         <div ref={sentinel} className="h-4" />
         {loadingMore && <div className="py-3 text-center text-[12px] text-[#6B6B6B]">Loading more products…</div>}
-      </main>
+      </main>}
 
       {menuProduct && <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40 p-3 sm:items-center"><div className="w-full max-w-sm rounded-[24px] bg-white p-4 pb-6"><div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-semibold">{menuProduct.name}</h2><button type="button" onClick={() => setMenuProduct(null)} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5]"><X size={17} /></button></div>
         <div className="grid gap-1">
           <button type="button" onClick={() => void duplicateProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Copy size={16} />Duplicate</button>
           <button type="button" onClick={() => {const sold = menuProduct.status==='sold_out'; void updateProduct(menuProduct,{status:sold?'active':'sold_out',is_available:sold},sold?'Product back in stock.':'Product marked as sold out.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Package size={16} />{menuProduct.status==='sold_out'?'Back in stock':'Mark as sold out'}</button>
           <button type="button" onClick={() => void shareProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Share2 size={16} />Share product</button>
-          <button type="button" onClick={() => {void updateProduct(menuProduct,{is_published:menuProduct.is_published===false,status:menuProduct.is_published===false?'active':'paused'},menuProduct.is_published===false?'Product shown in your store.':'Product hidden from your store.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><EyeIcon />{menuProduct.is_published===false?'Show in store':'Hide in store'}</button>
+          <button type="button" onClick={() => {const show = menuProduct.is_published === false; const nextStatus = show ? (menuProduct.status === 'paused' ? 'active' : menuProduct.status) : 'paused'; void updateProduct(menuProduct,{is_published:show,status:nextStatus},show?'Product shown in your store.':'Product hidden from your store.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Eye size={16} />{menuProduct.is_published===false?'Show in store':'Hide in store'}</button>
           <button type="button" onClick={() => {setDeleteProduct(menuProduct);setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px] text-[#B34A4A]"><Trash2 size={16} />Delete</button>
         </div></div></div>}
 
@@ -261,5 +273,4 @@ export const Inventory: React.FC = () => {
   );
 };
 
-const EyeIcon = () => <span className="inline-flex h-4 w-4 items-center justify-center text-[14px]">◉</span>;
 export default Inventory;
