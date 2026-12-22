@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Loader2, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +22,8 @@ export const SubscriptionSuccess: React.FC = () => {
   const [state, setState] = useState<PaymentState>('checking');
   const [activeUntil, setActiveUntil] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
+  const refreshShopRef = useRef(refreshShop);
+  refreshShopRef.current = refreshShop;
   const shopId = shop?.id || new URLSearchParams(window.location.search).get('shopId');
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export const SubscriptionSuccess: React.FC = () => {
         if (result.status === 'active' && result.plan === 'premium') {
           setActiveUntil(formatDate(result.currentPeriodEnd));
           setState('active');
-          await refreshShop();
+          await refreshShopRef.current();
         }
       } catch (error) {
         console.warn('[SUBSCRIPTION SUCCESS] Payment status check failed:', error);
@@ -63,7 +65,7 @@ export const SubscriptionSuccess: React.FC = () => {
       window.clearInterval(interval);
       window.clearTimeout(timeout);
     };
-  }, [user?.id, shopId, refreshShop]);
+  }, [user?.id, shopId]);
 
   const adminWhatsApp = (import.meta as any).env?.NEXT_PUBLIC_ADMIN_WHATSAPP
     || (import.meta as any).env?.VITE_ADMIN_WHATSAPP
