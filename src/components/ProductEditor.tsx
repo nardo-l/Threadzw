@@ -265,18 +265,18 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
 
   const saveProduct = async (publish: boolean) => {
     if (!shop?.id || saving) return;
-    if (publish && !validateAndFocus()) return;
     setSaving(true);
     try {
-      await waitForUploads();
-      const readyImages = photosStateRef.current.filter(photo => photo.status === 'done').map(photo => photo.url);
-      if (publish && !readyImages.length) throw new Error('Add at least one photo before publishing.');
       if (!edit && publish) {
         const { count, error: countError } = await supabase.from('products').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).eq('is_published', true);
         if (countError) throw countError;
         const check = canAddProduct(shop, count || 0);
-        if (!check.allowed) { setSaving(false); setShowUpgrade(true); return; }
+        if (!check.allowed) { setShowUpgrade(true); return; }
       }
+      if (publish && !validateAndFocus()) return;
+      await waitForUploads();
+      const readyImages = photosStateRef.current.filter(photo => photo.status === 'done').map(photo => photo.url);
+      if (publish && !readyImages.length) throw new Error('Add at least one photo before publishing.');
       const sizes = categoryConfig.skipSizes
         ? [{ size: 'One Size', quantity: sizeStock['One Size']?.stock ?? 1 }]
         : activeSizes.map(([size, value]) => ({ size, quantity: value.stock }));
