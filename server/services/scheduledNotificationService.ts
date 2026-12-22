@@ -29,9 +29,6 @@ interface ShopRecord {
   instagram?: string | null;
   page_type?: string | null;
   created_at?: string | null;
-  account_status?: string | null;
-  plan?: string | null;
-  payment_verification_status?: string | null;
 }
 
 interface ProductRecord {
