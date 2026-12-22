@@ -128,8 +128,8 @@ export function IPhoneMockup({ className = '' }: IPhoneMockupProps) {
           <div className="w-full h-full relative overflow-hidden bg-[#0A0A0E] flex-1 flex flex-col justify-center items-center">
             {loading ? (
               <div className="flex flex-col items-center justify-center space-y-3">
-                <div className="w-8 h-8 rounded-full border-2 border-[#C6FF00] border-t-transparent animate-spin" />
-                <span className="text-[10px] font-mono tracking-widest text-zinc-500 font-bold">PREVIEWING...</span>
+                <div className="w-8 h-8 rounded-full border-2 border-[#5E9E48] border-t-transparent animate-spin" />
+                <span className="text-[10px] font-sans tracking-widest text-zinc-500 font-bold">Previewing...</span>
               </div>
             ) : (
               <AnimatePresence mode="wait">
