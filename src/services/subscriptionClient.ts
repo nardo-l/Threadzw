@@ -18,6 +18,7 @@ export interface CreatePaymentLinkResponse {
 export interface ShopPaymentHistoryItem {
   id: string;
   plan?: string | null;
+  billing_cycle?: string | null;
   status?: string | null;
   amount?: number | null;
   paid_at?: string | null;
