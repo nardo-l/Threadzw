@@ -51,7 +51,7 @@ export const BottomNavBar: React.FC = () => {
     { id: 'home', label: 'Home', icon: Home, action: () => navigate('/dashboard') },
     { id: 'products', label: 'Products', icon: Package, action: () => navigate('/inventory') },
     { id: 'add-product', label: 'Add product', icon: PlusSquare, action: () => navigate('/add-product') },
-    { id: 'account', label: 'Account', action: () => navigate('/edit-shop') },
+    { id: 'account', label: 'Account', icon: null, action: () => navigate('/edit-shop') },
   ];
   const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
   const initials = String(shop?.name || shop?.shop_name || shop?.title || 'Shop')
