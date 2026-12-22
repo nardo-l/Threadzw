@@ -2,19 +2,19 @@
 
 ## Product direction
 
-Threadzw should feel like the fastest way for a Zimbabwean clothing seller to move from “I have stock” to “customers can browse and enquire.” The interface should make one promise consistently: **unlimited products on Free, with 50 unique visits and 10 customer-interest events for life; Premium keeps customer actions open and adds premium storefront capabilities.** The current deployed experience is visually coherent, but the onboarding, dashboard, and plan surfaces still describe a legacy nine-product trial and a future Premium tier.
+Threadzw should feel like the fastest way for a Zimbabwean clothing seller to move from “I have stock” to “customers can browse and enquire.” The interface should make one promise consistently: **Free includes 3 products and 2 photos per product; Pro includes unlimited products and 6 photos per product.** A Free shop can always manage its products and settings, and its storefront stays online if Pro expires.
 
 ## Priority matrix
 
 | Priority | Screen | Current friction | Design decision | Implementation target |
 |---|---|---|---|---|
-| P0 | Signup plan step | Free says “Up to 9 products”; Premium says “Coming Soon” | Make Free unlimited for products, explain 50 visits/10 interests, and position Premium as available after setup | Update `SignUp.tsx` plan cards and status copy; remove stale direct activation paths |
+| P0 | Signup plan step | Free and Pro limits need to be explicit | Show 3 products and 2 photos on Free, and unlimited products and 6 photos on Pro | Update `SignUp.tsx` plan cards and status copy; remove stale direct activation paths |
 | P0 | Signup success step | Says “Lifetime active subscription” for a Free shop | Say “Free storefront active” and show a next-step checklist | Update success card with truthful status and clear next actions |
-| P0 | Dashboard plan card | Shows `0 / 9 products used` and “Upgrade to Pro” | Show two lifetime meters: unique visitors and customer interests; use Premium language | Update `DashboardPlanCard.tsx` and its data labels |
+| P0 | Dashboard plan card | Shows an outdated product allowance | Show the 3-product Free cap and Pro product/photo limits | Update `DashboardPlanCard.tsx` and its data labels |
 | P1 | Inventory empty state | Shows `0 / 2 used` and generic search copy | Remove count-limit framing and guide the first listing with image/price/size/stock steps | Update `Inventory.tsx` empty state/header |
 | P1 | Storefront empty state | Empty catalog looks like a missing data error | Use a calm “first drop is being prepared” state with shop identity and browsing-safe copy | Update storefront empty state |
 | P1 | Account/profile editor | Banner/location rows are passive and offer little guidance | Make missing profile elements actionable and show completion status | Update profile rows and helper copy |
-| P2 | Landing/FAQ | Contains old “limited free trial” and Pro language | Align marketing, FAQ, and pricing with the live product rules | Update stale copy after core flow is stable |
+| P2 | Landing/FAQ | Contains legacy trial and quota copy | Align marketing, FAQ, and pricing with the live product rules | Update stale copy after core flow is stable |
 
 ## Visual system
 
@@ -22,7 +22,7 @@ The existing black, white, and neon-lime palette is appropriate for the target a
 
 ## Scope for this iteration
 
-The first implementation pass will address the P0 surfaces and the inventory empty-state language. It will preserve existing database and authentication behavior, keep the existing clothing-only subscription architecture, and ensure that no client-side redirect or manual status check can activate Premium. The next validation pass will run TypeScript, production build, stale-copy scans, and the existing live test account flow where feasible.
+The first implementation pass will address the P0 surfaces and the inventory empty-state language. It will preserve existing database and authentication behavior, keep the existing payment architecture, and derive Pro access only from the owner's `profiles.active_until` value. The next validation pass will run TypeScript, production build, stale-copy scans, and the existing live test account flow where feasible.
 
 ## Source
 
