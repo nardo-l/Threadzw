@@ -14,7 +14,7 @@ Threadzw should feel like the fastest way for a Zimbabwean clothing seller to mo
 | P1 | Inventory empty state | Shows `0 / 2 used` and generic search copy | Remove count-limit framing and guide the first listing with image/price/size/stock steps | Update `Inventory.tsx` empty state/header |
 | P1 | Storefront empty state | Empty catalog looks like a missing data error | Use a calm “first drop is being prepared” state with shop identity and browsing-safe copy | Update storefront empty state |
 | P1 | Account/profile editor | Banner/location rows are passive and offer little guidance | Make missing profile elements actionable and show completion status | Update profile rows and helper copy |
-| P2 | Landing/FAQ | Contains legacy trial and quota copy | Align marketing, FAQ, and pricing with the live product rules | Update stale copy after core flow is stable |
+| P2 | Landing/FAQ | Contains outdated plan and quota copy | Align marketing, FAQ, and pricing with the live product rules | Update stale copy after core flow is stable |
 
 ## Visual system
 
