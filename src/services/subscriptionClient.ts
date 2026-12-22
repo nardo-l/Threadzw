@@ -72,7 +72,7 @@ class SubscriptionClientService {
       body: JSON.stringify({ shopId, billingCycle })
     });
     const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Failed to start payment');
+    if (!response.ok || !data.success) throw new Error('Payment link creation failed');
     return data as CreatePaymentLinkResponse;
   }
 
