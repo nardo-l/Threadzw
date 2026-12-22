@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, CreditCard, ExternalLink, Loader2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, ExternalLink, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useShop } from '../../hooks/useShop';
@@ -72,7 +72,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const productLimit = freePlan.maxActiveListings ?? 0;
   const productsUsed = Math.min(Number(shop?.product_count || 0), productLimit);
   const yearlyMonths = proPlan.yearlyPeriodMonths ?? 0;
-  const monthlyMonths = proPlan.billingPeriodMonths || 1;
+  const monthlyMonths = proPlan.billingPeriodMonths ?? 0;
   const yearlyPrice = proPlan.yearlyPrice ?? 0;
   const yearlyMonthly = yearlyMonths > 0 ? yearlyPrice / yearlyMonths : 0;
   const yearlySavings = proPlan.price > 0 && yearlyPrice > 0
