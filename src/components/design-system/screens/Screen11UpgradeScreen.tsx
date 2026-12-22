@@ -100,7 +100,7 @@ export const Screen11UpgradeScreen: React.FC<Screen11UpgradeScreenProps> = ({
                 Free
               </span>
               <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-xl font-black text-black">{'</span>
+                <span className="text-xl font-black text-black">$0</span>
               </div>
             </div>
 
