@@ -61,8 +61,6 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const proActive = isPro(shop);
   const lifetime = proActive && isLifetimeEnd(periodEnd);
   const endMs = periodEnd ? new Date(periodEnd).getTime() : 0;
-  const daysRemaining = endMs ? Math.ceil((endMs - Date.now()) / (24 * 60 * 60 * 1000)) : 0;
-  const endingSoon = proActive && !lifetime && daysRemaining > 0 && daysRemaining <= 7;
   const activeUntil = formatDate(periodEnd);
   const productLimit = freePlan.maxActiveListings ?? 0;
   const productsUsed = Math.min(Number(shop?.product_count || 0), productLimit);
@@ -106,10 +104,9 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const paymentHistory = status?.paymentHistory || [];
   const statusContent = useMemo(() => {
     if (lifetime) return { pill: 'Lifetime', tone: 'green', heading: 'Founding member', body: 'Pro is yours for life.' };
-    if (endingSoon) return { pill: 'Ends soon', tone: 'amber', heading: `Pro ends in ${daysRemaining} days`, body: 'Your store will stay online on Free, with 3 products and 2 photos per product.' };
     if (proActive) return { pill: 'Active', tone: 'green', heading: 'ThreadZW Pro is active', body: activeUntil ? `Active until ${activeUntil}.` : 'Your Pro plan is active.' };
     return { pill: 'Free', tone: 'grey', heading: "You're on the Free plan", body: `${productsUsed} of ${productLimit} products used. Free includes 2 photos per product.` };
-  }, [lifetime, endingSoon, daysRemaining, productLimit, proActive, activeUntil, productsUsed]);
+  }, [lifetime, productLimit, proActive, activeUntil, productsUsed]);
 
   const toneClasses: Record<string, string> = {
     green: 'bg-[#EAF5E7] text-[#397A31]',
