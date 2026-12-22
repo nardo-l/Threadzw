@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Camera, Check, ChevronDown, ImagePlus, Loader2, Minus, Plus, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -126,6 +126,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         if (Array.isArray(data.sizes)) data.sizes.forEach((entry: any) => {
           if (entry?.size) nextSizes[String(entry.size)] = { active: true, stock: Math.max(0, Math.min(999, Number(entry.quantity ?? 0))) };
         });
+        if (getCategoryConfig(categoryName).skipSizes && !nextSizes['One Size']) nextSizes['One Size'] = { active: true, stock: Math.max(0, Number(data.total_stock ?? data.stock ?? 1)) };
         setSizeStock(nextSizes);
         setLoading(false);
         setFormReady(true);
@@ -143,7 +144,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   }, [shop?.id, edit, productId, navigate]);
 
   useEffect(() => {
-    if (!formReady || edit || !shop?.id) return;
+    if (!formReady || edit || draftPromptOpen || !shop?.id) return;
     const key = `threadzw:product-draft:${shop.id}`;
     const timer = window.setTimeout(() => {
       localStorage.setItem(key, JSON.stringify({
@@ -152,7 +153,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       localStorage.setItem('threadzw:last-product-category', category);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [formReady, edit, shop?.id, name, price, description, category, uploadedImages.join('|'), sizeStock, colours, featured, visible]);
+  }, [formReady, edit, draftPromptOpen, shop?.id, name, price, description, category, uploadedImages.join('|'), sizeStock, colours, featured, visible]);
 
   const restoreDraft = () => {
     if (!shop?.id) return;
@@ -222,6 +223,12 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
     setSizeStock(previous => ({ ...previous, [size]: { active: true, stock: safe } }));
   };
 
+  useEffect(() => {
+    if (categoryConfig.skipSizes && !sizeStock['One Size']?.active) {
+      setSizeStock(previous => ({ ...previous, 'One Size': { active: true, stock: previous['One Size']?.stock ?? 1 } }));
+    }
+  }, [categoryConfig.skipSizes]);
+
   const toggleSize = (size: string) => setSizeStock(previous => ({
     ...previous,
     [size]: previous[size]?.active ? { ...previous[size], active: false } : { active: true, stock: previous[size]?.stock ?? 1 }
@@ -266,7 +273,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         if (!check.allowed) { setSaving(false); setShowUpgrade(true); return; }
       }
       const sizes = categoryConfig.skipSizes
-        ? [{ size: 'One Size', quantity: 1 }]
+        ? [{ size: 'One Size', quantity: sizeStock['One Size']?.stock ?? 1 }]
         : activeSizes.map(([size, value]) => ({ size, quantity: value.stock }));
       const stockTotal = sizes.reduce((sum, entry) => sum + entry.quantity, 0);
       const payload: any = {
