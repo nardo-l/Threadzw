@@ -76,7 +76,7 @@ export const LaunchChecklist: React.FC<Props> = ({ shop, productsCount }) => {
       <div className="bg-zinc-950 rounded-3xl p-6 text-white flex items-center gap-4 border border-zinc-800">
         <span className="text-3xl">🎉</span>
         <div>
-          <h3 className="text-sm font-black uppercase tracking-tight text-[#C6FF00]">Shop 100% Ready!</h3>
+          <h3 className="text-sm font-black uppercase tracking-tight text-[#5E9E48]">Store 100% ready</h3>
           <p className="text-xs text-zinc-400 mt-0.5 font-medium">Your storefront is configured and ready for customer enquiries.</p>
         </div>
       </div>
@@ -90,7 +90,7 @@ export const LaunchChecklist: React.FC<Props> = ({ shop, productsCount }) => {
           <h3 className="text-sm font-black uppercase tracking-tight">LAUNCH CHECKLIST</h3>
           <p className="text-[11px] text-zinc-400 font-medium">Complete these steps to make your store customer-ready</p>
         </div>
-        <span className="text-xs font-mono font-extrabold text-[#C6FF00] bg-[#C6FF00]/10 px-2.5 py-1 rounded-full border border-[#C6FF00]/20">
+        <span className="text-xs font-sans font-extrabold text-[#5E9E48] bg-[#5E9E48]/10 px-2.5 py-1 rounded-full border border-[#5E9E48]/20">
           {completedCount}/4 COMPLETED
         </span>
       </div>
@@ -106,7 +106,7 @@ export const LaunchChecklist: React.FC<Props> = ({ shop, productsCount }) => {
           >
             <div className="flex items-center gap-3.5">
               {task.completed ? (
-                <div className="w-8 h-8 rounded-xl bg-[#C6FF00]/10 flex items-center justify-center text-[#C6FF00] shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-[#5E9E48]/10 flex items-center justify-center text-[#5E9E48] shrink-0">
                   <CheckCircle2 size={18} />
                 </div>
               ) : (
