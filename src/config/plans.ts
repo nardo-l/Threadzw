@@ -41,7 +41,7 @@ export const PLANS_CONFIG: Record<SellerCategory, Record<SellerPlan, PlanConfig>
 
 export const PLAN_ENFORCEMENT_DATE = '2026-09-21T00:00:00.000Z';
 export function normalizePlan(rawPlan: string | null | undefined): SellerPlan { if (!rawPlan) return 'free'; const lower=rawPlan.toLowerCase().trim(); return lower==='pro'||lower==='premium'?'premium':'free'; }
-export function isPro(shop: Shop | null | undefined): boolean { if (!shop?.active_until) return false; const activeUntil = new Date(shop.active_until).getTime(); return Number.isFinite(activeUntil) && activeUntil > Date.now(); }
+export function isPro(shop: Pick<Shop, 'active_until'> | null | undefined): boolean { if (!shop?.active_until) return false; const activeUntil = new Date(shop.active_until).getTime(); return Number.isFinite(activeUntil) && activeUntil > Date.now(); }
 export function getPlanForCategory(category: SellerCategory, plan: SellerPlan='free'): PlanConfig { const catPlans=PLANS_CONFIG[category]||PLANS_CONFIG.clothing; return catPlans[plan]||catPlans.free; }
 export function getPlansForCategory(category: SellerCategory): PlanConfig[] { if(category==='general') return [PLANS_CONFIG.general.free]; return [PLANS_CONFIG[category].free,PLANS_CONFIG[category].premium]; }
 export function getPlanConfig(shop: Shop | null | undefined): PlanConfig { return getPlanForCategory(resolveSellerCategory(shop?.page_type),isPro(shop) ? 'premium' : 'free'); }
