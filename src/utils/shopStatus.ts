@@ -1,5 +1,5 @@
 export interface ShopStatusResult {
-  status: 'free' | 'pro';
+  status: 'active';
   isLive: boolean;
   label: string;
   daysLeft: number;
@@ -36,7 +36,7 @@ export const getShopStatus = (shop: any): ShopStatusResult => {
   const activeUntil = shop?.active_until ? new Date(shop.active_until).getTime() : 0;
   const proActive = Number.isFinite(activeUntil) && activeUntil > Date.now();
   return {
-    status: proActive ? 'pro' : 'free',
+    status: 'active',
     isLive: true,
     label: proActive ? 'Pro active' : 'Free plan active',
     daysLeft: proActive ? Math.ceil((activeUntil - Date.now()) / 86400000) : 0,
