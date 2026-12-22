@@ -16,7 +16,7 @@ export const BetaBanner: React.FC = () => (
       width: 6,
       height: 6,
       borderRadius: '50%',
-      background: '#C6FF00',
+      background: '#5E9E48',
       flexShrink: 0
     }} />
     <p style={{
