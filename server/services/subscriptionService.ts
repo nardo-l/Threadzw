@@ -287,6 +287,7 @@ export class SubscriptionService {
       paymentHistory: (shopPayments || []).map((payment: any) => ({
         id: payment.id,
         plan: payment.plan || null,
+        billing_cycle: payment.billing_cycle || null,
         status: payment.status || null,
         amount: payment.amount ?? null,
         paid_at: payment.paid_at || null,
