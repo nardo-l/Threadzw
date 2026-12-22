@@ -120,7 +120,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, shop, o
                   {copied ? (
                     <Check size={14} className="text-[#10b981]" />
                   ) : (
-                    <Copy size={16} className="text-[#C6FF00]" />
+                    <Copy size={16} className="text-[#5E9E48]" />
                   ) }
                 </button>
               </div>
@@ -159,10 +159,10 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ isOpen, onClose, shop, o
                     handleCopyLink();
                     onClose();
                   }}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-[12px] border transition-all active:scale-[0.98] bg-[#C6FF00]/10 border-[#C6FF00]/30"
+                  className="flex flex-col items-center justify-center p-3.5 rounded-[12px] border transition-all active:scale-[0.98] bg-[#EEF5E9] border-[#DDEBDD]"
                 >
                   <span className="text-[24px] mb-1.5">🔗</span>
-                  <span className="text-[#C6FF00] text-[12px] font-bold uppercase tracking-tight">Copy Link</span>
+                  <span className="text-[#5E9E48] text-[12px] font-bold uppercase tracking-tight">Copy link</span>
                 </button>
               </div>
 
