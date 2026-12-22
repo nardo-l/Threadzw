@@ -69,7 +69,7 @@ export const Search: React.FC = () => {
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder="Search your products..."
-              className="w-full h-11 bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-10 text-sm text-white focus:outline-none focus:border-[#C6FF00] focus:bg-white/[0.05] transition-all placeholder-zinc-500"
+              className="w-full h-11 bg-white/[0.03] border border-white/10 rounded-xl pl-10 pr-10 text-sm text-white focus:outline-none focus:border-[#5E9E48] focus:bg-white/[0.05] transition-all placeholder-zinc-500"
               autoFocus
             />
             {query && (
@@ -84,15 +84,15 @@ export const Search: React.FC = () => {
       <div className="px-5 mt-6">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="w-6 h-6 animate-spin text-[#C6FF00]" />
-            <p className="text-zinc-500 text-xs font-mono font-bold uppercase tracking-wider mt-3">Loading products...</p>
+            <Loader2 className="w-6 h-6 animate-spin text-[#5E9E48]" />
+            <p className="text-zinc-500 text-xs font-sans font-bold uppercase tracking-wider mt-3">Loading products...</p>
           </div>
         ) : !query.trim() ? (
           <div className="space-y-3">
             <h3 className="text-xs font-black uppercase tracking-widest text-zinc-400">Search your catalog</h3>
             <p className="text-xs text-zinc-500 leading-relaxed">Search product names in your Threadzw clothing shop.</p>
             <div className="bg-white/[0.01] border border-white/[0.03] rounded-xl p-3 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#C6FF00]/10 text-[#C6FF00] flex items-center justify-center"><Package size={15} /></div>
+              <div className="w-8 h-8 rounded-lg bg-[#5E9E48]/10 text-[#5E9E48] flex items-center justify-center"><Package size={15} /></div>
               <div><span className="text-xs font-bold text-white block">Products</span><span className="text-[10px] text-zinc-500">Search names and catalog items</span></div>
             </div>
           </div>
@@ -100,15 +100,15 @@ export const Search: React.FC = () => {
           <div className="bg-white/[0.01] border border-dashed border-white/5 py-16 px-6 text-center rounded-3xl flex flex-col items-center">
             <AlertCircle size={24} className="text-zinc-500 mb-3" />
             <h3 className="font-extrabold text-sm text-white">No products found</h3>
-            <p className="text-xs text-zinc-500 mt-2 max-w-xs leading-relaxed">We could not find a product matching <span className="text-[#C6FF00] font-mono">“{query}”</span>.</p>
+            <p className="text-xs text-zinc-500 mt-2 max-w-xs leading-relaxed">We could not find a product matching <span className="text-[#5E9E48] font-sans">“{query}”</span>.</p>
           </div>
         ) : (
           <div className="space-y-3 animate-fadeIn">
-            <h3 className="text-xs font-black uppercase tracking-widest text-[#C6FF00] px-1 flex items-center gap-1.5"><Package size={14} /> Products ({filteredProducts.length})</h3>
+            <h3 className="text-xs font-black uppercase tracking-widest text-[#5E9E48] px-1 flex items-center gap-1.5"><Package size={14} /> Products ({filteredProducts.length})</h3>
             <div className="bg-[#111115] border border-white/[0.05] rounded-xl overflow-hidden divide-y divide-white/[0.03]">
               {filteredProducts.map(product => (
                 <button key={product.id} onClick={() => navigate('/inventory')} className="w-full text-left p-4 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
-                  <div className="min-w-0"><span className="text-xs font-bold text-white block truncate">{product.name}</span><span className="text-[10px] text-zinc-500 font-mono mt-1 block">Stock: {product.total_stock} items • ${Number(product.price).toFixed(2)}</span></div>
+                  <div className="min-w-0"><span className="text-xs font-bold text-white block truncate">{product.name}</span><span className="text-[10px] text-zinc-500 font-sans mt-1 block">Stock: {product.total_stock} items • ${Number(product.price).toFixed(2)}</span></div>
                   <ChevronRight size={14} className="text-zinc-600" />
                 </button>
               ))}
