@@ -33,7 +33,8 @@ const formatDuration = (months: number) => {
   return `${months} month${months === 1 ? '' : 's'}`;
 };
 
-const formatMoney = (amount: number) => `$${amount.toFixed(2)}`;
+const formatMoney = (amount: number) => `${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+const formatHistoryMoney = (amount: number) => `${amount.toFixed(2)}`;
 
 export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = false }) => {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const activeUntil = formatDate(periodEnd);
   const productLimit = freePlan.maxActiveListings ?? 0;
   const productsUsed = Math.min(Number(shop?.product_count || 0), productLimit);
-  const yearlyMonths = proPlan.yearlyPeriodMonths || 12;
+  const yearlyMonths = proPlan.yearlyPeriodMonths ?? 0;
   const monthlyMonths = proPlan.billingPeriodMonths || 1;
   const yearlyPrice = proPlan.yearlyPrice ?? 0;
   const yearlyMonthly = yearlyMonths > 0 ? yearlyPrice / yearlyMonths : 0;
@@ -109,13 +110,6 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   };
 
   const paymentHistory = status?.paymentHistory || [];
-  const freeFeatures = [
-    `${freePlan.maxActiveListings} products`,
-    `${freePlan.maxImagesPerListing} photos per product`,
-    'Your store link',
-    'Orders on WhatsApp',
-  ];
-
   const statusContent = useMemo(() => {
     if (lifetime) return { pill: 'Lifetime', tone: 'green', heading: 'Founding member', body: 'Pro is yours for life.' };
     if (endingSoon) return { pill: 'Ends soon', tone: 'amber', heading: `Pro ends in ${daysRemaining} days`, body: 'Add time to keep all your products visible.' };
@@ -153,7 +147,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
             <p className="text-[11px] font-bold uppercase tracking-[.15em] text-[#7A869A]">Subscription status</p>
             <span className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${toneClasses[statusContent.tone]}`}>{statusContent.pill}</span>
           </div>
-          <h2 className="mt-4 text-[25px] font-bold leading-tight tracking-[-.04em] text-[#111]">{statusContent.heading}</h2>
+          <h2 className="mt-4 text-[28px] font-bold leading-tight tracking-[-.04em] text-[#111]">{statusContent.heading}</h2>
           <p className="mt-2 text-[13px] leading-5 text-[#6B7280]">{statusContent.body}</p>
           {!lifetime && !proActive && !expired && (
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#E8EDE6]">
@@ -242,7 +236,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
                       <p className="text-[13px] font-semibold text-[#111]">{planLabel}</p>
                       <p className="mt-1 text-[11px] text-[#6B7280]">{paidDate || 'Date unavailable'}</p>
                     </div>
-                    <span className="shrink-0 text-[13px] font-semibold text-[#111]">{formatMoney(Number(payment.amount || 0))}</span>
+                    <span className="shrink-0 text-[13px] font-semibold text-[#111]">{formatHistoryMoney(Number(payment.amount || 0))}</span>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${pillTone}`}>{pill}</span>
                   </div>
                 );
