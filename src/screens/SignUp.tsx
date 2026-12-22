@@ -2289,6 +2289,10 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                         </div>
                         <div className="flex items-center gap-2">
                           <Check className="w-4 h-4 text-[#25D366] stroke-[3] shrink-0" />
+                          <span>2 photos per product</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Check className="w-4 h-4 text-[#25D366] stroke-[3] shrink-0" />
                           <span>Logo, Banner & Shop bio</span>
                         </div>
                         <div className="flex items-center gap-2">
