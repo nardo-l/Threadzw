@@ -272,7 +272,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
 
       // Keep every product in the database, but only expose the current plan's allowance publicly.
       // Featured products take priority, then the newest listings fill the remaining slots.
-      const productLimit = getProductLimit(shopResult);
+      const { data: databaseProductLimit, error: databaseLimitError } = await supabase.rpc('get_shop_product_limit', { target_shop_id: shopResult.id });
+      const productLimit = databaseLimitError
+        ? getProductLimit(shopResult)
+        : databaseProductLimit === null ? null : Number(databaseProductLimit);
       const storefrontProducts = productLimit === null
         ? mapped
         : [...mapped]
