@@ -210,6 +210,11 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ preloadedShop })
         return;
       }
 
+      const { data: ownerProfile } = shopResult.owner_id
+        ? await supabase.from('profiles').select('active_until').eq('id', shopResult.owner_id).maybeSingle()
+        : { data: null };
+      shopResult = { ...shopResult, active_until: ownerProfile?.active_until || null };
+
       // Check if the shop is active
       if (shopResult.is_active === false) {
         setError('paused');
