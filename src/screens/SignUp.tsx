@@ -45,7 +45,6 @@ import { supabase } from '../lib/supabase';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { useShopContext } from '../context/ShopContext';
-import { FREE_TRIAL_DAYS } from '../lib/plans';
 import { uploadImage } from '../utils/uploadImage';
 import { subscriptionClient } from '../services/subscriptionClient';
 import { SuccessScreen } from '../components/onboarding/SuccessScreen';
@@ -1717,7 +1716,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                         {loading ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
-                          <span>Create Account & Start Trial</span>
+                          <span>Create your store</span>
                         )}
                       </button>
                     </form>
@@ -2278,7 +2277,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                         </div>
                         <div className="flex items-center gap-2">
                           <Check className="w-4 h-4 text-[#25D366] stroke-[3] shrink-0" />
-                          <span>Unlimited products</span>
+                          <span>3 products</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Check className="w-4 h-4 text-[#25D366] stroke-[3] shrink-0" />
@@ -2302,7 +2301,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                         </div>
                         <div className="flex items-center gap-2">
                           <Check className="w-4 h-4 text-[#25D366] stroke-[3] shrink-0" />
-                          <span>50 unique visits + 10 interests for life</span>
+                          <span>Store visit and customer interest stats</span>
                         </div>
                       </div>
 
@@ -2434,11 +2433,11 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                       </div>
                       <div className="flex items-center gap-2 font-bold text-black">
                         <CheckCircle2 size={14} className="text-[#25D366]" />
-                        <span>Unlimited products on the Free plan</span>
+                        <span>3 products on the Free plan</span>
                       </div>
                       <div className="flex items-center gap-2 font-bold text-black">
                         <CheckCircle2 size={14} className="text-[#25D366]" />
-                        <span>50 unique visits + 10 interests included for life</span>
+                        <span>Store visit and customer interest stats</span>
                       </div>
                     </div>
                     <div className="rounded-2xl border border-zinc-200 bg-white p-3 space-y-2">
@@ -2690,7 +2689,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                       onClick={() => { setViewMode('flow'); setStep(4); }}
                       className="w-full bg-black text-white font-extrabold text-xs py-3 px-4 rounded-xl flex items-center justify-center cursor-pointer mt-1"
                     >
-                      <span>Create Account & Start Trial</span>
+                      <span>Create your store</span>
                     </button>
                   </div>
                 </div>
@@ -2816,7 +2815,7 @@ export const SignUp: React.FC<SignUpProps> = ({ initialStep }) => {
                       Free storefront launch
                     </h1>
                     <p className="text-xs text-zinc-500 font-normal">
-                      Unlimited clothing products, with 50 unique visits and 10 customer interests for life.
+                      3 products and 2 photos per product, with WhatsApp ordering and store visit stats.
                     </p>
                   </div>
 
