@@ -8,44 +8,21 @@ interface SizeSelectorProps {
   isStorage?: boolean;
 }
 
-export const SizeSelector: React.FC<SizeSelectorProps> = ({
-  sizes,
-  selectedSizes,
-  onToggleSize,
-  isStorage = false
-}) => {
-  return (
-    <div className="space-y-3">
-      <label className="text-xs font-bold text-zinc-950 uppercase tracking-wider block">
-        {isStorage ? 'Storage Options' : 'Available sizes'}
-      </label>
-      <div className="grid grid-cols-3 gap-2.5">
-        {sizes.map((sz) => {
-          const isAdded = selectedSizes[sz]?.active;
-
-          return (
-            <button
-              key={`size-chip-${sz}`}
-              type="button"
-              onClick={() => onToggleSize(sz)}
-              style={{ color: '#09090b', backgroundColor: isAdded ? 'rgba(200, 255, 0, 0.2)' : '#ffffff' }}
-              className={`py-4 px-3 rounded-2xl border-2 text-sm font-black transition-all cursor-pointer flex items-center justify-between shadow-sm text-zinc-950 ${
-                isAdded
-                  ? 'border-[#C8FF00] shadow-md scale-[1.02]'
-                  : 'border-zinc-200 hover:border-zinc-300'
-              }`}
-            >
-              <span className="truncate text-zinc-950 font-black" style={{ color: '#09090b' }}>{sz}</span>
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                isAdded ? 'bg-[#C8FF00] text-zinc-950 border border-zinc-900' : 'bg-zinc-100 text-transparent border border-zinc-200'
-              }`}>
-                <Check size={13} className={`stroke-[3] ${isAdded ? 'opacity-100' : 'opacity-0'}`} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
+export const SizeSelector: React.FC<SizeSelectorProps> = ({ sizes, selectedSizes, onToggleSize, isStorage = false }) => (
+  <div className="space-y-3">
+    <label className="block text-[13px] font-semibold text-[#111]">{isStorage ? 'Storage options' : 'Available sizes'}</label>
+    <div className="flex flex-wrap gap-2">
+      {sizes.map(size => {
+        const selected = Boolean(selectedSizes[size]?.active);
+        return (
+          <button key={size} type="button" onClick={() => onToggleSize(size)}
+            className={`flex h-10 items-center gap-2 rounded-full px-4 text-[12px] font-semibold transition-colors ${selected ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>
+            <span>{size}</span>{selected && <Check size={13} />}
+          </button>
+        );
+      })}
     </div>
-  );
-};
+  </div>
+);
 
+export default SizeSelector;
