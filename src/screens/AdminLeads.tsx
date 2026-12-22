@@ -14,9 +14,6 @@ import {
   Palette,
   Save,
   Clock,
-  AlertTriangle,
-  Lock,
-  Unlock,
   Check,
   CreditCard
 } from 'lucide-react';
