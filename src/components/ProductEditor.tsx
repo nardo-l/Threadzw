@@ -233,6 +233,19 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
     }
   }, [categoryConfig.skipSizes]);
 
+  const changeCategory = (nextCategory: string) => {
+    const nextConfig = getCategoryConfig(nextCategory);
+    const allowedSizes = new Set([...(nextConfig.sizes || []), 'One Size']);
+    setCategory(nextCategory);
+    setSizeStock(previous => {
+      if (nextConfig.skipSizes) {
+        return { 'One Size': { active: true, stock: previous['One Size']?.stock ?? 1 } };
+      }
+      return Object.fromEntries(Object.entries(previous).filter(([size]) => allowedSizes.has(size)));
+    });
+    localStorage.setItem('threadzw:last-product-category', nextCategory);
+  };
+
   const toggleSize = (size: string) => setSizeStock(previous => ({
     ...previous,
     [size]: previous[size]?.active ? { ...previous[size], active: false } : { active: true, stock: previous[size]?.stock ?? 1 }
@@ -365,7 +378,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         <section ref={categoryRef} className="rounded-[22px] bg-white p-4 shadow-[0_6px_24px_rgba(17,17,17,.045)]">
           <h2 className="mb-3 text-[15px] font-semibold">Category</h2>
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {[...new Set(['Tops', 'Bottoms', ...globalCategories.map(item => item.name), 'Shoes', 'Hats', 'Accessories'])].map(item => <button key={item} type="button" onClick={() => { setCategory(item); localStorage.setItem('threadzw:last-product-category', item); }} className={`h-10 shrink-0 rounded-full px-4 text-[12px] font-semibold ${category === item ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>{item}</button>)}
+            {[...new Set(['Tops', 'Bottoms', ...globalCategories.map(item => item.name), 'Shoes', 'Hats', 'Accessories'])].map(item => <button key={item} type="button" onClick={() => changeCategory(item)} className={`h-10 shrink-0 rounded-full px-4 text-[12px] font-semibold ${category === item ? 'bg-[#111] text-white' : 'border border-[#E5E5E5] bg-white text-[#111]'}`}>{item}</button>)}
           </div>
           {categoryError && <p className="mt-2 text-[11px] text-red-600">{categoryError}</p>}
         </section>
