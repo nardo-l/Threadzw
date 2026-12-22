@@ -86,7 +86,7 @@ export const Inventory: React.FC = () => {
     if (reset) { setLoading(true); pageRef.current = 0; setHasMore(true); }
     else setLoadingMore(true);
     try {
-      let query = supabase.from('products').select('*', { count: reset ? 'exact' : undefined }).eq('shop_id', shop.id).order('created_at', { ascending: false });
+      let query = supabase.from('products').select('*', { count: 'exact' }).eq('shop_id', shop.id).order('created_at', { ascending: false });
       if (search.trim()) query = query.ilike('name', `%${search.trim()}%`);
       const start = reset ? 0 : pageRef.current * PAGE_SIZE;
       const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
@@ -176,7 +176,7 @@ export const Inventory: React.FC = () => {
         images, image_url: images[0] || null, stock: product.stock ?? product.total_stock ?? 0,
         total_stock: product.total_stock ?? product.stock ?? 0, is_available: product.is_available ?? true,
         is_published: product.is_published ?? true, status: product.status || 'active',
-        featured: product.featured ?? product.is_featured ?? false, is_featured: product.is_featured ?? product.featured ?? false
+        is_featured: product.is_featured ?? product.featured ?? false
       }).select('*').single();
       if (error) throw error;
       setProducts(current => [data as Product, ...current]);
