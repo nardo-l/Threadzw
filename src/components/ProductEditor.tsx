@@ -123,7 +123,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         setCategory(categoryName);
         setPhotos(loadedImages.map(makePhoto));
         setColours(Array.isArray(data.colours) ? data.colours : []);
-        setFeatured(Boolean(data.is_featured ?? data.featured));
+        setFeatured(Boolean(data.featured ?? data.is_featured));
         setVisible(data.is_published ?? true);
         setAvailable(data.is_available ?? true);
         const nextSizes: Record<string, SizeStock> = {};
