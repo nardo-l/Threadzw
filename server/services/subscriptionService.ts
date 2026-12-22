@@ -226,13 +226,13 @@ export class SubscriptionService {
       .select('id, plan, status, amount, currency, billing_cycle, current_period_start, current_period_end, grace_period_end, cancelled_at, nardopay_link_code, provider')
       .eq('shop_id', shopId).order('created_at', { ascending: false }).limit(1).maybeSingle();
 
-    const { data: latestShopPayment } = await serverSupabase
+    const { data: shopPayments, error: shopPaymentsError } = await serverSupabase
       .from('shop_payments')
       .select('*')
       .eq('shop_id', shopId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .order('created_at', { ascending: false });
+    if (shopPaymentsError) throw new Error(`PAYMENT_HISTORY_LOOKUP_FAILED: ${shopPaymentsError.message}`);
+    const latestShopPayment = shopPayments?.[0] || null;
 
     const isYear2090OrLater = (value: unknown) => {
       if (!value) return false;
@@ -283,6 +283,15 @@ export class SubscriptionService {
       paymentSubmittedAt: shop.payment_submitted_at || null,
       paymentVerifiedAt: shop.payment_verified_at || null,
       paymentRequired: !isPaidPeriodActive,
+      paymentReference: shop.payment_reference || subscription?.nardopay_link_code || null,
+      paymentHistory: (shopPayments || []).map((payment: any) => ({
+        id: payment.id,
+        plan: payment.plan || null,
+        status: payment.status || null,
+        amount: payment.amount ?? null,
+        paid_at: payment.paid_at || null,
+        created_at: payment.created_at || null
+      })),
     };
   }
 
