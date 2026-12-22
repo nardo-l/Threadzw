@@ -31,7 +31,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
       <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-center">
         <div className="flex items-center text-2xl font-black tracking-tight">
           <span className="text-black">THREAD</span>
-          <span className="text-[#C6FF00] bg-black px-1.5 py-0.5 rounded-md ml-0.5 text-xl font-extrabold tracking-widest">
+          <span className="text-[#5E9E48] bg-black px-1.5 py-0.5 rounded-md ml-0.5 text-xl font-extrabold tracking-widest">
             ZW
           </span>
         </div>
@@ -50,19 +50,19 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
           {/* Streamers / Party Poppers & Confetti Elements */}
           <div className="absolute inset-0 pointer-events-none">
             {/* Confetti Ribbon 1 - Yellow */}
-            <svg className="absolute top-2 left-6 w-8 h-8 text-[#C6FF00] animate-bounce" style={{ animationDuration: '3s' }} viewBox="0 0 24 24" fill="currentColor">
+            <svg className="absolute top-2 left-6 w-8 h-8 text-[#5E9E48] animate-bounce" style={{ animationDuration: '3s' }} viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" />
             </svg>
             {/* Confetti Ribbon 2 - Lime Streamer */}
-            <div className="absolute top-4 right-8 w-3 h-8 bg-[#C6FF00] rounded-full transform rotate-45" />
+            <div className="absolute top-4 right-8 w-3 h-8 bg-[#5E9E48] rounded-full transform rotate-45" />
             {/* Confetti Dot Black 1 */}
             <div className="absolute top-12 left-10 w-2.5 h-2.5 bg-black rounded-full" />
             {/* Confetti Dot Black 2 */}
             <div className="absolute bottom-16 right-6 w-3 h-3 bg-black rounded-full" />
             {/* Confetti Lime Square */}
-            <div className="absolute bottom-12 left-8 w-2.5 h-2.5 bg-[#C6FF00] rotate-12" />
+            <div className="absolute bottom-12 left-8 w-2.5 h-2.5 bg-[#5E9E48] rotate-12" />
             {/* Streamer Curve */}
-            <div className="absolute top-8 right-16 w-1.5 h-10 bg-[#C6FF00] rounded-full rotate-[-25deg]" />
+            <div className="absolute top-8 right-16 w-1.5 h-10 bg-[#5E9E48] rounded-full rotate-[-25deg]" />
             <div className="absolute bottom-8 right-14 w-2 h-6 bg-black rounded-full rotate-[15deg]" />
           </div>
 
@@ -85,7 +85,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
               </div>
               
               {/* LIVE BADGE */}
-              <div className="absolute top-3 bg-[#C6FF00] text-black text-[11px] font-black tracking-widest px-3 py-1 rounded-full border border-black/10 shadow-sm flex items-center gap-1">
+              <div className="absolute top-3 bg-[#111] text-white text-[11px] font-black tracking-widest px-3 py-1 rounded-full border border-black/10 shadow-sm flex items-center gap-1">
                 <span>LIVE</span>
               </div>
             </div>
@@ -101,7 +101,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
           >
             {/* Bag Handle */}
             <div className="w-6 h-3 border-2 border-zinc-500 rounded-t-lg -mt-3 mb-1" />
-            <span className="text-[#C6FF00] font-black text-xs tracking-wider">TW</span>
+            <span className="text-[#5E9E48] font-black text-xs tracking-wider">TW</span>
           </motion.div>
 
           {/* RIGHT BADGE: GREEN CHECKMARK CIRCLE */}
@@ -109,7 +109,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.4, type: 'spring' }}
-            className="absolute right-2 bottom-8 z-20 w-14 h-14 bg-[#C6FF00] rounded-full border-4 border-white shadow-xl flex items-center justify-center text-black"
+            className="absolute right-2 bottom-8 z-20 w-14 h-14 bg-[#5E9E48] rounded-full border-4 border-white shadow-xl flex items-center justify-center text-black"
           >
             <Check className="w-8 h-8 stroke-[3]" />
           </motion.div>
@@ -134,7 +134,7 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({ onContinue }) => {
       <footer className="w-full max-w-md mx-auto pb-4">
         <button
           onClick={handleContinue}
-          className="w-full h-14 sm:h-16 bg-[#C6FF00] hover:bg-[#b8eb00] text-black font-extrabold text-base rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xl shadow-[#C6FF00]/25"
+          className="w-full h-14 sm:h-16 bg-[#5E9E48] hover:bg-[#4B8738] text-black font-extrabold text-base rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xl shadow-black/10"
         >
           <span>Continue</span>
           <ArrowRight className="w-5 h-5 stroke-[2.5]" />
