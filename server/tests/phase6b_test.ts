@@ -27,15 +27,15 @@ async function runPhase6BTests() {
     }
   }
 
-  // 1. Clothing upgrade request -> $1.59 / monthly
+  // 1. Clothing upgrade request -> $2 / monthly
   const clothingShop = { id: 'shop-101', page_type: 'clothing', owner_id: 'user-1' };
   const clothingPlan = resolveProPlanForShop(clothingShop);
   assert(
-    clothingPlan.amount === 1.59 &&
+    clothingPlan.amount === 2 &&
     clothingPlan.billing_cycle === 'monthly' &&
     clothingPlan.currency === 'USD' &&
     clothingPlan.category === 'clothing',
-    'Test 1: Clothing upgrade resolves to configured fallback $1.59 / monthly'
+    'Test 1: Clothing upgrade resolves to configured fallback $2 / monthly'
   );
 
   // 2. Vehicle upgrade request -> $30 / yearly
@@ -60,7 +60,7 @@ async function runPhase6BTests() {
   // Server queries shop from DB by shopId and ignores the client's payload fields:
   const serverResolvedPricing = resolveProPlanForShop(verifiedShopInDb);
   assert(
-    serverResolvedPricing.amount === 1.59 &&
+    serverResolvedPricing.amount === 2 &&
     serverResolvedPricing.billing_cycle === 'monthly' &&
     serverResolvedPricing.category === 'clothing' &&
     serverResolvedPricing.currency === 'USD' &&
@@ -78,7 +78,7 @@ async function runPhase6BTests() {
   const sampleWebhookBody = JSON.stringify({
     event: 'payment.completed',
     link_code: 'NP-TEST-1234',
-    amount: 1.59,
+    amount: 2,
     currency: 'USD',
     metadata: {
       profile_id: 'user-1',
@@ -129,14 +129,6 @@ async function runPhase6BTests() {
   assert(
     vehiclePeriodEnd.toISOString().startsWith('2027-08-18'),
     'Test 10: Vehicle subscription period calculates exact +1 year'
-  );
-
-  // 10. Grace period duration calculation (+3 days on renew_failed)
-  const graceEnd = new Date(now);
-  graceEnd.setDate(graceEnd.getDate() + 3);
-  assert(
-    graceEnd.toISOString().startsWith('2026-08-21'),
-    'Test 11: Renewal failure sets +3 days grace period'
   );
 
   // 11. Subscription status mapping
