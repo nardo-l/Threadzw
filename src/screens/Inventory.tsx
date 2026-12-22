@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { BottomNavBar } from '../components/dashboard/BottomNavBar';
 import { UpgradePromptModal } from '../components/plans/UpgradePromptModal';
 import { getProductImages } from '../lib/productImages';
+import { getAbsoluteShopUrl } from '../utils/shopUrl';
 import { canAddProduct, getProductLimit, isPro } from '../lib/plans';
 import { useShop } from '../hooks/useShop';
 import { SellerSwitch } from '../components/SellerSwitch';
@@ -86,7 +87,7 @@ export const Inventory: React.FC = () => {
     if (reset) { setLoading(true); pageRef.current = 0; setHasMore(true); }
     else setLoadingMore(true);
     try {
-      let query = supabase.from('products').select('*', { count: 'exact' }).eq('shop_id', shop.id).order('is_featured', { ascending: false }).order('created_at', { ascending: false });
+      let query = supabase.from('products').select('*', { count: 'exact' }).eq('shop_id', shop.id).order('featured', { ascending: false }).order('created_at', { ascending: false });
       if (search.trim()) query = query.ilike('name', `%${search.trim()}%`);
       const start = reset ? 0 : pageRef.current * PAGE_SIZE;
       const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
@@ -123,8 +124,8 @@ export const Inventory: React.FC = () => {
     if (pro || limit === null) return new Set<string>();
     const published = products.filter(product => product.is_published !== false && !['paused', 'draft'].includes(String(product.status || '').toLowerCase()));
     const ranked = [...published].sort((a, b) => {
-      const featuredA = Boolean(a.is_featured ?? a.featured);
-      const featuredB = Boolean(b.is_featured ?? b.featured);
+      const featuredA = Boolean(a.featured ?? a.is_featured);
+      const featuredB = Boolean(b.featured ?? b.is_featured);
       if (featuredA !== featuredB) return Number(featuredB) - Number(featuredA);
       return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
     });
@@ -180,7 +181,7 @@ export const Inventory: React.FC = () => {
   const duplicateProduct = async (product: Product) => {
     if (!shop?.id) return;
     const check = canAddProduct(shop, activeCount);
-    if (!check.allowed) { setMenuProduct(null); setShowUpgrade(true); return; }
+    if (product.is_published !== false && !check.allowed) { setMenuProduct(null); setShowUpgrade(true); return; }
     const images = getProductImages(product);
     try {
       const { data, error } = await supabase.from('products').insert({
@@ -189,7 +190,7 @@ export const Inventory: React.FC = () => {
         images, image_url: images[0] || null, stock: product.stock ?? product.total_stock ?? 0,
         total_stock: product.total_stock ?? product.stock ?? 0, is_available: product.is_available ?? true,
         is_published: product.is_published ?? true, status: product.status || 'active',
-        is_featured: product.is_featured ?? product.featured ?? false
+        featured: product.featured ?? product.is_featured ?? false
       }).select('*').single();
       if (error) throw error;
       setProducts(current => [data as Product, ...current]);
@@ -200,7 +201,7 @@ export const Inventory: React.FC = () => {
     } catch (error) { console.error(error); toast.error('Could not duplicate this product.'); }
   };
 
-  const productUrl = (product: Product) => `${window.location.origin}/shop/${shop?.slug || shop?.id}/product/${product.id}`;
+  const productUrl = (product: Product) => `${getAbsoluteShopUrl(shop?.slug, shop?.id)}?page=product&productId=${encodeURIComponent(product.id)}`;
   const shareProduct = async (product: Product) => {
     const url = productUrl(product);
     try {
@@ -248,24 +249,24 @@ export const Inventory: React.FC = () => {
     <div className="seller-products-page min-h-screen bg-[#F4F4F5] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
       {shop?.page_type === 'vehicles' ? <VehicleInventoryView shop={shop} /> : <main className="mx-auto max-w-5xl space-y-5 px-4 pb-8 pt-6">
         <header>
-          <div className="flex items-center justify-between"><h1 className="text-[28px] font-bold tracking-[-.04em] text-[#111]">Products</h1><button type="button" onClick={openAdd} className="flex h-11 items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">{!pro && limit !== null && activeCount >= limit ? <Lock size={14} /> : <Plus size={15} />}Add product</button></div>
+          <div className="flex items-center justify-between"><h1 className="text-[28px] font-bold tracking-[-.04em] text-[#111]">Products</h1><button type="button" onClick={openAdd} className="flex h-[52px] items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">{!pro && limit !== null && activeCount >= limit ? <Lock size={14} /> : <Plus size={15} />}Add product</button></div>
           <div className="mt-3">
             {pro ? <p className="text-[13px] text-[#6B6B6B]">{totalCount} products</p> : <div><div className="flex items-center justify-between"><p className="text-[13px] text-[#6B6B6B]">{activeCount} of {limit} free products</p><button type="button" onClick={() => setShowUpgrade(true)} className="text-[12px] font-semibold text-[#5E9E48]">Upgrade</button></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E5E5E5]"><div className="h-full rounded-full bg-[#5E9E48]" style={{ width: `${limit ? Math.min(100, activeCount / limit * 100) : 0}%` }} /></div></div>}
           </div>
         </header>
 
         <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858585]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search products" className="seller-field h-11 w-full rounded-[14px] border border-[#E5E5E5] bg-white pl-10 pr-3 text-[13px] text-[#111] outline-none placeholder:text-[#A3A3A3]" /></div>
-          <div className="relative"><button type="button" onClick={() => setSortOpen(value => !value)} aria-label="Sort products" className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-[#E5E5E5] bg-white"><ArrowDownUp size={17} /></button>{sortOpen && <div className="absolute right-0 top-12 z-30 w-48 rounded-[16px] border border-[#E5E5E5] bg-white p-1.5 shadow-lg">{([{value:'newest',label:'Newest'},{value:'price_desc',label:'Price high to low'},{value:'price_asc',label:'Price low to high'},{value:'name',label:'Name'}] as const).map(option => <button key={option.value} type="button" onClick={() => {setSort(option.value);setSortOpen(false);}} className={`block w-full rounded-xl px-3 py-2.5 text-left text-[12px] ${sort===option.value?'bg-[#F4F4F5] font-semibold':'text-[#555]'}`}>{option.label}</button>)}</div>}</div>
+          <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858585]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search products" className="seller-field h-[52px] w-full rounded-[14px] border border-[#E5E5E5] bg-white pl-10 pr-3 text-[13px] text-[#111] outline-none placeholder:text-[#A3A3A3]" /></div>
+          <div className="relative"><button type="button" onClick={() => setSortOpen(value => !value)} aria-label="Sort products" className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] border border-[#E5E5E5] bg-white"><ArrowDownUp size={17} /></button>{sortOpen && <div className="absolute right-0 top-12 z-30 w-48 rounded-[16px] border border-[#E5E5E5] bg-white p-1.5 shadow-lg">{([{value:'newest',label:'Newest'},{value:'price_desc',label:'Price high to low'},{value:'price_asc',label:'Price low to high'},{value:'name',label:'Name'}] as const).map(option => <button key={option.value} type="button" onClick={() => {setSort(option.value);setSortOpen(false);}} className={`block w-full rounded-xl px-3 py-2.5 text-left text-[12px] ${sort===option.value?'bg-[#F4F4F5] font-semibold':'text-[#555]'}`}>{option.label}</button>)}</div>}</div>
         </div>
 
-        <div className="flex w-full gap-1 overflow-x-auto rounded-full bg-[#E9E9EB] p-1">
-          {tabs.map(item => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-2.5 text-[11px] font-semibold ${tab===item.id?'bg-[#111] text-white':'text-[#6B6B6B]'}`}>{item.label}<span className={tab===item.id?'text-white/75':'text-[#929292]'}>{item.count}</span></button>)}
+        <div className="no-scrollbar flex w-full gap-1 overflow-x-auto rounded-full bg-[#E9E9EB] p-1">
+          {tabs.map(item => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 text-[11px] font-semibold ${tab===item.id?'bg-[#111] text-white':'text-[#6B6B6B]'}`}>{item.label}<span className={tab===item.id?'text-white/75':'text-[#929292]'}>{item.count}</span></button>)}
         </div>
 
         {loading ? <div className="grid grid-cols-2 gap-3">{Array.from({length:6}).map((_,index)=><div key={index} className="animate-pulse rounded-[22px] bg-white p-2.5"><div className="aspect-[4/5] rounded-[15px] bg-[#E8E8E8]" /><div className="mt-3 h-3 w-3/4 rounded bg-[#E8E8E8]" /><div className="mt-2 h-3 w-1/2 rounded bg-[#E8E8E8]" /></div>)}</div>
         : visibleProducts.length === 0 ? <div className="rounded-[22px] bg-white px-6 py-14 text-center shadow-[0_5px_20px_rgba(17,17,17,.035)]"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF5EA] text-[#5E9E48]"><ShoppingBag size={25} /></span><h2 className="mt-4 text-[17px] font-semibold">No products yet</h2><p className="mt-1 text-[13px] text-[#6B6B6B]">Adding one takes about 30 seconds</p><button type="button" onClick={openAdd} className="mt-5 h-12 rounded-full bg-[#111] px-6 text-[13px] font-semibold text-white">Add your first product</button></div>
-        : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visibleProducts.map(product => {
+        : <div className="grid grid-cols-2 gap-3">{visibleProducts.map(product => {
           const hiddenByPlan = hiddenProductIds.has(product.id) || String(product.status || '').toLowerCase() === 'hidden_by_plan';
           return <ProductCard key={product.id} product={product} hiddenByPlan={hiddenByPlan} onEdit={id => navigate(`/edit-product/${id}`)} onMenu={setMenuProduct} onAvailability={(item,next) => void updateProduct(item,{is_available:next},next?'Product marked in stock.':'Product marked out of stock.')} />;
         })}</div>}
@@ -276,9 +277,9 @@ export const Inventory: React.FC = () => {
       {menuProduct && <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40 p-3 sm:items-center"><div className="w-full max-w-sm rounded-[24px] bg-white p-4 pb-6"><div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-semibold">{menuProduct.name}</h2><button type="button" onClick={() => setMenuProduct(null)} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5]"><X size={17} /></button></div>
         <div className="grid gap-1">
           <button type="button" onClick={() => void duplicateProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Copy size={16} />Duplicate</button>
-          <button type="button" onClick={() => {const sold = menuProduct.status==='sold_out'; void updateProduct(menuProduct,{status:sold?'active':'sold_out',is_available:sold},sold?'Product back in stock.':'Product marked as sold out.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Package size={16} />{menuProduct.status==='sold_out'?'Back in stock':'Mark as sold out'}</button>
+          <button type="button" onClick={() => {const sold = menuProduct.status==='sold_out'; void updateProduct(menuProduct,{status:sold?'active':'sold_out',is_available:sold},sold?'Product back in stock.':'Product marked as sold out.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Package size={16} />{menuProduct.status==='sold_out' || Number(menuProduct.total_stock ?? menuProduct.stock ?? 0) === 0 ? 'Back in stock':'Mark as sold out'}</button>
           <button type="button" onClick={() => void shareProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Share2 size={16} />Share product</button>
-          <button type="button" onClick={() => {const show = menuProduct.is_published === false; const nextStatus = show ? (menuProduct.status === 'paused' ? 'active' : menuProduct.status) : 'paused'; void updateProduct(menuProduct,{is_published:show,status:nextStatus},show?'Product shown in your store.':'Product hidden from your store.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Eye size={16} />{menuProduct.is_published===false?'Show in store':'Hide in store'}</button>
+          <button type="button" onClick={() => {const show = menuProduct.is_published === false; const nextStatus = show ? (menuProduct.status === 'sold_out' ? 'sold_out' : 'active') : 'paused'; void updateProduct(menuProduct,{is_published:show,status:nextStatus},show?'Product shown in your store.':'Product hidden from your store.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Eye size={16} />{menuProduct.is_published===false?'Show in store':'Hide in store'}</button>
           <button type="button" onClick={() => {setDeleteProduct(menuProduct);setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px] text-[#B34A4A]"><Trash2 size={16} />Delete</button>
         </div></div></div>}
 
