@@ -160,9 +160,18 @@ export class SubscriptionService {
       return { success: true, ignored: true, reason: 'PAYMENT_AMOUNT_MISMATCH' };
     }
 
+    const { data: ownerProfile, error: ownerProfileError } = await serverSupabase
+      .from('profiles')
+      .select('active_until')
+      .eq('id', subscription.owner_id)
+      .maybeSingle();
+    if (ownerProfileError) throw new Error(`PROFILE_ENTITLEMENT_LOOKUP_FAILED: ${ownerProfileError.message}`);
+
     const now = new Date();
-    const currentEnd = subscription.current_period_end ? new Date(subscription.current_period_end) : null;
-    const base = currentEnd && Number.isFinite(currentEnd.getTime()) && currentEnd.getTime() > now.getTime() ? currentEnd : now;
+    const periodEndCandidates = [subscription.current_period_end, ownerProfile?.active_until]
+      .map(value => value ? new Date(value).getTime() : 0)
+      .filter(value => Number.isFinite(value) && value > now.getTime());
+    const base = periodEndCandidates.length ? new Date(Math.max(...periodEndCandidates)) : now;
     const nextEnd = new Date(base);
     const proPlan = PLANS_CONFIG.clothing.premium;
     const periodMonths = subscription.billing_cycle === 'yearly' ? proPlan.yearlyPeriodMonths : proPlan.billingPeriodMonths;
