@@ -314,7 +314,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
   const resetForAnother = () => {
     const keepCategory = category;
     setName(''); setPrice(''); setDescription(''); setPhotos([]); setSizeStock({}); setColours([]); setFeatured(false); setVisible(true); setAvailable(true);
-    setCategory(keepCategory); setSuccess(false); setSavedProductId(null);
+    setCategory(keepCategory); setSizeStock(categoryConfig.skipSizes ? { 'One Size': { active: true, stock: 1 } } : {}); setSuccess(false); setSavedProductId(null);
     if (shop?.id) localStorage.removeItem(`threadzw:product-draft:${shop.id}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
