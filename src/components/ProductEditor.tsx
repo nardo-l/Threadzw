@@ -119,7 +119,8 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
         setName(data.name || '');
         setPrice(data.price == null ? '' : String(data.price));
         setDescription(data.description || '');
-        setCategory(data.category || 'Tops');
+        const categoryName = data.category || 'Tops';
+        setCategory(categoryName);
         setPhotos(loadedImages.map(makePhoto));
         setColours(Array.isArray(data.colours) ? data.colours : []);
         setFeatured(Boolean(data.is_featured ?? data.featured));
@@ -283,7 +284,7 @@ export const ProductEditor: React.FC<ProductEditorProps> = ({ edit = false }) =>
       const payload: any = {
         name: name.trim(), price: Number(price), category, description: description.trim() || null,
         images: readyImages, image_url: readyImages[0] || null, sizes, stock: stockTotal, total_stock: stockTotal,
-        colours, is_published: publish && visible, is_available: true,
+        colours, is_published: publish && visible,
         status: publish && visible ? 'active' : 'paused', is_featured: featured, is_available: available,
         updated_at: new Date().toISOString()
       };
