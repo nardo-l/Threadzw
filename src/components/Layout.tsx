@@ -62,9 +62,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           {profile?.has_shop && (
             <button 
               onClick={() => window.open(`/shop/@${profile.handle}`, '_blank')}
-              className="w-full h-12 bg-[#F4F4F5] border border-[#E5E5E5] rounded-full flex items-center justify-between px-4 text-[12px] font-black uppercase tracking-widest hover:bg-white/5 transition-all group"
+              className="w-full h-12 bg-[#F4F4F5] border border-[#E5E5E5] rounded-full flex items-center justify-between px-4 text-[12px] font-semibold hover:bg-white transition-all group"
             >
-              <span>Public Store</span>
+              <span>Public store</span>
               <ArrowUpRight size={14} className="text-[#5E9E48] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
           )}
@@ -73,7 +73,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             onClick={() => navigate('/add-product')}
             className="w-full h-[52px] bg-[#111] text-white rounded-full flex items-center justify-center gap-2 font-semibold text-[13px] transition-all active:scale-[0.98]"
           >
-            <Plus size={18} strokeWidth={3} /> Add Product
+            <Plus size={18} strokeWidth={3} /> Add product
           </button>
         </div>
       </aside>
@@ -138,7 +138,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       navigate(item.to);
                       setIsMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-4 p-4 rounded-2xl text-[14px] font-black uppercase tracking-widest italic ${location.pathname === item.to ? 'bg-[#111] text-white' : 'text-[#6B6B6B] hover:bg-[#F4F4F5]'}`}
+                    className={`w-full flex items-center gap-4 p-4 rounded-2xl text-[14px] font-semibold ${location.pathname === item.to ? 'bg-[#111] text-white' : 'text-[#6B6B6B] hover:bg-[#F4F4F5]'}`}
                   >
                     {item.icon} {item.label}
                   </button>
@@ -150,7 +150,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   onClick={() => signOut()}
                   className="w-full h-14 border border-[#E5E5E5] rounded-full text-[#6B6B6B] font-semibold text-[11px]"
                 >
-                  Sign Out
+                  Sign out
                 </button>
               </div>
             </motion.div>
@@ -164,7 +164,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const SidebarNavItem = ({ to, icon, label, isActive }: any) => (
   <NavLink
     to={to}
-    className={`flex items-center gap-4 px-4 py-3.5 rounded-full text-[14px] font-semibold transition-all ${isActive ? 'bg-[#111] text-white shadow-lg shadow-[#D7FF00]/10' : 'text-[#6B6B6B] hover:bg-[#F4F4F5] hover:text-white'}`}
+    className={`flex items-center gap-4 px-4 py-3.5 rounded-full text-[14px] font-semibold transition-all ${isActive ? 'bg-[#111] text-white shadow-sm' : 'text-[#6B6B6B] hover:bg-[#F4F4F5] hover:text-[#111]'}`}
   >
     {icon}
     <span>{label}</span>
