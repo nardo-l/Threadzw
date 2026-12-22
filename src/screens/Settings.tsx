@@ -302,7 +302,7 @@ export const Settings: React.FC = () => {
 
           <div className="bg-zinc-50 border border-zinc-100 rounded-3xl p-6 text-left shadow-xs space-y-5">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#BEF715]/30 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#5E9E48]/30 flex items-center justify-center shrink-0">
                 <Clock3 size={18} className="text-zinc-900" />
               </div>
               <div>
@@ -374,7 +374,7 @@ export const Settings: React.FC = () => {
                 type="button"
                 onClick={handleSaveNotificationPreferences}
                 disabled={savingNotificationPreferences || loadingNotificationPreferences}
-                className="h-10 px-4 bg-[#BEF715] hover:bg-[#d4ff4d] text-zinc-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center justify-center disabled:opacity-50"
+                className="h-10 px-4 bg-[#5E9E48] hover:bg-[#4B8738] text-zinc-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all flex items-center justify-center disabled:opacity-50"
               >
                 {savingNotificationPreferences ? 'Saving...' : 'Save alerts'}
               </button>
