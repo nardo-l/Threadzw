@@ -164,7 +164,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
           actList.push({
             id: 'act-shop-created',
             icon: Sparkles,
-            iconBg: 'bg-[#C6FF00]/20 text-black',
+            iconBg: 'bg-[#5E9E48]/20 text-black',
             iconColor: 'text-black',
             title: 'Storefront created',
             description: `${data.name || 'Your shop'} is live on ThreadZW`,
@@ -435,13 +435,13 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-6 pb-24">
-        <Loader2 className="w-8 h-8 text-[#C6FF00] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#5E9E48] animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="seller-tab-content min-h-screen bg-white text-black font-sans pb-28 selection:bg-[#C6FF00]">
+    <div className="seller-tab-content min-h-screen bg-white text-black font-sans pb-28 selection:bg-[#5E9E48]">
       
       {/* Hidden File Inputs */}
       <input
@@ -537,7 +537,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
                 )}
               </div>
               {/* Green active dot */}
-              <span className="w-4 h-4 bg-[#C6FF00] rounded-full border-2 border-white absolute bottom-1 right-1 z-10 shadow-xs" />
+              <span className="w-4 h-4 bg-[#5E9E48] rounded-full border-2 border-white absolute bottom-1 right-1 z-10 shadow-xs" />
             </div>
 
             {/* Edit Profile Button */}
@@ -589,7 +589,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-3 gap-3 my-5">
             <div className="bg-zinc-50/80 rounded-2xl p-3 border border-zinc-100 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-[#C6FF00]/30 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#5E9E48]/30 flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4 text-black" />
               </div>
               <div>
@@ -599,7 +599,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
             </div>
 
             <div className="bg-zinc-50/80 rounded-2xl p-3 border border-zinc-100 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-lime-100 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#EEF5E9] flex items-center justify-center shrink-0">
                 <Eye className="w-4 h-4 text-black" />
               </div>
               <div>
@@ -695,7 +695,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
               <div className="flex items-center gap-3">
                 <div className="relative w-10 h-10 rounded-full bg-black text-white overflow-hidden border border-zinc-200 flex items-center justify-center shrink-0">
                   {uploadingAvatar ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#C6FF00]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#5E9E48]" />
                   ) : avatarUrl ? (
                     <img src={avatarUrl} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
@@ -817,7 +817,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
             <button
               onClick={handleSaveChanges}
               disabled={saving}
-              className="w-full bg-[#C6FF00] hover:bg-[#b5eb00] text-black font-extrabold text-sm py-4 px-6 rounded-2xl shadow-md shadow-[#C6FF00]/30 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+              className="w-full bg-[#5E9E48] hover:bg-[#4B8738] text-black font-extrabold text-sm py-4 px-6 rounded-2xl shadow-md shadow-[#5E9E48]/30 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
             >
               {saving ? (
                 <>
@@ -881,7 +881,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
                       setTempValue(cat);
                     }}
                     className={`w-full text-left p-3.5 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-between ${
-                      tempValue === cat ? 'bg-[#C6FF00] text-black shadow-xs' : 'bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
+                      tempValue === cat ? 'bg-[#5E9E48] text-black shadow-xs' : 'bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
                     }`}
                   >
                     <span>{cat}</span>
@@ -964,7 +964,7 @@ export const ShopEdit: React.FC<ShopEditProps> = ({ initialSubView = 'account' }
               <button
                 type="button"
                 onClick={saveFieldModal}
-                className="flex-1 py-3 bg-[#C6FF00] hover:bg-[#b5eb00] text-black font-extrabold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="flex-1 py-3 bg-[#5E9E48] hover:bg-[#4B8738] text-black font-extrabold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Save
               </button>
