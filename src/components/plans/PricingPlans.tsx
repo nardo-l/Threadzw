@@ -224,8 +224,9 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
             <div className="mt-3 divide-y divide-[#EEF0F3]">
               {paymentHistory.map(payment => {
                 const paidDate = formatDate(payment.paid_at || payment.created_at);
-                const planLabel = String(payment.plan || '').toLowerCase().includes('year') ? 'Yearly'
-                  : String(payment.plan || '').toLowerCase().includes('lifetime') ? 'Lifetime' : 'Monthly';
+                const planValue = String(payment.plan || '').toLowerCase();
+                const planLabel = planValue.includes('lifetime') ? 'Lifetime'
+                  : payment.billing_cycle === 'yearly' || planValue.includes('year') ? 'Yearly' : 'Monthly';
                 const paymentStatus = String(payment.status || '').toLowerCase();
                 const pill = paymentStatus === 'paid' || paymentStatus === 'successful' || paymentStatus === 'verified' ? 'Paid'
                   : paymentStatus === 'failed' || paymentStatus === 'rejected' ? 'Failed' : 'Pending';
