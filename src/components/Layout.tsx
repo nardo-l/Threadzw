@@ -31,9 +31,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#0B0B0B] text-white font-sans">
+    <div className="flex min-h-screen bg-[#F4F4F5] text-[#111] font-sans">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[260px] flex-col sticky top-0 h-screen border-r border-white/5 bg-[#0B0B0B] p-6">
+      <aside className="hidden lg:flex w-[260px] flex-col sticky top-0 h-screen border-r border-[#E5E5E5] bg-white p-6">
         <div 
           onClick={() => navigate('/')}
           className="mb-12 cursor-pointer flex items-center gap-2 group"
@@ -62,16 +62,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           {profile?.has_shop && (
             <button 
               onClick={() => window.open(`/shop/@${profile.handle}`, '_blank')}
-              className="w-full h-12 bg-[#151515] border border-white/5 rounded-xl flex items-center justify-between px-4 text-[12px] font-black uppercase tracking-widest hover:bg-white/5 transition-all group"
+              className="w-full h-12 bg-[#F4F4F5] border border-[#E5E5E5] rounded-full flex items-center justify-between px-4 text-[12px] font-black uppercase tracking-widest hover:bg-white/5 transition-all group"
             >
               <span>Public Store</span>
-              <ArrowUpRight size={14} className="text-[#D7FF00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight size={14} className="text-[#5E9E48] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
           )}
           
           <button 
             onClick={() => navigate('/add-product')}
-            className="w-full h-14 bg-[#D7FF00] text-black rounded-xl flex items-center justify-center gap-2 font-black uppercase tracking-widest text-[13px] italic shadow-xl shadow-[#D7FF00]/10 hover:shadow-[#D7FF00]/20 transition-all active:scale-95"
+            className="w-full h-[52px] bg-[#111] text-white rounded-full flex items-center justify-center gap-2 font-semibold text-[13px] transition-all active:scale-[0.98]"
           >
             <Plus size={18} strokeWidth={3} /> Add Product
           </button>
@@ -81,7 +81,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between px-6 h-20 sticky top-0 z-[60] bg-[#0B0B0B]/80 backdrop-blur-xl border-b border-white/5">
+        <header className="lg:hidden flex items-center justify-between px-6 h-20 sticky top-0 z-[60] bg-white border-b border-[#E5E5E5]">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
             <img 
               src="https://4htrv9mv32e5k648.public.blob.vercel-storage.com/file_000000009c74724684851106c3e2946c.png" 
@@ -92,7 +92,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
           
           <div className="flex items-center gap-4">
-            <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-zinc-400">
+            <button onClick={() => setIsMobileMenuOpen(true)} className="p-2 text-[#6B6B6B]">
               <Menu size={24} />
             </button>
           </div>
@@ -114,17 +114,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/40"
             />
             <motion.div 
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="relative w-[80%] max-w-[300px] h-full bg-[#0B0B0B] border-l border-white/5 p-8 flex flex-col"
+              className="relative w-[80%] max-w-[300px] h-full bg-white border-l border-[#E5E5E5] p-8 flex flex-col"
             >
               <div className="flex justify-between items-center mb-12">
-                <h2 className="text-xl font-black uppercase italic tracking-tighter">Menu</h2>
+                <h2 className="text-xl font-bold tracking-tight">Menu</h2>
                 <button onClick={() => setIsMobileMenuOpen(false)}>
                   <X size={24} />
                 </button>
@@ -138,7 +138,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       navigate(item.to);
                       setIsMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-4 p-4 rounded-2xl text-[14px] font-black uppercase tracking-widest italic ${location.pathname === item.to ? 'bg-[#D7FF00] text-black' : 'text-zinc-500 hover:bg-white/5'}`}
+                    className={`w-full flex items-center gap-4 p-4 rounded-2xl text-[14px] font-black uppercase tracking-widest italic ${location.pathname === item.to ? 'bg-[#111] text-white' : 'text-[#6B6B6B] hover:bg-[#F4F4F5]'}`}
                   >
                     {item.icon} {item.label}
                   </button>
@@ -148,7 +148,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div className="mt-auto space-y-4">
                 <button 
                   onClick={() => signOut()}
-                  className="w-full h-14 border border-white/5 rounded-2xl text-zinc-500 font-black uppercase tracking-widest text-[11px] italic"
+                  className="w-full h-14 border border-[#E5E5E5] rounded-full text-[#6B6B6B] font-semibold text-[11px]"
                 >
                   Sign Out
                 </button>
@@ -164,7 +164,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 const SidebarNavItem = ({ to, icon, label, isActive }: any) => (
   <NavLink
     to={to}
-    className={`flex items-center gap-4 px-4 py-3.5 rounded-xl text-[14px] font-black uppercase tracking-widest italic transition-all ${isActive ? 'bg-[#D7FF00] text-black shadow-lg shadow-[#D7FF00]/10' : 'text-zinc-500 hover:bg-white/5 hover:text-white'}`}
+    className={`flex items-center gap-4 px-4 py-3.5 rounded-full text-[14px] font-semibold transition-all ${isActive ? 'bg-[#111] text-white shadow-lg shadow-[#D7FF00]/10' : 'text-[#6B6B6B] hover:bg-[#F4F4F5] hover:text-white'}`}
   >
     {icon}
     <span>{label}</span>
