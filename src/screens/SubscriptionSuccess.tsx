@@ -21,7 +21,7 @@ export const SubscriptionSuccess: React.FC = () => {
   const { shop, refreshShop } = useShop();
   const [state, setState] = useState<PaymentState>('checking');
   const [activeUntil, setActiveUntil] = useState('');
-  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentReference, setPaymentReference] = useState(() => shop?.payment_reference || new URLSearchParams(window.location.search).get('reference') || '');
   const refreshShopRef = useRef(refreshShop);
   refreshShopRef.current = refreshShop;
   const shopId = shop?.id || new URLSearchParams(window.location.search).get('shopId');
