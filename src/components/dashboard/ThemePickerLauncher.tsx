@@ -155,7 +155,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
 
                 <div className="absolute left-1/2 top-8 -translate-x-1/2">
                   <div className="text-[20px] font-black tracking-[-.06em] text-zinc-950">
-                    THREAD<span className="text-[#C6FF00]">ZW</span>
+                    THREAD<span className="text-[#5E9E48]">ZW</span>
                   </div>
                 </div>
 
@@ -192,7 +192,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                         aria-label={`Select ${theme.name}`}
                         className="relative min-w-[calc(100%-32px)] snap-center overflow-hidden rounded-[25px] text-left"
                         style={{
-                          border: `2px solid ${isSelected ? '#C6FF00' : '#e4e4df'}`,
+                          border: `2px solid ${isSelected ? '#5E9E48' : '#e4e4df'}`,
                           boxShadow: isSelected ? '0 14px 34px rgba(0,0,0,.14)' : '0 8px 24px rgba(0,0,0,.07)',
                           backgroundColor: theme.background,
                         }}
@@ -220,7 +220,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                         )}
 
                         {isSelected && (
-                          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#C6FF00] text-black shadow-lg">
+                          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#5E9E48] text-white shadow-sm">
                             <span className="text-lg font-black">✓</span>
                           </span>
                         )}
@@ -236,7 +236,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                       type="button"
                       onClick={() => scrollToIndex(index)}
                       aria-label={`View ${theme.name}`}
-                      className={`h-1.5 rounded-full transition-all ${selectedId === theme.id ? 'w-6 bg-[#C6FF00]' : 'w-1.5 bg-zinc-300'}`}
+                      className={`h-1.5 rounded-full transition-all ${selectedId === theme.id ? 'w-6 bg-[#5E9E48]' : 'w-1.5 bg-zinc-300'}`}
                     />
                   ))}
                 </div>
@@ -277,7 +277,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                     <p className="text-[10px] font-black uppercase tracking-[.16em] text-zinc-400">All themes</p>
                     <p className="mt-0.5 text-[11px] font-medium text-zinc-500">Tap a preview to select it</p>
                   </div>
-                  <span className="rounded-full bg-[#ecffb0] px-2.5 py-1 text-[9px] font-black text-[#5c7800]">8 STYLES</span>
+                  <span className="rounded-full bg-[#EEF5E9] px-2.5 py-1 text-[9px] font-black text-[#397A31]">8 styles</span>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2.5">
@@ -296,7 +296,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                         <div
                           className="relative aspect-[4/5] overflow-hidden rounded-xl transition-transform group-active:scale-95"
                           style={{
-                            border: `2px solid ${isSelected ? '#C6FF00' : '#e5e5e0'}`,
+                            border: `2px solid ${isSelected ? '#5E9E48' : '#e5e5e0'}`,
                             boxShadow: isSelected ? '0 5px 16px rgba(198,255,0,.24)' : 'none',
                             backgroundColor: theme.background,
                           }}
@@ -318,7 +318,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                           )}
 
                           {isSelected && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#C6FF00] text-[11px] font-black text-black">
+                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#5E9E48] text-[11px] font-black text-black">
                               ✓
                             </span>
                           )}
@@ -336,7 +336,7 @@ export const ThemePickerLauncher: React.FC<Props> = ({ shop }) => {
                 type="button"
                 onClick={saveTheme}
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#C6FF00] py-3.5 text-sm font-black text-black shadow-[0_8px_24px_rgba(198,255,0,.25)] transition hover:bg-[#b8f000] active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111] py-3.5 text-sm font-semibold text-white shadow-none transition hover:bg-[#222] active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-60"
                 aria-label={saving ? 'Saving theme' : 'Save theme'}
               >
                 <WandSparkles size={17} strokeWidth={2.7} />
