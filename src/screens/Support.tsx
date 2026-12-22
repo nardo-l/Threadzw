@@ -57,7 +57,7 @@ export const Support: React.FC = () => {
           <ArrowLeft size={18} />
         </button>
         <div>
-          <span className="text-[10px] font-mono tracking-widest text-[#bef715] uppercase font-black font-mono">Merchant Resource</span>
+          <span className="text-[10px] font-sans tracking-widest text-[#5E9E48] uppercase font-black font-sans">Merchant Resource</span>
           <h1 className="text-xl font-black italic tracking-tighter uppercase">Help & Support</h1>
         </div>
       </div>
@@ -66,8 +66,8 @@ export const Support: React.FC = () => {
 
         {/* WHATSAPP SUPPORT GATEWAY */}
         <div className="bg-gradient-to-br from-zinc-900 to-[#111115] border border-white/[0.05] rounded-2xl p-5 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-28 h-28 bg-[#bef715]/5 rounded-bl-full filter blur-xl opacity-40" />
-          <div className="w-10 h-10 rounded-xl bg-[#bef715]/10 text-[#bef715] flex items-center justify-center mb-3.5">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-[#5E9E48]/5 rounded-bl-full filter blur-xl opacity-40" />
+          <div className="w-10 h-10 rounded-xl bg-[#5E9E48]/10 text-[#5E9E48] flex items-center justify-center mb-3.5">
             <MessageCircle size={20} />
           </div>
           <h3 className="font-extrabold text-base text-white">Direct WhatsApp Assistance</h3>
@@ -78,7 +78,7 @@ export const Support: React.FC = () => {
             href="https://wa.me/263776223144?text=Hi%20ThreadZW%20Support!%20I%20am%20a%20merchant%20and%20I%20need%20help%20with%20my%20store%20dashboard..."
             target="_blank"
             rel="noreferrer"
-            className="mt-4 w-full h-11 bg-[#bef715] hover:bg-[#a9db10] text-black rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+            className="mt-4 w-full h-11 bg-[#5E9E48] hover:bg-[#4B8738] text-black rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
           >
             <MessageCircle size={15} />
             <span>Chat support (Zimbabwe)</span>
@@ -135,7 +135,7 @@ export const Support: React.FC = () => {
                 onClick={() => setType('bug')}
                 className={`py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${
                   type === 'bug' 
-                    ? 'bg-[#bef715] text-black font-extrabold' 
+                    ? 'bg-[#5E9E48] text-black font-extrabold' 
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -146,7 +146,7 @@ export const Support: React.FC = () => {
                 onClick={() => setType('feature')}
                 className={`py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${
                   type === 'feature' 
-                    ? 'bg-[#bef715] text-black font-extrabold' 
+                    ? 'bg-[#5E9E48] text-black font-extrabold' 
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -155,14 +155,14 @@ export const Support: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 font-extrabold block">
+              <label className="text-[10px] uppercase font-sans tracking-wider text-zinc-500 font-extrabold block">
                 {type === 'bug' ? 'Describe the issue' : 'Describe your suggestion'}
               </label>
               <textarea
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
                 rows={4}
-                className="w-full bg-black/25 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#bef715] placeholder-zinc-700"
+                className="w-full bg-black/25 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#5E9E48] placeholder-zinc-700"
                 placeholder={type === 'bug' ? 'e.g., The analytics page shows $0.00 even though I recorded sales...' : 'e.g., I would love to be able to sort categories by rank drag-and-drop...'}
               />
             </div>
@@ -186,8 +186,8 @@ export const Support: React.FC = () => {
         </div>
 
         <div className="text-center pt-8">
-          <p className="text-[10.5px] font-mono font-bold text-zinc-500 tracking-wider">ThreadZW Terminal Assistance Node</p>
-          <p className="text-[9px] text-[#A1A1AA]/20 font-mono mt-1 uppercase">Harare Digital Operations Desk • Zim-2026</p>
+          <p className="text-[10.5px] font-sans font-bold text-zinc-500 tracking-wider">ThreadZW Terminal Assistance Node</p>
+          <p className="text-[9px] text-[#A1A1AA]/20 font-sans mt-1 uppercase">Harare Digital Operations Desk • Zim-2026</p>
         </div>
 
       </div>
