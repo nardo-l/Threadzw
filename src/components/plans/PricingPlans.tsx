@@ -57,17 +57,12 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
 
   const freePlan = PLANS_CONFIG.clothing.free;
   const proPlan = PLANS_CONFIG.clothing.premium;
-  const periodEnd = status?.currentPeriodEnd || shop?.subscription_ends_at || null;
-  const lifetime = shop?.founding_member === true || status?.lifetime === true || isLifetimeEnd(periodEnd);
+  const periodEnd = shop?.active_until || null;
+  const proActive = isPro(shop);
+  const lifetime = proActive && isLifetimeEnd(periodEnd);
   const endMs = periodEnd ? new Date(periodEnd).getTime() : 0;
   const daysRemaining = endMs ? Math.ceil((endMs - Date.now()) / (24 * 60 * 60 * 1000)) : 0;
-  const wasPro = ['premium', 'pro'].includes(String(shop?.plan || '').toLowerCase())
-    || status?.plan === 'premium';
-  const proActive = !lifetime && status?.status !== 'expired'
-    && (isPro(shop) || status?.status === 'active')
-    && (!endMs || endMs > Date.now());
-  const endingSoon = proActive && daysRemaining > 0 && daysRemaining <= 7;
-  const expired = !lifetime && wasPro && !proActive;
+  const endingSoon = proActive && !lifetime && daysRemaining > 0 && daysRemaining <= 7;
   const activeUntil = formatDate(periodEnd);
   const productLimit = freePlan.maxActiveListings ?? 0;
   const productsUsed = Math.min(Number(shop?.product_count || 0), productLimit);
@@ -111,14 +106,10 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
   const paymentHistory = status?.paymentHistory || [];
   const statusContent = useMemo(() => {
     if (lifetime) return { pill: 'Lifetime', tone: 'green', heading: 'Founding member', body: 'Pro is yours for life.' };
-    if (endingSoon) return { pill: 'Ends soon', tone: 'amber', heading: `Pro ends in ${daysRemaining} days`, body: 'Add time to keep all your products visible.' };
-    if (expired) {
-      const hidden = Math.max(0, Number(shop?.product_count || 0) - productLimit);
-      return { pill: 'Expired', tone: 'red', heading: 'Your Pro plan ended', body: `${hidden} products are hidden from your store. Renew to show them again. Nothing is deleted.` };
-    }
+    if (endingSoon) return { pill: 'Ends soon', tone: 'amber', heading: `Pro ends in ${daysRemaining} days`, body: 'Your store will stay online on Free, with 3 products and 2 photos per product.' };
     if (proActive) return { pill: 'Active', tone: 'green', heading: 'ThreadZW Pro is active', body: activeUntil ? `Active until ${activeUntil}.` : 'Your Pro plan is active.' };
-    return { pill: 'Free', tone: 'grey', heading: "You're on the Free plan", body: `${productsUsed} of ${productLimit} products used. Upgrade for unlimited products and more photos.` };
-  }, [lifetime, endingSoon, daysRemaining, expired, shop?.product_count, productLimit, proActive, activeUntil, productsUsed]);
+    return { pill: 'Free', tone: 'grey', heading: "You're on the Free plan", body: `${productsUsed} of ${productLimit} products used. Free includes 2 photos per product.` };
+  }, [lifetime, endingSoon, daysRemaining, productLimit, proActive, activeUntil, productsUsed]);
 
   const toneClasses: Record<string, string> = {
     green: 'bg-[#EAF5E7] text-[#397A31]',
@@ -148,7 +139,7 @@ export const PricingPlans: React.FC<PricingPlansProps> = ({ onBack, inSheet = fa
           </div>
           <h2 className="mt-4 text-[28px] font-bold leading-tight tracking-[-.04em] text-[#111]">{statusContent.heading}</h2>
           <p className="mt-2 text-[13px] leading-5 text-[#6B7280]">{statusContent.body}</p>
-          {!lifetime && !proActive && !expired && (
+          {!lifetime && !proActive && (
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#E8EDE6]">
               <div className="h-full rounded-full bg-[#5E9E48]" style={{ width: `${productLimit > 0 ? Math.min(100, (productsUsed / productLimit) * 100) : 0}%` }} />
             </div>
