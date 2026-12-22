@@ -123,7 +123,7 @@ export const StoreActivityCard: React.FC<Props> = ({ days, loading, onShare }) =
               <span className={`mt-1 block whitespace-nowrap text-[9px] font-medium ${changeClassName}`}>
                 {value > 0 && prior === 0 ? 'New' : change === 0 ? 'Same as before' : `${change > 0 ? '+' : ''}${change} vs ${rangeLabel}`}
               </span>
-            </button>;
+            </button>
         })}
       </div>
 
