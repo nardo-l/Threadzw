@@ -86,7 +86,7 @@ export const Inventory: React.FC = () => {
     if (reset) { setLoading(true); pageRef.current = 0; setHasMore(true); }
     else setLoadingMore(true);
     try {
-      let query = supabase.from('products').select('*', { count: 'exact' }).eq('shop_id', shop.id).order('created_at', { ascending: false });
+      let query = supabase.from('products').select('*', { count: 'exact' }).eq('shop_id', shop.id).order('is_featured', { ascending: false }).order('created_at', { ascending: false });
       if (search.trim()) query = query.ilike('name', `%${search.trim()}%`);
       const start = reset ? 0 : pageRef.current * PAGE_SIZE;
       const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
@@ -140,6 +140,7 @@ export const Inventory: React.FC = () => {
       if (tab === 'sold_out') return sold;
       return true;
     });
+    if (sort === 'newest') result = [...result].sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     if (sort === 'price_desc') result = [...result].sort((a,b) => Number(b.price)-Number(a.price));
     if (sort === 'price_asc') result = [...result].sort((a,b) => Number(a.price)-Number(b.price));
     if (sort === 'name') result = [...result].sort((a,b) => a.name.localeCompare(b.name));
