@@ -229,7 +229,7 @@ export const Inventory: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
+    <div className="seller-products-page min-h-screen bg-[#F4F4F5] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
       {shop?.page_type === 'vehicles' ? <VehicleInventoryView shop={shop} /> : <main className="mx-auto max-w-5xl space-y-5 px-4 pb-8 pt-6">
         <header>
           <div className="flex items-center justify-between"><h1 className="text-[28px] font-bold tracking-[-.04em] text-[#111]">Products</h1><button type="button" onClick={openAdd} className="flex h-11 items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">{!pro && limit !== null && activeCount >= limit ? <Lock size={14} /> : <Plus size={15} />}Add product</button></div>
