@@ -1,650 +1,265 @@
-// src/screens/Inventory.tsx
-
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Plus, Search, Edit3, Copy, Trash2, CheckCircle2, 
-  X, Filter, Home, Package, BarChart3, Settings, Eye, 
-  ChevronRight, Sparkles, LogOut, Check, MoreHorizontal,
-  ChevronDown, ArrowUpRight, AlertCircle, ShoppingBag, Loader2,
-  Bell
-} from 'lucide-react';
+import { ArrowDownUp, Check, Copy, Edit2, Lock, MoreHorizontal, Package, Plus, Search, Share2, ShoppingBag, Trash2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { toast } from 'sonner';
 import { BottomNavBar } from '../components/dashboard/BottomNavBar';
-import { seedShopProductsIfEmpty } from '../utils/seedData';
-import { NotificationBell } from '../components/NotificationBell';
-import { VehicleInventoryView } from '../components/vehicles/VehicleInventoryView';
-import { canAddProduct, getEntitlements, isPro } from '../config/plans';
 import { UpgradePromptModal } from '../components/plans/UpgradePromptModal';
-import { resolveSellerCategory } from '../config/sellerCategories';
+import { getProductImages } from '../lib/productImages';
+import { canAddProduct, getProductLimit, isPro } from '../lib/plans';
+import { useShop } from '../hooks/useShop';
+import { SellerSwitch } from '../components/SellerSwitch';
 
-interface Product {
-  id: string;
-  shop_id: string;
-  name: string;
-  price: number;
-  description?: string;
-  images: string[];
-  sizes: { size: string; quantity: number }[];
-  category: string;
-  total_stock: number;
-  is_published: boolean;
-  is_featured?: boolean;
-  status?: 'active' | 'paused' | 'sold_out';
-  collection?: string;
-  created_at: string;
+type Product = {
+  id: string; shop_id: string; name: string; price: number; description?: string | null; category?: string | null;
+  images?: unknown; image_url?: string | null; sizes?: any[]; total_stock?: number | null; stock?: number | null;
+  is_available?: boolean | null; is_published?: boolean | null; status?: string | null; featured?: boolean | null;
+  is_featured?: boolean | null; created_at?: string;
+};
+type Tab = 'all' | 'active' | 'draft' | 'sold_out';
+type SortMode = 'newest' | 'price_desc' | 'price_asc' | 'name';
+const PAGE_SIZE = 20;
+
+interface ProductCardProps {
+  product: Product;
+  hiddenByPlan: boolean;
+  onEdit: (id: string) => void;
+  onMenu: (product: Product) => void;
+  onAvailability: (product: Product, next: boolean) => void;
 }
+const ProductCard = memo(({ product, hiddenByPlan, onEdit, onMenu, onAvailability }: ProductCardProps) => {
+  const images = getProductImages(product);
+  const soldOut = product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0;
+  const draft = product.is_published === false || product.status === 'paused' || product.status === 'draft';
+  const label = hiddenByPlan ? 'Hidden by plan' : soldOut ? 'Sold out' : draft ? 'Draft' : 'Active';
+  const tone = hiddenByPlan ? 'bg-[#FFF3D7] text-[#946B17]' : soldOut ? 'bg-[#FDECEC] text-[#B34A4A]' : draft ? 'bg-[#F1F2F4] text-[#626B78]' : 'bg-[#EAF5E7] text-[#397A31]';
+  const stock = Number(product.total_stock ?? product.stock ?? 0);
+  return (
+    <article className="overflow-hidden rounded-[22px] border border-[#EAEAEA] bg-white p-2.5 shadow-[0_5px_20px_rgba(17,17,17,.04)]">
+      <button type="button" onClick={() => onEdit(product.id)} className="block w-full text-left">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[15px] bg-[#F1F2F3]">
+          {images[0] ? <img src={images[0]} alt={product.name} loading="lazy" width="320" height="400" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-[#A3A3A3]"><Package size={30} /></div>}
+          <span className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-semibold ${tone}`}>{label}</span>
+        </div>
+        <div className="px-1 pt-3">
+          <h3 className="line-clamp-2 min-h-[38px] text-[14px] font-semibold leading-[1.35] text-[#111]">{product.name}</h3>
+          <div className="mt-2 flex items-baseline justify-between gap-2"><span className="text-[16px] font-semibold text-[#111]">${Number(product.price || 0).toFixed(2)}</span><span className="text-[10px] text-[#6B6B6B]">{stock} in stock</span></div>
+        </div>
+      </button>
+      <div className="mt-3 flex items-center justify-between border-t border-[#F0F0F0] pt-2">
+        <div className="flex min-w-0 items-center gap-1.5"><span className="text-[10px] text-[#6B6B6B]">In stock</span><SellerSwitch checked={product.is_available !== false} onChange={next => onAvailability(product, next)} label={`In stock for ${product.name}`} /></div>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => onEdit(product.id)} aria-label="Edit product" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5] text-[#111]"><Edit2 size={15} /></button>
+          <button type="button" onClick={() => onMenu(product)} aria-label="More product actions" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5] text-[#111]"><MoreHorizontal size={17} /></button>
+        </div>
+      </div>
+    </article>
+  );
+});
+ProductCard.displayName = 'ProductCard';
 
 export const Inventory: React.FC = () => {
   const navigate = useNavigate();
+  const { shop } = useShop();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'draft' | 'sold_out'>('all');
-  
-  // States for interactive modals
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [shop, setShop] = useState<any>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('all');
+  const [sort, setSort] = useState<SortMode>('newest');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [menuProduct, setMenuProduct] = useState<Product | null>(null);
+  const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [activeCount, setActiveCount] = useState(0);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const pendingDeletes = useRef<Map<string, number>>(new Map());
+  const pageRef = useRef(0);
+  const limit = getProductLimit(shop);
+  const pro = isPro(shop);
 
-  const fetchProducts = async () => {
-    setLoading(true);
+  const loadPage = useCallback(async (reset = false) => {
+    if (!shop?.id || (!reset && (loadingMore || !hasMore))) return;
+    if (reset) { setLoading(true); pageRef.current = 0; setHasMore(true); }
+    else setLoadingMore(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-
-      let shopData = null;
-      try {
-        const { data } = await supabase
-          .from('shops')
-          .select('*')
-          .eq('owner_id', session.user.id).order('created_at', { ascending: false }).limit(1)
-          .maybeSingle();
-        if (data) shopData = data;
-      } catch (err) {
-        console.warn("DB shops query failed in Inventory:", err);
+      let query = supabase.from('products').select('*', { count: reset ? 'exact' : undefined }).eq('shop_id', shop.id).order('created_at', { ascending: false });
+      if (search.trim()) query = query.ilike('name', `%${search.trim()}%`);
+      const start = reset ? 0 : pageRef.current * PAGE_SIZE;
+      const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
+      if (error) throw error;
+      const rows = (data || []) as Product[];
+      setProducts(previous => reset ? rows : [...previous, ...rows]);
+      if (reset && typeof count === 'number') {
+        setTotalCount(count);
+        setActiveCount(rows.filter(item => item.is_published !== false && item.status !== 'paused').length);
       }
+      pageRef.current = reset ? 1 : pageRef.current + 1;
+      setHasMore(rows.length === PAGE_SIZE);
+    } catch (error) {
+      console.error('[PRODUCTS] Load failed:', error);
+      toast.error('Could not load your products. Please try again.');
+    } finally { setLoading(false); setLoadingMore(false); }
+  }, [shop?.id, search, loadingMore, hasMore]);
 
-      if (!shopData) {
-        const cached = localStorage.getItem(`shop_${session.user.id}`);
-        if (cached) {
-          try {
-            shopData = JSON.parse(cached);
-          } catch (_) {}
-        }
-        if (!shopData) {
-          shopData = { id: session.user.id, name: 'My Shop', slug: 'demo', handle: 'demo' };
-        }
-      }
-
-      setShop(shopData);
-
-      if (shopData) {
-        // Enforce automatic seed of high quality items (Shadow Hoodie, Capri, etc.)
-        const prodData = await seedShopProductsIfEmpty(supabase, shopData.id, session.user.id);
-        setProducts(prodData || []);
-      }
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Catalog fetch sync error.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => { if (shop?.id) void loadPage(true); }, [shop?.id, search]);
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    const node = sentinel.current;
+    if (!node || !hasMore || loading || loadingMore) return;
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) void loadPage(false); }, { rootMargin: '500px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loadPage, hasMore, loading, loadingMore]);
 
-  // Quick action: Duplicate Product
-  const handleDuplicate = async (product: Product) => {
-    const toastId = toast.loading('Duplicating product assets...');
+  const visibleProducts = useMemo(() => {
+    let result = products.filter(product => {
+      const sold = product.status === 'sold_out' || Number(product.total_stock ?? product.stock ?? 0) === 0;
+      const draft = product.is_published === false || product.status === 'paused' || product.status === 'draft';
+      if (tab === 'active') return !sold && !draft;
+      if (tab === 'draft') return draft;
+      if (tab === 'sold_out') return sold;
+      return true;
+    });
+    if (sort === 'price_desc') result = [...result].sort((a,b) => Number(b.price)-Number(a.price));
+    if (sort === 'price_asc') result = [...result].sort((a,b) => Number(a.price)-Number(b.price));
+    if (sort === 'name') result = [...result].sort((a,b) => a.name.localeCompare(b.name));
+    return result;
+  }, [products, tab, sort]);
+
+  const openAdd = async () => {
+    if (!pro && limit !== null && activeCount >= limit) { setShowUpgrade(true); return; }
+    navigate('/add-product');
+  };
+
+  const updateProduct = async (product: Product, patch: Partial<Product>, undoLabel: string) => {
+    const previous = product;
+    setProducts(current => current.map(item => item.id === product.id ? { ...item, ...patch } : item));
     try {
-      const clonedName = `${product.name} (Clone)`;
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        throw new Error('You must be logged in to duplicate listings.');
-      }
-      if (!shop || product.shop_id !== shop.id) {
-        throw new Error('You do not own this product.');
-      }
-
-      // Check product limit on plan
-      const activeCount = products.filter(p => p.is_published !== false).length;
-      const check = canAddProduct(shop, activeCount);
-      if (!check.allowed) {
-        toast.dismiss(toastId);
-        setShowUpgradeModal(true);
-        return;
-      }
-
-      const ownerId = session.user.id;
-      
-      const { data, error } = await supabase
-        .from('products')
-        .insert({
-          shop_id: shop.id,
-          name: clonedName,
-          price: product.price,
-          description: product.description || null,
-          category: product.category,
-          images: product.images,
-          sizes: product.sizes,
-          total_stock: product.total_stock,
-          is_published: product.is_published,
-          is_featured: product.is_featured || false,
-          status: product.status || 'active',
-          collection: product.collection || null
-        })
-        .select()
-        .single();
-
+      const { error } = await supabase.from('products').update(patch).eq('id', product.id).eq('shop_id', shop?.id);
       if (error) throw error;
-
-      setProducts(prev => [data, ...prev]);
-      toast.success('Cloned listing with asset links!', { id: toastId });
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Failed to duplicate listing: ' + err.message, { id: toastId });
+      toast(undoLabel, { action: { label: 'Undo', onClick: async () => {
+        setProducts(current => current.map(item => item.id === previous.id ? previous : item));
+        const { error: undoError } = await supabase.from('products').update(previous).eq('id', previous.id).eq('shop_id', shop?.id);
+        if (undoError) toast.error('Could not undo that change.');
+      } } });
+    } catch (error) {
+      setProducts(current => current.map(item => item.id === previous.id ? previous : item));
+      console.error('[PRODUCTS] Update failed:', error);
+      toast.error('Could not update this product.');
     }
   };
 
-  // Quick action: Toggle Feature
-  const handleToggleFeature = async (product: Product) => {
-    const nextFeatured = !product.is_featured;
+  const duplicateProduct = async (product: Product) => {
+    if (!shop?.id) return;
+    const check = canAddProduct(shop, activeCount);
+    if (!check.allowed) { setMenuProduct(null); setShowUpgrade(true); return; }
+    const images = getProductImages(product);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session || !shop || product.shop_id !== shop.id) {
-        throw new Error('Unauthorized action');
-      }
-      const { error } = await supabase
-        .from('products')
-        .update({ is_featured: nextFeatured })
-        .eq('id', product.id)
-        .eq('shop_id', shop.id);
-
+      const { data, error } = await supabase.from('products').insert({
+        shop_id: shop.id, name: `${product.name} copy`, price: product.price, description: product.description || null,
+        category: product.category || null, sizes: product.sizes || [], colours: (product as any).colours || [],
+        images, image_url: images[0] || null, stock: product.stock ?? product.total_stock ?? 0,
+        total_stock: product.total_stock ?? product.stock ?? 0, is_available: product.is_available ?? true,
+        is_published: product.is_published ?? true, status: product.status || 'active',
+        featured: product.featured ?? product.is_featured ?? false, is_featured: product.is_featured ?? product.featured ?? false
+      }).select('*').single();
       if (error) throw error;
-
-      setProducts(prev => prev.map(p => p.id === product.id ? { ...p, is_featured: nextFeatured } : p));
-      toast.success(nextFeatured ? 'Listing promoted to Best Seller! ⭐' : 'Pushed to standard listing.');
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Workflow error toggling highlight: ' + (err.message || ''));
-    }
+      setProducts(current => [data as Product, ...current]);
+      setTotalCount(value => value + 1);
+      toast.success('Product duplicated.');
+      setMenuProduct(null);
+    } catch (error) { console.error(error); toast.error('Could not duplicate this product.'); }
   };
 
-  // Quick Action: Toggle In Stock vs Sold out
-  const handleToggleAvailability = async (product: Product) => {
-    const currentIsSoldOut = product.total_stock === 0 || product.status === 'sold_out';
-    const nextStatus = currentIsSoldOut ? 'active' : 'sold_out';
-    const nextStock = currentIsSoldOut ? 10 : 0;
-    
-    const updatedSizes = product.sizes.map(sz => ({
-      ...sz,
-      quantity: currentIsSoldOut ? 10 : 0
-    }));
-
+  const productUrl = (product: Product) => `${window.location.origin}/shop/${shop?.slug || shop?.id}/product/${product.id}`;
+  const shareProduct = async (product: Product) => {
+    const url = productUrl(product);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session || !shop || product.shop_id !== shop.id) {
-        throw new Error('Unauthorized action');
+      if (navigator.share) await navigator.share({ title: product.name, url });
+      else { await navigator.clipboard.writeText(url); toast.success('Product link copied.'); }
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') {
+        try { await navigator.clipboard.writeText(url); toast.success('Product link copied.'); }
+        catch { toast.error('Could not share this product.'); }
       }
-      const { error } = await supabase
-        .from('products')
-        .update({
-          total_stock: nextStock,
-          status: nextStatus,
-          sizes: updatedSizes
-        })
-        .eq('id', product.id)
-        .eq('shop_id', shop.id);
-
-      if (error) throw error;
-
-      setProducts(prev => prev.map(p => 
-        p.id === product.id 
-          ? { ...p, total_stock: nextStock, status: nextStatus as any, sizes: updatedSizes } 
-          : p
-      ));
-
-      toast.success(currentIsSoldOut ? 'Restored inventory stock counts' : 'Listing marked as Sold Out');
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Workflow status toggle failed: ' + (err.message || ''));
     }
+    setMenuProduct(null);
   };
 
-  // Quick Action: Deletion
-  const handleDeleteProduct = async (productId: string) => {
-    try {
-      setDeletingId(productId);
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session || !shop) {
-        throw new Error('Unauthorized action');
-      }
-      const { error } = await supabase
-        .from('products')
-        .delete()
-        .eq('id', productId)
-        .eq('shop_id', shop.id);
-
-      if (error) throw error;
-
-      setProducts(prev => prev.filter(p => p.id !== productId));
-      setShowDeleteModal(null);
-      setSelectedProduct(null);
-      toast.success('Listing deleted.');
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Could not delete product: ' + (err.message || ''));
-    } finally {
-      setDeletingId(null);
-    }
+  const scheduleDelete = (product: Product) => {
+    setDeleteProduct(null);
+    setMenuProduct(null);
+    setProducts(current => current.filter(item => item.id !== product.id));
+    setTotalCount(value => Math.max(0, value - 1));
+    const timer = window.setTimeout(async () => {
+      pendingDeletes.current.delete(product.id);
+      const { error } = await supabase.from('products').delete().eq('id', product.id).eq('shop_id', shop?.id);
+      if (error) { setProducts(current => [product, ...current]); setTotalCount(value => value + 1); toast.error('Could not delete this product.'); }
+    }, 5000);
+    pendingDeletes.current.set(product.id, timer);
+    toast('Product deleted.', { action: { label: 'Undo', onClick: () => {
+      const pending = pendingDeletes.current.get(product.id);
+      if (pending) window.clearTimeout(pending);
+      pendingDeletes.current.delete(product.id);
+      setProducts(current => [product, ...current]);
+      setTotalCount(value => value + 1);
+    } } });
   };
 
-  const getProductUrl = (productId: string) => {
-    const slugVal = shop?.slug || shop?.handle || 'him-clothing';
-    const base = import.meta.env.VITE_APP_URL || window.location.origin;
-    return `${base}/shop/${slugVal}/product/${productId}`;
-  };
-
-  // Filtering calculations query
-  const filtered = products.filter(p => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || 
-                        p.category.toLowerCase().includes(search.toLowerCase()) ||
-                        (p.collection && p.collection.toLowerCase().includes(search.toLowerCase()));
-    
-    if (!matchSearch) return false;
-    
-    if (activeTab === 'active') return p.status === 'active' || (p.is_published && p.total_stock > 0);
-    if (activeTab === 'draft') return p.status === 'paused' || !p.is_published;
-    if (activeTab === 'sold_out') return p.total_stock === 0 || p.status === 'sold_out';
-    
-    return true;
-  });
+  const tabs = [
+    { id: 'all' as Tab, label: 'All', count: totalCount },
+    { id: 'active' as Tab, label: 'Active', count: products.filter(p => p.is_published !== false && !['paused','draft','sold_out'].includes(String(p.status)) && Number(p.total_stock ?? p.stock ?? 0) > 0).length },
+    { id: 'draft' as Tab, label: 'Drafts', count: products.filter(p => p.is_published === false || ['paused','draft'].includes(String(p.status))).length },
+    { id: 'sold_out' as Tab, label: 'Sold out', count: products.filter(p => p.status === 'sold_out' || Number(p.total_stock ?? p.stock ?? 0) === 0).length },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-zinc-800 pb-32 relative font-sans selection:bg-[#C6FF00] selection:text-black">
-      
-      {/* Top Navigation */}
-      <header className="border-b border-zinc-100 bg-[#FFFFFF] sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-[64px] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold tracking-tight text-zinc-950">
-              Thread<span className="text-[#C6FF00] text-stroke">ZW</span>
-            </span>
+    <div className="min-h-screen bg-[#F4F4F5] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#111]">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 pb-8 pt-6">
+        <header>
+          <div className="flex items-center justify-between"><h1 className="text-[28px] font-bold tracking-[-.04em] text-[#111]">Products</h1><button type="button" onClick={openAdd} className="flex h-11 items-center gap-2 rounded-full bg-[#111] px-4 text-[12px] font-semibold text-white">{!pro && limit !== null && activeCount >= limit ? <Lock size={14} /> : <Plus size={15} />}Add product</button></div>
+          <div className="mt-3">
+            {pro ? <p className="text-[13px] text-[#6B6B6B]">{totalCount} products</p> : <div><div className="flex items-center justify-between"><p className="text-[13px] text-[#6B6B6B]">{activeCount} of {limit} free products</p><button type="button" onClick={() => setShowUpgrade(true)} className="text-[12px] font-semibold text-[#5E9E48]">Upgrade</button></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E5E5E5]"><div className="h-full rounded-full bg-[#5E9E48]" style={{ width: `${limit ? Math.min(100, activeCount / limit * 100) : 0}%` }} /></div></div>}
           </div>
+        </header>
 
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <div className="h-8 w-8 rounded-full border border-zinc-100 bg-zinc-200" />
-          </div>
-        </div>
-      </header>
-
-      {/* Main Catalog View Column */}
-      <main className="seller-tab-content max-w-6xl mx-auto px-4 md:px-6 py-6 space-y-6 text-left">
-        {shop?.page_type === 'vehicles' ? (
-          <VehicleInventoryView shop={shop} />
-        ) : (
-          <>
-            {/* Title drop banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-black text-zinc-950 tracking-tight leading-none uppercase">Products</h1>
-                <p className="text-xs text-zinc-500 mt-1.5 font-medium">Manage your drop. Free clothing shops can list unlimited products.</p>
-              </div>
-              
-              <div className="flex items-center gap-2.5 self-start sm:self-center">
-                {(() => {
-                  const isClothing = (shop?.page_type || 'clothing').toLowerCase() === 'clothing' || shop?.page_type === 'storefront';
-                  const pro = isPro(shop);
-
-                  if (isClothing && !pro) {
-                    return (
-                      <span className="px-3 py-1.5 bg-zinc-100 border border-zinc-200 rounded-xl text-[11px] font-bold text-zinc-700">
-                        Unlimited products
-                      </span>
-                    );
-                  }
-                  return null;
-                })()}
-
-                <button 
-                  onClick={() => {
-                    const activeCount = products.filter(p => p.is_published !== false).length;
-                    const check = canAddProduct(shop, activeCount);
-                    if (!check.allowed) {
-                      setShowUpgradeModal(true);
-                      return;
-                    }
-                    navigate('/add-product');
-                  }}
-                  className="px-4.5 py-3 rounded-2xl bg-[#C6FF00] hover:bg-opacity-95 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] transition-transform"
-                >
-                  <Plus size={15} strokeWidth={2.5} />
-                  <span>Add Product</span>
-                </button>
-              </div>
-            </div>
-
-        {/* Search Assist and Sort Actions */}
-        <div className="flex gap-2.5 items-center">
-          <div className="relative flex-grow">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400">
-              <Search size={16} />
-            </div>
-            <input 
-              placeholder="Search products..."
-              className="w-full h-11 bg-white border border-zinc-200/80 rounded-2xl pl-10 pr-4 text-xs focus:outline-none focus:border-[#C6FF00] text-zinc-900 font-medium placeholder:text-zinc-400"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
-          
-          <button className="h-11 px-3.5 bg-white border border-zinc-200/80 rounded-2xl text-[11px] font-bold text-zinc-600 flex items-center gap-1.5 hover:bg-zinc-50 cursor-pointer">
-            <Filter size={13} />
-            <span>Sort</span>
-          </button>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858585]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search products" className="seller-field h-11 w-full rounded-[14px] border border-[#E5E5E5] bg-white pl-10 pr-3 text-[13px] text-[#111] outline-none placeholder:text-[#A3A3A3]" /></div>
+          <div className="relative"><button type="button" onClick={() => setSortOpen(value => !value)} aria-label="Sort products" className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-[#E5E5E5] bg-white"><ArrowDownUp size={17} /></button>{sortOpen && <div className="absolute right-0 top-12 z-30 w-48 rounded-[16px] border border-[#E5E5E5] bg-white p-1.5 shadow-lg">{([{value:'newest',label:'Newest'},{value:'price_desc',label:'Price high to low'},{value:'price_asc',label:'Price low to high'},{value:'name',label:'Name'}] as const).map(option => <button key={option.value} type="button" onClick={() => {setSort(option.value);setSortOpen(false);}} className={`block w-full rounded-xl px-3 py-2.5 text-left text-[12px] ${sort===option.value?'bg-[#F4F4F5] font-semibold':'text-[#555]'}`}>{option.label}</button>)}</div>}</div>
         </div>
 
-        {/* Tab filters with real dynamic counts */}
-        <div className="flex border-b border-zinc-200 overflow-x-auto no-scrollbar scroll-smooth gap-3 shrink-0">
-          {[
-            { id: 'all', label: 'All Products', count: products.length },
-            { id: 'active', label: 'Active', count: products.filter(p => p.status === 'active' || (p.is_published && p.total_stock > 0)).length },
-            { id: 'draft', label: 'Draft', count: products.filter(p => p.status === 'paused' || !p.is_published).length },
-            { id: 'sold_out', label: 'Out of Stock', count: products.filter(p => p.total_stock === 0 || p.status === 'sold_out').length }
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={`inv-tab-v2-${tab.id}`}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`py-3.5 px-1 text-xs font-semibold whitespace-nowrap border-b-2 transition-all relative cursor-pointer ${
-                  active ? 'text-zinc-950 font-bold border-zinc-950' : 'text-zinc-400 border-transparent hover:text-zinc-700'
-                }`}
-              >
-                {tab.label} <span className="ml-1 text-[10px] bg-zinc-100 text-zinc-500 rounded-full px-2 py-0.5 font-bold">{tab.count}</span>
-              </button>
-            )
-          })}
+        <div className="flex w-full gap-1 overflow-x-auto rounded-full bg-[#E9E9EB] p-1">
+          {tabs.map(item => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-2.5 text-[11px] font-semibold ${tab===item.id?'bg-[#111] text-white':'text-[#6B6B6B]'}`}>{item.label}<span className={tab===item.id?'text-white/75':'text-[#929292]'}>{item.count}</span></button>)}
         </div>
 
-        {/* Grid layout */}
-        {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3 bg-white border border-zinc-100 rounded-3xl">
-            <Loader2 className="animate-spin text-[#C6FF00]" size={36} />
-            <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Syncing ledger list...</span>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-20 px-6 text-center border border-dashed border-zinc-200 rounded-3xl bg-white space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#C6FF00]/20 text-zinc-900 flex items-center justify-center">
-              <ShoppingBag size={28} />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-zinc-900">{search || activeTab !== 'all' ? 'No products match this view' : 'Your catalog is ready for its first drop'}</h3>
-              <p className="text-zinc-500 text-xs mt-1 max-w-[280px] mx-auto leading-relaxed">{search || activeTab !== 'all' ? 'Try another search or filter.' : 'Add a photo, price, size and stock so customers can start browsing.'}</p>
-            </div>
-            <button 
-              onClick={() => navigate('/add-product')}
-              className="px-4 py-2.5 bg-zinc-950 text-white font-bold text-xs rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              {search || activeTab !== 'all' ? 'Clear filters' : 'Add your first product'}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filtered.map((p, idx) => {
-              const isSoldOut = p.total_stock === 0 || p.status === 'sold_out';
-              const isDraft = p.status === 'paused' || !p.is_published;
-              
-              return (
-                <div 
-                  key={`${p.id}-${idx}`}
-                  className="bg-white border border-zinc-150/80 rounded-2xl overflow-hidden p-2.5 flex flex-col justify-between group shadow-xs relative hover:border-[#C6FF00] transition-colors"
-                >
-                  {/* Photo frame element */}
-                  <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-350">
-                    {p.images?.[0] ? (
-                      <img 
-                        src={p.images[0]} 
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" 
-                        alt={p.name}
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <Package size={30} />
-                    )}
-
-                    {/* Left corner badges */}
-                    <div className="absolute top-2.5 left-2.5 z-10">
-                      {isSoldOut ? (
-                        <span className="text-[8px] font-bold bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 rounded-full uppercase">
-                          Out of Stock
-                        </span>
-                      ) : isDraft ? (
-                        <span className="text-[8px] font-bold bg-zinc-100 text-zinc-500 border border-zinc-200 px-2 py-0.5 rounded-full uppercase">
-                          Draft
-                        </span>
-                      ) : (
-                        <span className="text-[8px] font-bold bg-[#C6FF00]/20 text-zinc-900 border border-[#C6FF00]/30 px-2 py-0.5 rounded-full uppercase">
-                          Active
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Featured Star symbol */}
-                    {p.is_featured && (
-                      <div className="absolute top-2.5 right-2.5 bg-yellow-450 border border-yellow-200 text-white rounded-full p-1.5 shadow-sm">
-                        <Sparkles size={10} className="fill-white" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Body elements */}
-                  <div className="pt-3 px-1">
-                    <h4 className="text-xs font-bold text-zinc-900 truncate tracking-tight">{p.name}</h4>
-                    
-                    <div className="flex items-center justify-between mt-2 first-letter:align-middle">
-                      <span className="text-zinc-950 text-sm font-bold">${p.price}</span>
-                      <span className="text-[10px] text-zinc-400 font-bold">{p.total_stock} in stock</span>
-                    </div>
-                  </div>
-
-                  {/* Actions Bar */}
-                  <div className="mt-3.5 pt-2.5 border-t border-zinc-50 flex items-center gap-1.5 justify-between">
-                    <button
-                      onClick={() => navigate(`/edit-product/${p.id}`)}
-                      title="Edit specifications"
-                      className="flex-1 py-2 bg-zinc-50 hover:bg-zinc-100 border border-zinc-100 text-zinc-650 rounded-xl flex items-center justify-center cursor-pointer transition-colors"
-                    >
-                      <Edit3 size={12} />
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        handleDuplicate(p);
-                      }}
-                      title="Duplicate Listing"
-                      className="px-3 py-2 bg-zinc-50 hover:bg-zinc-100 border border-zinc-100 text-zinc-650 rounded-xl flex items-center justify-center cursor-pointer transition-colors"
-                    >
-                      <Copy size={12} />
-                    </button>
-
-                    <button
-                      onClick={() => setSelectedProduct(p)}
-                      title="More Options"
-                      className="px-3 py-2 bg-zinc-50 hover:bg-zinc-100 border border-zinc-100 text-zinc-650 rounded-xl flex items-center justify-center cursor-pointer transition-colors"
-                    >
-                      <MoreHorizontal size={12} />
-                    </button>
-                  </div>
-
-                </div>
-              );
-            })}
-          </div>
-        )}
-        </>
-      )}
+        {loading ? <div className="grid grid-cols-2 gap-3">{Array.from({length:6}).map((_,index)=><div key={index} className="animate-pulse rounded-[22px] bg-white p-2.5"><div className="aspect-[4/5] rounded-[15px] bg-[#E8E8E8]" /><div className="mt-3 h-3 w-3/4 rounded bg-[#E8E8E8]" /><div className="mt-2 h-3 w-1/2 rounded bg-[#E8E8E8]" /></div>)}</div>
+        : visibleProducts.length === 0 ? <div className="rounded-[22px] bg-white px-6 py-14 text-center shadow-[0_5px_20px_rgba(17,17,17,.035)]"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF5EA] text-[#5E9E48]"><ShoppingBag size={25} /></span><h2 className="mt-4 text-[17px] font-semibold">No products yet</h2><p className="mt-1 text-[13px] text-[#6B6B6B]">Adding one takes about 30 seconds</p><button type="button" onClick={openAdd} className="mt-5 h-12 rounded-full bg-[#111] px-6 text-[13px] font-semibold text-white">Add your first product</button></div>
+        : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visibleProducts.map(product => {
+          const hiddenByPlan = String(product.status || '').toLowerCase() === 'hidden_by_plan';
+          return <ProductCard key={product.id} product={product} hiddenByPlan={hiddenByPlan} onEdit={id => navigate(`/edit-product/${id}`)} onMenu={setMenuProduct} onAvailability={(item,next) => void updateProduct(item,{is_available:next},next?'Product marked in stock.':'Product marked out of stock.')} />;
+        })}</div>}
+        <div ref={sentinel} className="h-4" />
+        {loadingMore && <div className="py-3 text-center text-[12px] text-[#6B6B6B]">Loading more products…</div>}
       </main>
 
-      {/* Slide-Up Overlay Action sheet panel */}
-      <AnimatePresence>
-        {selectedProduct && (
-          <div className="fixed inset-0 z-[200] flex items-end justify-center px-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedProduct(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-xs"
-            />
+      {menuProduct && <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40 p-3 sm:items-center"><div className="w-full max-w-sm rounded-[24px] bg-white p-4 pb-6"><div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-semibold">{menuProduct.name}</h2><button type="button" onClick={() => setMenuProduct(null)} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5]"><X size={17} /></button></div>
+        <div className="grid gap-1">
+          <button type="button" onClick={() => void duplicateProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Copy size={16} />Duplicate</button>
+          <button type="button" onClick={() => {const sold = menuProduct.status==='sold_out'; void updateProduct(menuProduct,{status:sold?'active':'sold_out',is_available:sold},sold?'Product back in stock.':'Product marked as sold out.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Package size={16} />{menuProduct.status==='sold_out'?'Back in stock':'Mark as sold out'}</button>
+          <button type="button" onClick={() => void shareProduct(menuProduct)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><Share2 size={16} />Share product</button>
+          <button type="button" onClick={() => {void updateProduct(menuProduct,{is_published:menuProduct.is_published===false,status:menuProduct.is_published===false?'active':'paused'},menuProduct.is_published===false?'Product shown in your store.':'Product hidden from your store.');setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px]"><EyeIcon />{menuProduct.is_published===false?'Show in store':'Hide in store'}</button>
+          <button type="button" onClick={() => {setDeleteProduct(menuProduct);setMenuProduct(null);}} className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[13px] text-[#B34A4A]"><Trash2 size={16} />Delete</button>
+        </div></div></div>}
 
-            <motion.div
-              initial={{ y: 200, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 200, opacity: 0 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-              className="relative w-full max-w-md bg-white border-t border-zinc-100 rounded-t-3xl p-6 z-10 pb-12 shadow-2xl text-left"
-            >
-              <div className="w-10 h-1 bg-zinc-200 rounded-full mx-auto mb-5" />
-
-              <div className="flex items-center gap-3 pb-5 border-b border-zinc-100">
-                <img 
-                  src={selectedProduct.images?.[0]} 
-                  className="w-12 h-12 rounded-xl object-cover border border-zinc-100 bg-zinc-50" 
-                  alt="" 
-                  referrerPolicy="no-referrer"
-                />
-                <div>
-                  <h4 className="text-xs font-bold text-zinc-900 leading-tight uppercase tracking-tight">{selectedProduct.name}</h4>
-                  <span className="text-[11px] text-zinc-400 font-bold">${selectedProduct.price} • {selectedProduct.total_stock} stock items</span>
-                </div>
-              </div>
-
-              <div className="space-y-2 mt-5">
-                <button
-                  onClick={() => {
-                    handleToggleAvailability(selectedProduct);
-                    setSelectedProduct(null);
-                  }}
-                  className="w-full py-3 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                >
-                  <span>Toggle Stock Status ({selectedProduct.total_stock === 0 ? 'Mark In Stock' : 'Mark Out of Stock'})</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    handleToggleFeature(selectedProduct);
-                    setSelectedProduct(null);
-                  }}
-                  className="w-full py-3 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                >
-                  <Sparkles size={14} className="text-yellow-500 fill-yellow-500" />
-                  <span>{selectedProduct.is_featured ? 'Remove from Best Seller Highlight' : 'Promote to Best Seller Highlight'}</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    const link = getProductUrl(selectedProduct.id);
-                    navigator.clipboard.writeText(link);
-                    toast.success('Product path copied link!');
-                    setSelectedProduct(null);
-                  }}
-                  className="w-full py-3 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                >
-                  <Copy size={13} />
-                  <span>Copy Store Link</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowDeleteModal(selectedProduct.id);
-                    setSelectedProduct(null);
-                  }}
-                  className="w-full py-3 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                >
-                  {deletingId === selectedProduct.id ? (
-                    <Loader2 className="animate-spin text-red-650" size={13} />
-                  ) : (
-                    <Trash2 size={13} />
-                  )}
-                  <span>Delete Listing permanently</span>
-                </button>
-              </div>
-
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Custom Delete Confirmation Modal */}
-      <AnimatePresence>
-        {showDeleteModal && (
-          <div className="fixed inset-0 z-[300] flex items-center justify-center px-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowDeleteModal(null)}
-              className="absolute inset-0 bg-black/85 backdrop-blur-md"
-            />
-            
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-sm bg-zinc-950 border border-zinc-800 rounded-3xl p-6 z-10 shadow-2xl text-center"
-            >
-              <div className="w-12 h-12 bg-red-950/40 border border-red-900/50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Trash2 size={24} />
-              </div>
-              
-              <h3 className="font-sans font-bold text-base text-white uppercase tracking-tight italic">Delete Listing?</h3>
-              <p className="text-zinc-400 text-xs mt-2 leading-relaxed font-medium">
-                Are you sure you want to delete this listing? This action is permanent and cannot be undone.
-              </p>
-              
-              <div className="flex gap-3 mt-6">
-                <button
-                  onClick={() => setShowDeleteModal(null)}
-                  className="flex-1 py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-bold text-[11px] uppercase tracking-wider rounded-xl cursor-pointer transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleDeleteProduct(showDeleteModal)}
-                  disabled={deletingId === showDeleteModal}
-                  className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-55"
-                >
-                  {deletingId === showDeleteModal ? (
-                    <Loader2 className="animate-spin" size={13} />
-                  ) : (
-                    <span>Delete</span>
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Upgrade Prompt Modal */}
-      <UpgradePromptModal
-        isOpen={showUpgradeModal}
-        onClose={() => setShowUpgradeModal(false)}
-        shop={shop}
-        reason="product_limit"
-      />
-
-      {/* Global Bottom Navigation bar tab list */}
+      {deleteProduct && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4"><div className="w-full max-w-sm rounded-[24px] bg-white p-5"><h2 className="text-[18px] font-semibold">Delete this product?</h2><p className="mt-2 text-[13px] text-[#6B6B6B]">This can't be undone.</p><div className="mt-5 flex gap-2"><button type="button" onClick={() => setDeleteProduct(null)} className="h-11 flex-1 rounded-full border border-[#E5E5E5] text-[12px] font-semibold">Cancel</button><button type="button" onClick={() => scheduleDelete(deleteProduct)} className="h-11 flex-1 rounded-full bg-[#111] text-[12px] font-semibold text-white">Delete</button></div></div></div>}
+      <UpgradePromptModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} shop={shop} reason="product_limit" />
       <BottomNavBar />
     </div>
   );
 };
+
+const EyeIcon = () => <span className="inline-flex h-4 w-4 items-center justify-center text-[14px]">◉</span>;
+export default Inventory;
